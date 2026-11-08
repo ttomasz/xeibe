@@ -33,6 +33,7 @@ tokenized here directly, so the result does not depend on any GML reader's axis 
 
 Prints one JSON object {name: result} to stdout. Exit status 1 unless all are confirmed.
 """
+import functools
 import json
 import math
 import re
@@ -66,11 +67,17 @@ ADV_CRS = {"ETRS89_UTM32": 25832, "ETRS89_UTM33": 25833, "DE_DHDN_3GK2": 31466, 
 
 
 def epsg_code(srs_name: str) -> int:
-    """EPSG code of an srsName in any of the common forms (see docs/geometry.md)."""
+    """EPSG code of an srsName in any of the common forms (see docs/geometry.md).
+
+    For a compound CRS (an AdV name with a height part, `urn:ogc:def:crs,crs:A,crs:B`)
+    this is the horizontal part, which is what positions' first two values are in.
+    """
     s = srs_name.strip()
     m = re.match(r"urn:adv:crs:([^*]+)", s)
     if m:
         return ADV_CRS[m.group(1)]
+    if s.lower().startswith("urn:ogc:def:crs,"):
+        s = s.split(",")[1].removeprefix("crs:")
     # GeoServer's legacy URLs for CRS84; srs() uses x/y order, so EPSG:4326 is CRS84.
     if re.search(r"/gml/srs/(?:crs|ogc)\.xml#(?:CRS)?84$", s, re.I):
         return 4326
@@ -91,30 +98,58 @@ def local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
 
-ENVELOPES = {"Envelope", "Box", "boundedBy"}
+# gml:boundedBy only: CityGML's bldg:boundedBy (and the like) holds the thematic surfaces
+ENVELOPES = {"Envelope", "Box"}
+# CityGML implicit geometry: the template is in a local system around referencePoint
+LOCAL_GEOMETRY = {"relativeGMLGeometry"}
+MEMBERS = ("featureMember", "member", "featureMembers", "cityObjectMember")
+
+
+@functools.cache
+def crs_dimension(srs_name: str) -> int:
+    """Number of values per position when no srsDimension says so: the CRS's axes."""
+    s = srs_name.strip()
+    if s.lower().startswith("urn:ogc:def:crs,") or re.match(r"urn:adv:crs:[^*]+\*", s):
+        return 3  # horizontal + height (e.g. urn:adv:crs:ETRS89_UTM32*DE_DHHN2016_NH)
+    try:
+        return srs(epsg_code(s)).GetAxesCount()
+    except (ValueError, RuntimeError):
+        return 2
 
 
 def positions(fh) -> list[tuple[str, tuple[float, float], bool]]:
     """(srsName, (first, second) value as written, inside an envelope) for every position.
 
-    Streams the document; srsName and srsDimension are inherited from ancestors.
+    Streams the document. srsName and srsDimension are inherited from ancestors and,
+    as xeibe does (docs/geometry.md, "srsName inheritance"), from the envelope in the
+    `boundedBy` of an enclosing collection or feature: CityGML often names its CRS only
+    on the CityModel's envelope.
     """
     out = []
-    stack = []  # (srsName, dimension, in_envelope) per open element
+    stack = []  # [srsName, dimension, in_envelope, is gml:boundedBy, in local geometry] per open element
     for event, el in ET.iterparse(fh, events=("start", "end")):
-        parent = stack[-1] if stack else (None, None, False)
+        parent = stack[-1] if stack else (None, None, False, False, False)
         if event == "start":
             dim = el.get("srsDimension") or el.get("dimension")
-            stack.append((el.get("srsName", parent[0]), int(dim) if dim else parent[1],
-                          parent[2] or local(el.tag) in ENVELOPES))
+            gml_bounded_by = local(el.tag) == "boundedBy" and el.tag[1:].split("}", 1)[0] in GML_NS
+            stack.append([el.get("srsName", parent[0]), int(dim) if dim else parent[1],
+                          parent[2] or gml_bounded_by or local(el.tag) in ENVELOPES, gml_bounded_by,
+                          parent[4] or local(el.tag) in LOCAL_GEOMETRY])
             continue
-        srs_name, dim, env = stack.pop()
+        srs_name, dim, env, _, in_local = stack.pop()
         ns = el.tag[1:].split("}", 1)[0] if el.tag.startswith("{") else ""
         name = local(el.tag)
-        if ns in GML_NS and srs_name:
+        if (ns in GML_NS and name in ("Envelope", "Box") and len(stack) >= 2
+                and stack[-1][3]):
+            owner = stack[-2]  # the collection or feature whose boundedBy this is
+            if owner[0] is None and el.get("srsName"):
+                owner[0] = el.get("srsName")
+            if owner[1] is None and (el.get("srsDimension") or el.get("dimension")):
+                owner[1] = int(el.get("srsDimension") or el.get("dimension"))
+        if ns in GML_NS and srs_name and not in_local:
             if name in ("pos", "lowerCorner", "upperCorner", "posList"):
                 values = [float(v) for v in (el.text or "").split()]
-                d = dim or 2
+                d = dim or crs_dimension(srs_name)
                 for i in range(0, len(values) - d + 1, d):
                     out.append((srs_name, (values[i], values[i + 1]), env))
             elif name == "coordinates":
@@ -126,7 +161,7 @@ def positions(fh) -> list[tuple[str, tuple[float, float], bool]]:
             elif name == "coord":
                 v = {local(c.tag): float(c.text) for c in el}
                 out.append((srs_name, (v["X"], v["Y"]), env))
-        if not stack or name in ("featureMember", "member", "featureMembers"):
+        if not stack or name in MEMBERS:
             el.clear()
     return out
 

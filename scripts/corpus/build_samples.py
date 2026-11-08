@@ -16,6 +16,9 @@ the build fails if any is not confirmed. Provenance (download URL, retrieval tim
 example_data/downloads/log.jsonl or example_data/wfs/requests.tsv.
 
 Writes tests/data/samples.json (machine-readable) and tests/data/BOM.md (bill of materials).
+Samples with `group = "NAME"` go to samples.json under "NAME" instead of "samples" (e.g.
+"citygml": formats the crates do not read yet, kept out of the suites that run over every sample).
+`trim = { Name = N }` keeps the first N children of every Name element in the kept features.
 """
 import argparse
 import datetime
@@ -129,7 +132,8 @@ def axis_check(sample: dict, out: Path, gdal: dict | None) -> dict | None:
     if not order:
         return None
     text = out.read_text(encoding="utf-8")
-    body = text[max(text.find("featureMember"), text.find(":member"), 0):]
+    starts = [i for i in (text.find("featureMember"), text.find(":member"), text.find("cityObjectMember")) if i >= 0]
+    body = text[min(starts, default=0):]
     m = FIRST_POS.search(body)
     a, b = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
     written = [float(a), float(b)]
@@ -140,7 +144,14 @@ def axis_check(sample: dict, out: Path, gdal: dict | None) -> dict | None:
         if g:
             got = [float(g.group(1)), float(g.group(2))]
             res["gdal_first_xy"] = got
-            res["gdal_agrees"] = all(abs(x - y) < 1e-6 for x, y in zip(got, expected))
+            same = lambda p, q: all(abs(x - y) < 1e-6 for x, y in zip(p, q))
+            if same(got, expected) or same(got, expected[::-1]):
+                res["gdal_agrees"] = same(got, expected)
+            else:
+                # GDAL's first geometry starts elsewhere (e.g. it lists a CityGML solid
+                # before the boundary surfaces written first): no verdict on the order.
+                res["gdal_agrees"] = None
+                res["gdal_other_position"] = True
     return res
 
 
@@ -174,7 +185,7 @@ def build(sample: dict, args, prev: dict | None = None) -> dict:
     rules = [extract_sample.Rule(r) for r in sample.get("rules", ["count=3"])]
     src = PROJECT / sample["source"]
     with extract_sample.open_source(src, sample.get("member")) as fh:
-        xml, info = extract_sample.extract(fh, rules, int(sample.get("max_scan_mb", 0) * 1e6))
+        xml, info = extract_sample.extract(fh, rules, int(sample.get("max_scan_mb", 0) * 1e6), sample.get("trim"))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(xml)
     rec = {k: v for k, v in sample.items() if k not in ("rules",)}
@@ -260,7 +271,9 @@ def bom(spec: dict, samples: list[dict], statics: list[dict]) -> str:
               f"- **GDAL reference:** `{g.get('file')}` (driver {g.get('driver')}, feature counts {g.get('feature_counts')})" if g else "- **GDAL reference:** not built",
               *([f"- **Axis order:** source is {s['axis']['source_order']}; expected first x/y `{s['axis']['expected_first_xy']}`; "
                  + (f"GDAL gives `{s['axis'].get('gdal_first_xy')}` — "
-                    + ("agrees" if s['axis'].get('gdal_agrees') else "**GDAL gets this wrong**") if 'gdal_first_xy' in s['axis'] else "GDAL value not found")]
+                    + ("a different position (its first geometry starts elsewhere), no verdict" if s['axis'].get('gdal_other_position')
+                       else "agrees" if s['axis'].get('gdal_agrees') else "**GDAL gets this wrong**")
+                    if 'gdal_first_xy' in s['axis'] else "GDAL value not found")]
                 if s.get("axis") else []),
               *([f"- **Axis order evidence:** {evidence_summary(s['axis']['evidence'])}"]
                 if s.get("axis", {}) and s["axis"].get("evidence") else []),
@@ -285,7 +298,8 @@ def main() -> None:
     ap.add_argument("--no-axis-evidence", dest="axis_evidence", action="store_false")
     args = ap.parse_args()
     spec = tomllib.loads(SPEC.read_text())
-    previous = {r["name"]: r for r in json.loads(MANIFEST.read_text())["samples"]} if MANIFEST.exists() else {}
+    old = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
+    previous = {r["name"]: r for key, recs in old.items() if key not in ("static", "licences") for r in recs}
     samples = []
     for s in spec["sample"]:
         if s["licence"] not in spec["licences"]:
@@ -306,7 +320,14 @@ def main() -> None:
     for s in spec.get("static", []):
         f = DATA / s["file"]
         statics.append({**s, "sha256": sha256(f), "bytes": f.stat().st_size})
-    MANIFEST.write_text(json.dumps({"samples": samples, "static": statics, "licences": spec["licences"]},
+    # Samples with a `group` (e.g. "citygml", which xeibe does not read yet) are listed
+    # under that key instead of "samples", so the suites that run over every sample
+    # only see what they are meant to handle.
+    manifest = {"samples": [r for r in samples if not r.get("group")]}
+    for rec in samples:
+        if rec.get("group"):
+            manifest.setdefault(rec["group"], []).append(rec)
+    MANIFEST.write_text(json.dumps({**manifest, "static": statics, "licences": spec["licences"]},
                                    indent=1, ensure_ascii=False) + "\n")
     BOM.write_text(bom(spec, samples, statics) + "\n")
     print(f"-> {MANIFEST.relative_to(PROJECT)}, {BOM.relative_to(PROJECT)}", file=sys.stderr)

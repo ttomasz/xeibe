@@ -21,13 +21,19 @@ quota left matches it):
   contains=Name1,Name2   feature contains an element with one of these local names
   layer=LocalName        feature element local name
   per_layer=N            N features for every feature type encountered
+  max_bytes=N            feature serialized in at most N bytes (skip huge ones)
   count=N                quota (default 1)
+
+--trim Name=N keeps only the first N child elements of every element with that
+local name inside the kept features (e.g. trianglePatches=12 for a TIN of
+thousands of triangles); each trim is recorded as a change.
 
 Changes made to the document are returned/printed as a list (numberReturned etc.).
 """
 import argparse
 import copy
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -54,12 +60,16 @@ def is_member_container(el) -> str | None:
             return "one"
         if local(el.tag) in MEMBER_MANY:
             return "many"
+    # CityGML 1.0-3.0: core:CityModel/core:cityObjectMember (the core namespace is
+    # http://www.opengis.net/citygml/{1.0,2.0,3.0}; some producers misspell it)
+    if n.startswith("http://www.opengis.net/citygml") and local(el.tag) == "cityObjectMember":
+        return "one"
     return None
 
 
 class Rule:
     def __init__(self, spec: str):
-        self.contains, self.layer, self.per_layer, self.count = None, None, None, 1
+        self.contains, self.layer, self.per_layer, self.count, self.max_bytes = None, None, None, 1, None
         for part in filter(None, spec.split(";")):
             k, _, v = part.partition("=")
             k = k.strip()
@@ -71,6 +81,8 @@ class Rule:
                 self.per_layer = int(v)
             elif k == "count":
                 self.count = int(v)
+            elif k == "max_bytes":
+                self.max_bytes = int(v)
             else:
                 raise ValueError(f"unknown rule key {k!r}")
         self.taken = 0
@@ -85,6 +97,8 @@ class Rule:
         return self.taken < self.count and self._contains_ok(feature)
 
     def _contains_ok(self, feature) -> bool:
+        if self.max_bytes is not None and len(etree.tostring(feature)) > self.max_bytes:
+            return False
         if not self.contains:
             return True
         return any(local(e.tag) in self.contains for e in feature.iter())
@@ -105,7 +119,66 @@ def shallow(el):
     return new
 
 
-def extract(fh, rules: list[Rule], max_bytes: int = 0) -> tuple[bytes, dict]:
+def trim_children(feature, trim: dict[str, int], changes: list[str]) -> None:
+    """Keep the first N child elements of every element named in `trim`."""
+    for el in list(feature.iter()):
+        keep = trim.get(local(el.tag))
+        if keep is None:
+            continue
+        children = [c for c in el if isinstance(c.tag, str)]
+        if len(children) > keep:
+            for c in children[keep:]:
+                el.remove(c)
+            changes.append(f"{local(feature.tag)} {feature.get('{http://www.opengis.net/gml}id') or feature.get('{http://www.opengis.net/gml/3.2}id') or ''}: "
+                           f"kept the first {keep} of {len(children)} children of {local(el.tag)}".replace("  ", " "))
+
+
+def prune_appearances(root, kept_features, changes: list[str]) -> None:
+    """CityGML global appearances (CityModel-level appearanceMember) address surfaces
+    of every feature in the file; keep only the targets inside the kept features."""
+    ids = {v for f in kept_features for e in f.iter() if isinstance(e.tag, str)
+           for k, v in e.attrib.items() if local(k) == "id"}
+    dropped = kept = 0
+    for member in [c for c in root.iter() if isinstance(c.tag, str) and local(c.tag) == "appearanceMember"
+                   and ns(c.tag).startswith("http://www.opengis.net/citygml")]:
+        for data in [d for d in member.iter() if isinstance(d.tag, str) and local(d.tag) == "surfaceDataMember"]:
+            for target in [t for t in data.iter() if isinstance(t.tag, str) and local(t.tag) == "target"]:
+                ref = (target.get("uri") or target.text or "").strip().lstrip("#")
+                if ref in ids:
+                    kept += 1
+                    continue
+                dropped += 1
+                node = target
+                # CityGML 3.0 wraps each target in a TextureAssociation
+                if local(node.getparent().tag) == "TextureAssociation":
+                    node = node.getparent().getparent()
+                node.getparent().remove(node)
+            if not any(isinstance(t.tag, str) and local(t.tag) == "target" for t in data.iter()):
+                data.getparent().remove(data)
+        if not any(isinstance(d.tag, str) and local(d.tag) == "surfaceDataMember" for d in member.iter()):
+            member.getparent().remove(member)
+    if dropped:
+        changes.append(f"global appearances: kept the {kept} texture/material targets that point into the kept "
+                       f"features, removed {dropped} others and the surface data and appearances left without targets")
+
+
+class _Head:
+    """A file wrapper that remembers the first bytes read (for the XML declaration)."""
+
+    def __init__(self, fh):
+        self._fh, self.head = fh, b""
+
+    def read(self, n=-1):
+        data = self._fh.read(n)
+        if len(self.head) < 512:
+            self.head += data[:512 - len(self.head)]
+        return data
+
+    def tell(self):
+        return self._fh.tell()
+
+
+def extract(fh, rules: list[Rule], max_bytes: int = 0, trim: dict[str, int] | None = None) -> tuple[bytes, dict]:
     """Keep the whole document except feature members; re-insert selected features.
 
     Non-member content (headers, boundedBy, NAS metadata) is small and kept as is.
@@ -114,6 +187,7 @@ def extract(fh, rules: list[Rule], max_bytes: int = 0) -> tuple[bytes, dict]:
     info = {"features_seen": 0, "features_kept": 0, "layers_seen": {}, "encoding": None, "changes": []}
     insert_at = None          # (member parent element, child index) of the first member container
     selected = []             # (kind, container element (one) or None (many), feature copy)
+    fh = _Head(fh)
     ctx = etree.iterparse(fh, events=("start", "end"), huge_tree=True, resolve_entities=False,
                           no_network=True, load_dtd=False)
     root = None
@@ -136,7 +210,10 @@ def extract(fh, rules: list[Rule], max_bytes: int = 0) -> tuple[bytes, dict]:
                 for r in matching:
                     r.take(el)
                 container = shallow(parent) if kind == "one" else parent
-                selected.append((kind, container, copy.deepcopy(el)))
+                feature = copy.deepcopy(el)
+                if trim:
+                    trim_children(feature, trim, info["changes"])
+                selected.append((kind, container, feature))
                 info["features_kept"] += 1
             # Safe pattern for iterparse: clear the finished element, delete only
             # *previous* siblings (the parser may still attach text to this one).
@@ -157,7 +234,10 @@ def extract(fh, rules: list[Rule], max_bytes: int = 0) -> tuple[bytes, dict]:
             break
     if not selected:
         raise SystemExit("no features selected")
-    info["encoding"] = root.getroottree().docinfo.encoding
+    # The XML declaration's encoding as written: lxml's docinfo.encoding is unset when
+    # the scan stops before the end of the document (with lxml 6).
+    declared = re.match(rb'<\?xml[^>]*?encoding\s*=\s*["\']([^"\']+)', fh.head.lstrip(b"\xef\xbb\xbf"))
+    info["encoding"] = declared.group(1).decode("ascii") if declared else root.getroottree().docinfo.encoding
     member_parent, index = insert_at
     for child in list(member_parent):
         kind = is_member_container(child)
@@ -173,6 +253,8 @@ def extract(fh, rules: list[Rule], max_bytes: int = 0) -> tuple[bytes, dict]:
             index += 1
         else:
             container.append(feature)
+
+    prune_appearances(root, [f for _, _, f in selected], info["changes"])
 
     # fix counts on the collection(s) and drop server paging links
     kept = info["features_kept"]
@@ -208,10 +290,12 @@ def main() -> None:
     ap.add_argument("--member")
     ap.add_argument("--rule", action="append", default=[])
     ap.add_argument("--max-scan-mb", type=float, default=0)
+    ap.add_argument("--trim", action="append", default=[], metavar="NAME=N")
     args = ap.parse_args()
     rules = [Rule(r) for r in (args.rule or ["count=3"])]
+    trim = {k: int(v) for k, _, v in (t.partition("=") for t in args.trim)}
     with open_source(args.src, args.member) as fh:
-        xml, info = extract(fh, rules, int(args.max_scan_mb * 1e6))
+        xml, info = extract(fh, rules, int(args.max_scan_mb * 1e6), trim)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes(xml)
     print(json.dumps(info, ensure_ascii=False, indent=1))
