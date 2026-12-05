@@ -89,9 +89,36 @@ const OVERRIDES: &[(&str, Expect, &str)] = &[
         Expect::Error,
         "polygon with no exterior is unsupported",
     ),
-    // Solids are out of scope (support matrix §5.1, "Unsupported geometry");
-    // GDAL reads this one's exterior as a polygon.
-    ("ogr_gml_geom:1591", Expect::Error, "solids are unsupported"),
+    // A solid is the MultiPolygon of its faces ("Solids"), where GDAL makes a
+    // PolyhedralSurface. Without srsDimension the faces are 2D by the
+    // dimension rule; GDAL reads a solid's coordinates as 3D.
+    (
+        "ogr_gml_geom:727",
+        Expect::Wkt("MULTIPOLYGON (((1 2,0 3,4 0,5 6,0 1,2 0,1 2)))"),
+        "a solid is a MultiPolygon; no srsDimension, so 2D",
+    ),
+    (
+        "ogr_gml_geom:1580",
+        Expect::Wkt("MULTIPOLYGON EMPTY"),
+        "a solid is a MultiPolygon",
+    ),
+    (
+        "ogr_gml_geom:1582",
+        Expect::Wkt("MULTIPOLYGON EMPTY"),
+        "a solid is a MultiPolygon",
+    ),
+    (
+        "ogr_gml_geom:1586",
+        Expect::Wkt("MULTIPOLYGON EMPTY"),
+        "a solid is a MultiPolygon",
+    ),
+    // The exterior holds a `Polygon` outside GML's namespace, an unknown
+    // geometry; GDAL reads it by its local name.
+    (
+        "ogr_gml_geom:1591",
+        Expect::Error,
+        "a face outside GML's namespace is unsupported",
+    ),
     // The root is `gml:Point`: `root_element` stops at the XML declaration.
     (
         "ogr_gml_geom:2191",
@@ -190,7 +217,7 @@ fn expectation(case: &GeometryCase) -> (Expect, &'static str) {
     if wkt.contains("POLYHEDRALSURFACE") || wkt.contains("TIN") {
         return (
             Expect::Error,
-            "solids, polyhedral and triangulated surfaces are out of scope",
+            "polyhedral and triangulated surfaces are out of scope",
         );
     }
     match case.gdal.error.as_deref() {

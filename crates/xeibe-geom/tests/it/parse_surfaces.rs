@@ -152,16 +152,9 @@ fn a_polygon_with_only_interior_rings_is_unsupported() {
 }
 
 #[test]
-fn solids_and_triangulated_surfaces_are_unsupported() {
-    // Out of scope (support matrix §5.1): no CityGML, no 3D solids.
+fn triangulated_and_polyhedral_surfaces_are_unsupported() {
+    // Out of scope (support matrix §5.1). Solids are read: `parse_solids.rs`.
     for snippet in [
-        concat!(
-            "<gml:Solid><gml:exterior><gml:CompositeSurface><gml:surfaceMember>",
-            "<gml:Polygon><gml:exterior><gml:LinearRing>",
-            "<gml:posList srsDimension=\"3\">1 2 0 3 4 0 5 6 0 1 2 0</gml:posList>",
-            "</gml:LinearRing></gml:exterior></gml:Polygon></gml:surfaceMember>",
-            "</gml:CompositeSurface></gml:exterior></gml:Solid>"
-        ),
         concat!(
             "<gml:TriangulatedSurface><gml:patches><gml:Triangle><gml:exterior>",
             "<gml:LinearRing><gml:posList srsDimension=\"3\">0 0 0 0 0 1 0 1 0 0 0 0</gml:posList>",

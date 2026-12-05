@@ -48,7 +48,7 @@ impl Parser<'_> {
                 },
             }
         };
-        if elem.attrs.href && curve.is_empty() {
+        if elem.attrs.href.is_some() && curve.is_empty() {
             return Err(Error::ByReference {
                 location: reader.location(),
             });

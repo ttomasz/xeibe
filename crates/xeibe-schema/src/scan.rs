@@ -15,7 +15,7 @@ use xeibe_core::{
     FeatureChunk, FeatureSplitter, Location, NamespaceContext, QName, SourceId, Sources, ns,
 };
 use xeibe_geom::ParseContext;
-use xeibe_geom::sniff::sniff_geometry_in;
+use xeibe_geom::sniff::sniff_geometry_in_feature;
 
 use crate::geometry_stats::{GeometryStats, is_envelope, union_bbox};
 use crate::node::{ElementNode, is_gml_id};
@@ -669,6 +669,7 @@ const GEOMETRY_ELEMENTS: &[&str] = &[
     "MultiSolid",
     "Solid",
     "CompositeSolid",
+    "Shell",
     "GeometricComplex",
     "Envelope",
     "Box",
@@ -723,6 +724,8 @@ struct FeatureState {
     /// The feature's `boundedBy` was read.
     bounded: bool,
     extent: Option<[f64; 4]>,
+    /// The feature's ids, for geometry members given by reference.
+    refs: xeibe_geom::FeatureRefs,
 }
 
 /// One open element: counters for its children and what its content was.
@@ -810,6 +813,8 @@ impl<'o> TreeBuilder<'o> {
                     layer.root.parents_with += 1;
                     self.state.hints.observe(&name);
                     let instance = self.state.start(&mut layer.root, &attrs);
+                    drop(attrs);
+                    let refs = xeibe_geom::FeatureRefs::new(&reader);
                     let offset = reader.location().byte_offset;
                     layer
                         .root
@@ -820,6 +825,7 @@ impl<'o> TreeBuilder<'o> {
                         gml_id: instance.gml_id.clone(),
                         srs_name: inherited.srs_name.clone(),
                         srs_dimension: inherited.srs_dimension,
+                        refs,
                         ..FeatureState::default()
                     };
                     index += 1;
@@ -1019,10 +1025,11 @@ impl WalkState {
         reader: &mut GmlReader<'_>,
         feature_bounds: bool,
     ) -> crate::Result<xeibe_geom::sniff::GeometrySniff> {
-        let sniff = sniff_geometry_in(
+        let sniff = sniff_geometry_in_feature(
             reader,
             self.feature.srs_name.as_deref(),
             self.feature.srs_dimension,
+            Some(&self.feature.refs),
         )?;
         self.hints.saw_gml33 |= sniff.gml_33;
         match sniff.dialect {

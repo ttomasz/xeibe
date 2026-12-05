@@ -13,6 +13,7 @@ use crate::parse::coords::{CoordinatesFormat, parse_coordinates, parse_number};
 use crate::parse::{
     ARC_SEGMENTS, Attrs, UNSUPPORTED, compact_curve, current_element, geom_kind, is_unsupported_33,
 };
+use crate::refs::{FeatureRefs, MAX_REFERENCE_DEPTH};
 
 #[derive(Debug, Clone, Default)]
 pub struct GeometrySniff {
@@ -59,101 +60,200 @@ pub fn sniff_geometry_in(
     inherited_srs: Option<&str>,
     inherited_dimension: Option<u8>,
 ) -> crate::Result<GeometrySniff> {
+    sniff_geometry_in_feature(reader, inherited_srs, inherited_dimension, None)
+}
+
+/// [`sniff_geometry_in`] of a geometry of the feature `refs` indexes: a
+/// member given only by an `xlink:href` to a geometry of the same feature is
+/// sniffed there, as [`crate::GeometryParser::parse_in_feature`] reads it.
+/// Only references that can't be followed count as
+/// [`GeometrySniff::by_reference`].
+pub fn sniff_geometry_in_feature(
+    reader: &mut GmlReader<'_>,
+    inherited_srs: Option<&str>,
+    inherited_dimension: Option<u8>,
+    refs: Option<&FeatureRefs>,
+) -> crate::Result<GeometrySniff> {
     let root = current_element(reader)?;
     let table = CrsTable::builtin();
     let kind = geom_kind(&root.name);
-    let mut sniff = GeometrySniff {
-        kinds: vec![kind],
-        has_unsupported: kind == GeomKind::Unsupported,
-        has_curves: compact_curve(&root.name).is_some(),
-        gml_33: root.name.is_gml_33(),
-        gml_id: root.attrs.gml_id,
-        gid: root.attrs.gid,
-        ..GeometrySniff::default()
+    let mut walk = Walk {
+        sniff: GeometrySniff {
+            kinds: vec![kind],
+            has_unsupported: kind == GeomKind::Unsupported,
+            has_curves: compact_curve(&root.name).is_some(),
+            gml_33: root.name.is_gml_33(),
+            gml_id: root.attrs.gml_id,
+            gid: root.attrs.gid,
+            ..GeometrySniff::default()
+        },
+        dialect: DialectTracker::default(),
+        first_srs: None,
+        table,
+        refs,
+        following: Vec::new(),
     };
-    let mut dialect = DialectTracker::default();
-    dialect.observe(&root.name);
-    let mut first_srs: Option<String> = None;
-    // (srsDimension, CRS dimension) in scope, per open element.
-    let mut scopes = Vec::new();
+    walk.dialect.observe(&root.name);
     let inherited = (
         inherited_dimension,
-        inherited_srs.and_then(|s| crs_dimension(s, &table)),
+        inherited_srs.and_then(|s| crs_dimension(s, &walk.table)),
     );
-    let scope = observe(&mut sniff, &mut first_srs, &root.attrs, inherited, &table);
-    scopes.push(scope);
-    let root_srs = root.attrs.srs_name.clone();
+    let scope = walk.observe(&root.attrs, inherited);
+    // The geometry element itself given by reference is not followed (nor
+    // read: see `Parser::geometry`).
+    let root_href = root.attrs.href.is_some();
+    let empty_root = walk.content(reader, scope)?;
+    walk.sniff.by_reference |= root_href && empty_root;
 
-    while !scopes.is_empty() {
-        let (name, attrs) = match reader.next_event()? {
-            XmlEvent::Start { name, attrs } => (name, Attrs::read(&attrs)),
-            XmlEvent::End { .. } => {
-                scopes.pop();
-                continue;
-            }
-            XmlEvent::Text(_) => continue,
-            XmlEvent::Eof => {
-                return Err(crate::Error::Core(xeibe_core::Error::Xml {
-                    location: reader.location(),
-                    message: "unexpected end of input inside a geometry".into(),
-                }));
-            }
-        };
-        dialect.observe(&name);
-        let parent = *scopes.last().expect("inside the geometry");
-        let scope = observe(&mut sniff, &mut first_srs, &attrs, parent, &table);
-        if name.is_gml_33() {
-            sniff.gml_33 = true;
-            sniff.has_curves |= compact_curve(&name).is_some();
-            sniff.has_unsupported |= is_unsupported_33(&name);
-        } else if name.is_gml() {
-            let local = &*name.local;
-            if ARC_SEGMENTS.contains(&local) {
-                sniff.has_curves = true;
-            } else if UNSUPPORTED.contains(&local) {
-                sniff.has_unsupported = true;
-            }
-            if sniff.first_position.is_none() && is_carrier(&name) {
-                // The carrier's text (or, for `coord`, its children) ends here.
-                sniff.first_position = first_position(reader, &name, &attrs, scope)?;
-                continue;
-            }
-        }
-        scopes.push(scope);
-    }
-
-    sniff.srs_name = root_srs
+    let mut sniff = walk.sniff;
+    sniff.srs_name = root
+        .attrs
+        .srs_name
         .or_else(|| inherited_srs.map(str::to_string))
-        .or(first_srs);
-    sniff.dialect = Some(dialect.result());
+        .or(walk.first_srs);
+    sniff.dialect = Some(walk.dialect.result());
     sniff.empty = sniff.first_position.is_none();
     Ok(sniff)
 }
 
-/// Record an element's attributes; returns the scope of its content.
-fn observe(
-    sniff: &mut GeometrySniff,
-    first_srs: &mut Option<String>,
-    attrs: &Attrs,
-    parent: (Option<u8>, Option<u8>),
-    table: &CrsTable,
-) -> (Option<u8>, Option<u8>) {
-    let (mut srs_dimension, mut crs) = parent;
-    if let Some(srs) = &attrs.srs_name {
-        crs = crs_dimension(srs, table);
-        if first_srs.is_none() {
-            *first_srs = Some(srs.clone());
+/// (srsDimension, CRS dimension) in scope.
+type SniffScope = (Option<u8>, Option<u8>);
+
+/// State of one sniff.
+struct Walk<'r> {
+    sniff: GeometrySniff,
+    dialect: DialectTracker,
+    first_srs: Option<String>,
+    table: CrsTable,
+    refs: Option<&'r FeatureRefs>,
+    /// The ids of the references being followed.
+    following: Vec<String>,
+}
+
+impl Walk<'_> {
+    /// The content of the element whose start the reader returned last, up
+    /// to its end tag. Returns whether it had no child element.
+    ///
+    /// An element with an `xlink:href` and no child element is followed into
+    /// the feature when it can be, else it is a geometry by reference.
+    fn content(&mut self, reader: &mut GmlReader<'_>, scope: SniffScope) -> crate::Result<bool> {
+        // Per open element (this one first): its scope, and its href while
+        // it has had no child element.
+        let mut open: Vec<(SniffScope, Option<String>)> = vec![(scope, None)];
+        let mut empty_root = true;
+        while let Some(&(parent, _)) = open.last() {
+            let (name, attrs) = match reader.next_event()? {
+                XmlEvent::Start { name, attrs } => (name, Attrs::read(&attrs)),
+                XmlEvent::End { .. } => {
+                    let (scope, href) = open.pop().expect("an open element");
+                    if let Some(href) = href {
+                        self.reference(reader, &href, scope)?;
+                    }
+                    continue;
+                }
+                XmlEvent::Text(_) => continue,
+                XmlEvent::Eof => {
+                    return Err(crate::Error::Core(xeibe_core::Error::Xml {
+                        location: reader.location(),
+                        message: "unexpected end of input inside a geometry".into(),
+                    }));
+                }
+            };
+            if open.len() == 1 {
+                empty_root = false;
+            }
+            // The parent has content: its href (if any) is not a reference.
+            if let Some(last) = open.last_mut() {
+                last.1 = None;
+            }
+            if let Some(scope) = self.start(reader, &name, &attrs, parent)? {
+                open.push((scope, attrs.href));
+            }
         }
+        Ok(empty_root)
     }
-    if let Some(dimension) = attrs.srs_dimension {
-        srs_dimension = Some(dimension);
-        sniff.srs_dimension.get_or_insert(dimension);
+
+    /// A start element inside the geometry: record it. Returns the scope of
+    /// its content, or `None` if it was read to its end tag already (the
+    /// first position's carrier).
+    fn start(
+        &mut self,
+        reader: &mut GmlReader<'_>,
+        name: &QName,
+        attrs: &Attrs,
+        parent: SniffScope,
+    ) -> crate::Result<Option<SniffScope>> {
+        self.dialect.observe(name);
+        let scope = self.observe(attrs, parent);
+        if name.is_gml_33() {
+            self.sniff.gml_33 = true;
+            self.sniff.has_curves |= compact_curve(name).is_some();
+            self.sniff.has_unsupported |= is_unsupported_33(name);
+        } else if name.is_gml() {
+            let local = &*name.local;
+            if ARC_SEGMENTS.contains(&local) {
+                self.sniff.has_curves = true;
+            } else if UNSUPPORTED.contains(&local) {
+                self.sniff.has_unsupported = true;
+            }
+            if self.sniff.first_position.is_none() && is_carrier(name) {
+                // The carrier's text (or, for `coord`, its children) ends here.
+                self.sniff.first_position = first_position(reader, name, attrs, scope)?;
+                return Ok(None);
+            }
+        }
+        Ok(Some(scope))
     }
-    if sniff.axis_labels.is_none() {
-        sniff.axis_labels.clone_from(&attrs.axis_labels);
+
+    /// An element given only by an `xlink:href`, whose content had `scope`:
+    /// sniff the geometry it names in the feature, if it can be followed.
+    fn reference(
+        &mut self,
+        reader: &GmlReader<'_>,
+        href: &str,
+        scope: SniffScope,
+    ) -> crate::Result<()> {
+        let target = match self.refs {
+            Some(refs) => refs.open(reader, href)?,
+            None => None,
+        };
+        let Some((id, mut target)) = target else {
+            self.sniff.by_reference = true;
+            return Ok(());
+        };
+        if self.following.contains(&id) || self.following.len() >= MAX_REFERENCE_DEPTH {
+            // The reader rejects it; nothing to sniff.
+            return Ok(());
+        }
+        let elem = current_element(&target)?;
+        self.following.push(id);
+        let result = match self.start(&mut target, &elem.name, &elem.attrs, scope) {
+            Ok(Some(scope)) => self.content(&mut target, scope).map(drop),
+            Ok(None) => Ok(()),
+            Err(error) => Err(error),
+        };
+        self.following.pop();
+        result
     }
-    sniff.by_reference |= attrs.href;
-    (srs_dimension, crs)
+
+    /// Record an element's attributes; returns the scope of its content.
+    fn observe(&mut self, attrs: &Attrs, parent: SniffScope) -> SniffScope {
+        let (mut srs_dimension, mut crs) = parent;
+        if let Some(srs) = &attrs.srs_name {
+            crs = crs_dimension(srs, &self.table);
+            if self.first_srs.is_none() {
+                self.first_srs = Some(srs.clone());
+            }
+        }
+        if let Some(dimension) = attrs.srs_dimension {
+            srs_dimension = Some(dimension);
+            self.sniff.srs_dimension.get_or_insert(dimension);
+        }
+        if self.sniff.axis_labels.is_none() {
+            self.sniff.axis_labels.clone_from(&attrs.axis_labels);
+        }
+        (srs_dimension, crs)
+    }
 }
 
 fn is_carrier(name: &QName) -> bool {

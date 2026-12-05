@@ -104,7 +104,7 @@ Measures (`m`) are not part of GML simple geometry.
 | `Surface` with several patches | MultiPolygon / MultiSurface | The patches of one surface are "connected" (§10.5.10). They are kept as separate parts, not dissolved |
 | `Triangle`, `Rectangle` patches | Polygon | Ring of 4 and 5 positions respectively (§10.5.12.5–6) |
 | A patch (`PolygonPatch`, `Triangle`, `Rectangle`) outside a `Surface` | Polygon | Not schema-valid: a patch is not a geometry. **[GDAL]** Read as a polygon (GDAL makes a `Triangle` a `TRIANGLE`, which we don't have) |
-| `OrientableCurve` (`baseCurve`, `orientation`) | curve, reversed if `orientation="-"` | May nest (§10.4.6). A `baseCurve` given by `xlink:href` is unsupported (no resolution) |
+| `OrientableCurve` (`baseCurve`, `orientation`) | curve, reversed if `orientation="-"` | May nest (§10.4.6). A `baseCurve` given by `xlink:href` is read from the feature when it points into it ([references](#geometry-by-reference)) |
 | `OrientableSurface` (`baseSurface`, `orientation`) | surface with reversed rings if `"-"` | May nest (§10.5.11) |
 | `CompositeCurve` | LineString (if linear) / CompoundCurve | Members form a sequence, each ending where the next begins (§11.2.2.2) |
 | `CompositeSurface` | MultiPolygon / MultiSurface | The members are kept, not dissolved |
@@ -112,6 +112,9 @@ Measures (`m`) are not part of GML simple geometry.
 | `MultiLineString` (GML 2/3.1) / `MultiCurve` | MultiLineString / MultiCurve | |
 | `MultiPolygon` (GML 2/3.1) / `MultiSurface` | MultiPolygon / MultiSurface | |
 | `MultiGeometry` | GeometryCollection | |
+| `Solid` (`exterior`, `interior`) | MultiPolygon / MultiSurface | The faces of its shells: the exterior's, then the interior shells' (cavities), in document order. A shell is GML 3.2's `Shell` or, in GML 3.1, any surface (usually a `CompositeSurface`). See [solids](#solids) |
+| `Shell` (GML 3.2) | MultiPolygon / MultiSurface | A surface (`AbstractSurface` substitution group) with a `CompositeSurface`'s content |
+| `CompositeSolid`, `MultiSolid` (`solidMember(s)`) | MultiPolygon / MultiSurface | The faces of every member solid. `CompositeSolid` may nest |
 | `Envelope` / `Box` as a *property value* | Polygon (5 points) | As `boundedBy`: see type-mapping |
 | GML 3.3 `SimplePolygon`, `SimpleRectangle`, `SimpleTriangle` | Polygon | The corners of the one ring. The ring is closed by repeating the first corner unless the last one already repeats it (10-129r1 §7.3), which is not a repair and gives no warning. The number of corners is not checked beyond 3, as for the `Rectangle` and `Triangle` patches. **[GDAL]** (GDAL makes a `SimpleTriangle` a `TRIANGLE`) |
 | GML 3.3 `SimpleTrianglePatch` (`gmltin`) among a `Surface`'s patches | Polygon | A `Triangle` patch given by its corners (§8.4) |
@@ -127,6 +130,61 @@ A GML 3.3 document is therefore read like a GML 3.2 one. A compact encoding
 stands wherever the geometry it abbreviates can: a `SimplePolygon` as a
 `surfaceMember` or a property value, a `SimpleArc` as a `curveMember` of a
 `Ring`.
+
+### Solids
+
+A solid (`Solid`, `CompositeSolid`, `MultiSolid`, the content of a
+`solidArrayProperty`) is the MultiPolygon of the faces that bound it, or a
+MultiSurface if a face has arcs. This is how CityGML's `lod1Solid` …
+`lod4Solid` are read. ISO WKB's PolyhedralSurface, which GDAL makes of a
+solid, would hold the same polygons, but GeoParquet's geometry types, GEOS and
+shapely have no such type; a MultiPolygon Z is read by all of them, and QGIS
+draws it in 3D. The faces keep their orientation (`OrientableSurface` with
+`orientation="-"` is reversed, as everywhere).
+
+What is lost: that the faces close a volume, and which faces bound a cavity
+(an `interior` shell's faces follow the exterior's in the same MultiPolygon).
+Faces without `srsDimension` follow the [dimension rule](#dimension) like any
+other geometry, so they are 2D unless the CRS says otherwise; GDAL reads a
+solid's coordinates as 3D. An empty `Solid` is an empty MultiPolygon.
+
+### Geometry by reference
+
+A member property inside a geometry (`surfaceMember`, `curveMember`,
+`pointProperty`, `exterior`, `baseSurface`, `solidMember`, …) may give its
+geometry by `xlink:href` instead of inline. CityGML does this in most solids:
+the shell's `surfaceMember`s point at the polygons written under the
+building's `boundedBy` wall and roof surfaces. Such a member is **read from the
+feature** when its href names an element of the same top-level feature:
+
+- The href is `#id`, or a bare `id` (some producers leave out the `#`) that is
+  a `gml:id` in the feature. The feature is everything in its member element,
+  so building parts and boundary surfaces are in it.
+- The element is read in place of the member, by a second reader over the same
+  bytes. Orientation, the axis decision, linearization and reprojection apply
+  to it as to inline geometry. It inherits the srsName and srsDimension of the
+  reference, and its own srsName follows the usual rule.
+- The feature's ids are indexed on the first reference followed in it, by one
+  pass over its bytes. Features without references don't pay for it.
+- References are followed inside followed geometries, up to 8 deep
+  (`xeibe_geom::refs::MAX_REFERENCE_DEPTH`). A cycle, or a deeper chain, is an
+  invalid geometry.
+- An href that names nothing in the feature (another document, a URN, an id
+  in another feature, such as a wall shared with the neighbouring building) is
+  a geometry error ("geometry given by reference"), handled by
+  `OnFeatureError`. One such member makes the whole geometry an error: a solid
+  is never written with some of its faces missing.
+- A polygon that is referenced and also written inline elsewhere is output in
+  both places: Arrow values can't share geometry.
+
+The scan follows references the same way, so a solid made only of references
+counts with its faces' kind and dimension, not as a geometry by reference.
+
+Not followed: a geometry *property* given only by `xlink:href`
+(`<bldg:lod0MultiSurface xlink:href="#…"/>`), which holds no geometry element
+and stays an `@href` text column ([type-mapping.md](type-mapping.md)), and
+anything outside the feature: there is no document-wide index and nothing is
+fetched.
 
 ### Joining segments and members
 
@@ -227,7 +285,7 @@ The tests work out each expected arc from this definition alone
 | `<gml:posList dimension="…">` | **3.0 only** | Legacy attribute. 3.1.1 already uses `srsDimension`. Accepted as a synonym |
 | `<gml:coordinates>` | 2, 3.x (deprecated) | Attributes `decimal` (default `.`), `cs` (default `,`), `ts` (default space) (02-069 §4.3.1). When `ts` is whitespace, any run of whitespace separates tuples (lenient) |
 | `<gml:coord><X/><Y/><Z/></gml:coord>` | 2, 3.1 (deprecated) | |
-| `<gml:pointProperty>` / `<gml:pointRep>` in a LineString or ring | 3.x | Inline points only. Mixing with `pos` is allowed (§10.1.4.3–4). A point given by `xlink:href` is unsupported |
+| `<gml:pointProperty>` / `<gml:pointRep>` in a LineString or ring | 3.x | Inline points only. Mixing with `pos` is allowed (§10.1.4.3–4). A point given by `xlink:href` is read from the feature when it points into it ([references](#geometry-by-reference)) |
 
 The Simple Features profile only allows `pos` (for Point and CircleByCenterPoint) and
 `posList` (for everything else) (10-100r3). The reader accepts all of the forms
@@ -850,15 +908,17 @@ names, so a settings file can also ask for, say, `geom/*/@srsName` as text.
   geometry of that family, also for a single part: MultiPoint; MultiLineString, or
   MultiCurve with arcs; MultiPolygon, or MultiSurface with arcs. The scan counts
   them as that Multi kind, so `Auto` picks a type that holds them.
-  `solidArrayProperty` holds solids, which are geometry errors.
+  `solidArrayProperty` holds solids, whose faces make one MultiPolygon
+  ([solids](#solids)).
 - Any other geometry property holds one geometry. A second one is a second value
   where the column holds one: a feature error, not a geometry error, so
   `NullGeometry` doesn't apply
   ([architecture.md](architecture.md#error-handling)).
 - A property with both `xlink:href` **and** inline content: the standard says the
   link is authoritative and the inline content is a cached copy (07-036 §7.2.3.4). We
-  can't resolve links, so we use the inline content and keep the href in a
-  `<property>/@href` column when `XlinkMode` isn't `Drop`.
+  use the inline content and keep the href in a `<property>/@href` column when
+  `XlinkMode` isn't `Drop`. Only members with no inline content are
+  [followed](#geometry-by-reference).
 - A polygon with no `exterior`, only `interior` rings, is allowed by the standard for
   "general manifold" surfaces (§10.5.5) but can't be represented in WKB. It is an
   [unsupported geometry](#unsupported-geometry).
@@ -876,9 +936,10 @@ names, so a settings file can also ask for, say, `geom/*/@srsName` as text.
 
 ### Unsupported geometry
 
-Solids, triangulated/polyhedral surfaces (GML 3.3's `gmltin:TIN` too), splines,
+Triangulated/polyhedral surfaces (GML 3.3's `gmltin:TIN` too), splines,
 clothoids, geodesics, implicit geometry (grids, GML 3.3's referenceable grids too),
-`xlink:href` geometry references and polygons with no exterior are
+`xlink:href` geometry references that don't point into the same feature
+([references](#geometry-by-reference)) and polygons with no exterior are
 **geometry errors**, handled by `OnFeatureError` like any other (see
 [architecture.md](architecture.md#error-handling)): `Error` stops with the
 location, `Skip` drops the feature, and `NullGeometry` keeps the feature with a null

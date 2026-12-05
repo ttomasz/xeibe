@@ -3,6 +3,7 @@
 //! profile, WFS 2.0 response structures, and reads of the real samples.
 
 mod api;
+mod citygml;
 mod geometry;
 mod gmlsf;
 mod hint;
