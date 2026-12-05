@@ -104,7 +104,7 @@ const ARC_SECOND: f64 = std::f64::consts::PI / 648_000.0;
 
 /// The general polynomials' coefficients by parameter code: (B, i, j) for
 /// "Au{i}v{j}" (false) and "Bu{i}v{j}" (true), A0 and B0 as u0v0.
-fn powers() -> &'static HashMap<u32, (bool, u32, u32)> {
+pub(crate) fn powers() -> &'static HashMap<u32, (bool, u32, u32)> {
     static POWERS: OnceLock<HashMap<u32, (bool, u32, u32)>> = OnceLock::new();
     POWERS.get_or_init(|| {
         let mut out = HashMap::new();

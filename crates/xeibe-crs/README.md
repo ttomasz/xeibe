@@ -241,6 +241,10 @@ releases embedded in each.
   v13.108, so the regeneration ran without the WKT cross-check
   (`--no-check`); `scripts/verify_crs_tables.py` passed with every check,
   the operations against PROJ's import of v13.108 included.
+- `operations_json()` also has "SVY21 to SHD height" (EPSG:26012), on
+  Singapore's height separation model (method 1166), which PROJ doesn't
+  import and `xeibe-reproject` runs from EPSG's formula
+  (`data/operations.bin`, `data/remarks.bin`).
 
 ### 0.4.3
 

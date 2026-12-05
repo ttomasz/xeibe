@@ -7,6 +7,9 @@ xeibe repository). Each entry names the EPSG Dataset version it embeds
 ## Unreleased
 
 - EPSG Dataset 13.108.
+- SHD heights (Singapore) from and to SVY21 ellipsoidal heights by EPSG's
+  height separation model (EPSG:26012), which pyproj doesn't have: it
+  keeps the height as it is, about 10 m off.
 
 ## 0.3.0
 

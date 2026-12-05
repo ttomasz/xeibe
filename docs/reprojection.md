@@ -1363,6 +1363,19 @@ forced (`Transform::via`, `operation::only_forced`):
   applies everywhere as its fallback for a point no candidate covers
   (−0.054 m; EPSG's formula goes from −0.053 m at 42°N to +0.072 m at
   69°N): 4 pairs listed as deviations.
+- **Singapore's height separation model** (method 1166, since EPSG
+  13.107: "SVY21 to SHD height", 0.04 m), which PROJ doesn't import. In
+  place of a geoid grid, the separation N* is a polynomial in the point's
+  SVY21 / Singapore TM coordinates, U = (E − 4813.123) / 43462.405 and
+  V = (N − 25542.573) / 24037.684, and H = h − N*. The evaluation point
+  and scales are fixed by the method (Guidance Note 7-2 §4.12.4), not
+  given as parameters; the coefficients are the operation's A0, Au1v0,
+  Au0v1, Au2v0, Au0v2 and Au6v1. GN7-2's worked example (12.000 m above
+  the ellipsoid at 1°22′18.072″N 103°57′08.565″E is 1.869 m) holds, and
+  only with U⁶V as written (U·V would give 1.804 m). It is SHD height's
+  only operation, so it competes in the choice: PROJ keeps the height as
+  it is, about 10 m off (N* is 10.13 m at the example point), at the 6
+  pairs listed as deviations.
 - **Time-specific Helmert transformations** (methods 1065 and 1066, 41
   operations: SIRGAS-CON's weekly solutions, PZ-90 to PZ-90.11, GSK-2011),
   which PROJ imports but can't run. EPSG's method moves the point to the

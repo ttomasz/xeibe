@@ -164,6 +164,30 @@ fn evrf2019_zero_tide_to_mean_tide() {
     }
 }
 
+/// Singapore's height separation model (method 1166, which PROJ doesn't
+/// import), GN7-2 §4.12.4's example: 12.000 m above SVY21's ellipsoid at
+/// 1°22′18.072″N 103°57′08.565″E (E 41250.001, N 39299.988 in SVY21 /
+/// Singapore TM) is 1.869 m SHD height. The full value is what the
+/// polynomial gives on pyproj's projection of the point.
+#[test]
+fn singapore_height_separation() {
+    let (svy21, shd) = (crs(26011), crs(6917));
+    let (lon, lat) = (dms(103.0, 57.0, 8.565), dms(1.0, 22.0, 18.072));
+    for t in [
+        Transform::via(&svy21, &shd, 26012, AxisOrder::EastFirst).unwrap(),
+        // Alone for the pair, so in the choice.
+        Transform::new(&svy21, &shd, AxisOrder::EastFirst).unwrap(),
+    ] {
+        assert_eq!(t.operations()[0], "SVY21 to SHD height");
+        let (x, y, h) = t.convert(lon, lat, Some(12.0)).unwrap();
+        assert_near(x, lon, 1e-12, "longitude");
+        assert_near(y, lat, 1e-12, "latitude");
+        assert_near(h.unwrap(), 1.868_900_107_784, 1e-6, "SHD height");
+        let (_, _, back) = t.inverse().unwrap().convert(x, y, h).unwrap();
+        assert_near(back.unwrap(), 12.0, 1e-9, "back");
+    }
+}
+
 /// Time-specific Coordinate Frame rotation (method 1066, which PROJ imports
 /// but can't run): EPSG's example, ITRF2008 to PZ-90.11 at 2010.0 by the
 /// inverse of "PZ-90.11 to ITRF2008 (1)". Its step 2 is the Helmert alone:
