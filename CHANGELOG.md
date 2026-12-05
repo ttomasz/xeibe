@@ -8,6 +8,11 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
 
 ## Unreleased
 
+- EPSG Dataset 13.108 (`xeibe-crs` 0.5.0), from 13.106: 599 new CRSs, among
+  them US State Plane 2022 zones for 17 states and data for Guyana,
+  Singapore and Venezuela, and corrections for Greece, Latvia and South
+  Africa ([crates/xeibe-crs/CHANGELOG.md](crates/xeibe-crs/CHANGELOG.md)).
+
 ## 0.3.0
 
 - GML Simple Features profile files that use their own collection element

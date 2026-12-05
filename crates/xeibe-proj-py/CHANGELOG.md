@@ -6,6 +6,8 @@ xeibe repository). Each entry names the EPSG Dataset version it embeds
 
 ## Unreleased
 
+- EPSG Dataset 13.108.
+
 ## 0.3.0
 
 - EPSG Dataset 13.106, as in 0.2.0.
