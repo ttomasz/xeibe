@@ -807,7 +807,12 @@ pub enum GeomKind {
     MultiGeometry,
     Envelope,
     Box,
-    /// Solid, Tin, splines, grids, … (geometry errors when read).
+    /// `Solid`, `CompositeSolid`, `MultiSolid`: read as the MultiPolygon of
+    /// their faces.
+    Solid,
+    CompositeSolid,
+    MultiSolid,
+    /// Tin, splines, grids, … (geometry errors when read).
     Unsupported,
 }
 
@@ -821,7 +826,7 @@ impl GeomKind {
             LineString | LinearRing | Curve | OrientableCurve | CompositeCurve | Ring
             | MultiLineString | MultiCurve => MultiCurve,
             Polygon | Surface | OrientableSurface | CompositeSurface | Patch | MultiPolygon
-            | MultiSurface | Envelope | Box => MultiSurface,
+            | MultiSurface | Envelope | Box | Solid | CompositeSolid | MultiSolid => MultiSurface,
             MultiGeometry => MultiGeometry,
             Unsupported => Unsupported,
         }

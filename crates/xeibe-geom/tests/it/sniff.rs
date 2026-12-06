@@ -71,11 +71,21 @@ fn notices_curves_without_building_them() {
 #[test]
 fn notices_unsupported_geometry() {
     let sniffed = sniff(
-        "<gml:Solid><gml:exterior><gml:CompositeSurface/></gml:exterior></gml:Solid>",
+        "<gml:PolyhedralSurface><gml:polygonPatches/></gml:PolyhedralSurface>",
         None,
     );
     assert!(sniffed.has_unsupported);
     assert!(sniffed.kinds.contains(&GeomKind::Unsupported));
+}
+
+#[test]
+fn solids_are_supported() {
+    let sniffed = sniff(
+        "<gml:Solid><gml:exterior><gml:CompositeSurface/></gml:exterior></gml:Solid>",
+        None,
+    );
+    assert!(!sniffed.has_unsupported);
+    assert_eq!(sniffed.kinds, [GeomKind::Solid]);
 }
 
 #[test]

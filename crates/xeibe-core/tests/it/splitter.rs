@@ -62,6 +62,23 @@ fn defaults_follow_the_documented_ranges() {
     assert!(has(MemberRule::OnePerElementInRootNamespace(
         "featureMember".into()
     )));
+    // CityGML's `CityModel` (1.0, 2.0, 3.0).
+    for core in ns::CITYGML_CORE {
+        assert!(has(MemberRule::OnePerElement(QName::new(
+            Some(core),
+            "cityObjectMember"
+        ))));
+    }
+}
+
+#[test]
+fn splits_a_citygml_city_model() {
+    let document = gml::citygml2_city_model(&[
+        r#"<bldg:Building gml:id="b1"/>"#,
+        r#"<bldg:Building gml:id="b2"/>"#,
+    ]);
+    let chunks = split(&document, one_feature_per_chunk());
+    assert_eq!(feature_names(&chunks), ["Building", "Building"]);
 }
 
 #[test]

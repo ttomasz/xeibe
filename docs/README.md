@@ -27,9 +27,13 @@ GeoParquet, queried with DataFusion or SedonaDB, or passed to Python.
 
 ## Non-goals
 
-- CityGML and other 3D, solid-heavy profiles.
-- Resolving `xlink:href` references. They are kept as string columns, which can be
-  used as foreign keys.
+- 3D models in their own right: CityGML is read as tables (solids as
+  MultiPolygon Z, see the [support matrix](support-matrix.md)), not as meshes,
+  textures or topology.
+- Resolving `xlink:href` references beyond a feature. They are kept as string
+  columns, which can be used as foreign keys. Only geometry that a feature
+  shares within itself (CityGML's solids made of its surfaces' polygons) is
+  followed.
 - XSD-driven schema mapping in the style of GDAL's GMLAS driver.
 - **Writing GML, ever.** The project converts in one direction only, GML → GeoArrow.
   There will be no GML encoder, no round-tripping, and no WFS-T (transactions).
@@ -78,7 +82,7 @@ GeoParquet, queried with DataFusion or SedonaDB, or passed to Python.
 | One layer per read; the CLI stays simple (`gml scan`, `gml convert` one layer, `wfs`) | A multi-output read needs unbounded buffering when outputs drain at different speeds. |
 | `ByteSource` in `xeibe-core` is synchronous. Async I/O lives in `xeibe-io` | Parsing is CPU-bound, and the core stays free of runtimes. DataFusion's `object_store` is adapted to it. |
 | Parquet output: WKB + the native Parquet `GEOMETRY` type + GeoParquet 1.1 metadata | Row-group bbox statistics work for new readers, and the `geo` metadata keeps older ones working. Columns with curves are an error unless linearized: GeoParquet 1.1 forbids curve types. |
-| xlinks kept as strings, never resolved | Keeps reading streaming. Works as foreign keys for SQL joins. |
+| xlinks kept as strings; only geometry references within one feature are followed | Keeps reading streaming: a feature is in memory anyway, and nothing outside it is needed. Works as foreign keys for SQL joins. |
 | The schema is the projection: content outside it is not read, and not reported | Leaving a column out is how a user skips data, and skipped subtrees aren't parsed. The Arrow schema never changes mid-stream. May be revisited (e.g. an opt-in column for unread content). |
 | Where the specs are silent (e.g. `ArcByCenterPoint` angle convention, `EPSG:XXXX` axis order), follow GDAL | Most existing GML has been checked against GDAL. Marked **[GDAL]** in the docs |
 

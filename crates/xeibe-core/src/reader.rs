@@ -103,6 +103,12 @@ pub struct GmlReader<'a> {
     /// A chunk's features, for stream offsets ([`Self::with_chunk`]).
     feature_offsets: &'a [crate::FeatureOffset],
     buf: &'a [u8],
+    /// The buffer `buf` is a tail of ([`Self::reader_at`]), and where `buf`
+    /// begins in it. Offsets in the stream are counted in `origin`.
+    origin: &'a [u8],
+    origin_offset: usize,
+    /// The namespace bindings from outside the buffer.
+    context: NamespaceContext,
     source: SourceId,
     /// An event read ahead while merging text, with its start position.
     pending: Option<(Event<'a>, u64)>,
@@ -145,6 +151,9 @@ impl<'a> GmlReader<'a> {
             base_offset,
             feature_offsets: &[],
             buf,
+            origin: buf,
+            origin_offset: 0,
+            context: context.clone(),
             source: SourceId(0),
             pending: None,
             last_start: 0,
@@ -171,10 +180,63 @@ impl<'a> GmlReader<'a> {
         reader
     }
 
+    /// The namespace bindings from outside the buffer, as given to [`Self::new`].
+    pub fn context(&self) -> &NamespaceContext {
+        &self.context
+    }
+
+    /// The namespace bindings in scope after the last event: right after a
+    /// `Start`, the ones of the element's content. `None` if they are
+    /// [`Self::context`]'s (no declaration inside the buffer is in scope),
+    /// which is the usual case at a feature's start and costs nothing.
+    pub fn namespaces_in_scope(&self) -> Option<NamespaceContext> {
+        let resolver = self.inner.resolver();
+        // Every binding of `context` is declared once, at construction; any
+        // further one was declared inside the buffer and is still in scope.
+        // (The upper bound is the number of raw bindings, overridden or not.)
+        let (_, declared) = resolver.bindings().size_hint();
+        if declared == Some(self.context.iter().count()) {
+            return None;
+        }
+        let mut context = NamespaceContext::new();
+        for (prefix, Namespace(uri)) in resolver.bindings() {
+            let prefix = match prefix {
+                PrefixDeclaration::Named(prefix) => Some(prefix),
+                PrefixDeclaration::Default => None,
+            };
+            context.declare(prefix, uri);
+        }
+        Some(context)
+    }
+
+    /// A buffer position as a position in the buffer the reader was made
+    /// for: they differ in a reader made by [`Self::reader_at`].
+    pub fn origin_position(&self, position: usize) -> usize {
+        self.origin_offset + position
+    }
+
+    /// A second reader of the same buffer, from `origin_position` (where a
+    /// start tag begins, see [`Self::origin_position`]) to the buffer's end,
+    /// with `context`'s namespace bindings in scope. Its locations are in
+    /// the same stream as this reader's.
+    pub fn reader_at(&self, origin_position: usize, context: &NamespaceContext) -> GmlReader<'a> {
+        let position = origin_position.min(self.origin.len());
+        let mut reader = GmlReader::new(&self.origin[position..], context, self.base_offset)
+            .with_source(self.source);
+        reader.feature_offsets = self.feature_offsets;
+        reader.origin = self.origin;
+        reader.origin_offset = position;
+        reader
+    }
+
     /// The decoded stream's offset of a buffer position (see
     /// [`Self::last_start_position`] and [`Self::position`]).
     pub fn stream_offset(&self, position: usize) -> u64 {
-        crate::chunk::stream_offset(self.feature_offsets, self.base_offset, position)
+        crate::chunk::stream_offset(
+            self.feature_offsets,
+            self.base_offset,
+            self.origin_offset + position,
+        )
     }
 
     pub fn next_event(&mut self) -> crate::Result<XmlEvent<'_>> {

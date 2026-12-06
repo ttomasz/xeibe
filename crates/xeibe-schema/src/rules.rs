@@ -1730,7 +1730,10 @@ fn native_kind(kinds: &BTreeSet<GeomKind>) -> Option<NativeKind> {
             | GeomKind::OrientableSurface
             | GeomKind::CompositeSurface
             | GeomKind::MultiPolygon
-            | GeomKind::MultiSurface => (Family::Area, true),
+            | GeomKind::MultiSurface
+            | GeomKind::Solid
+            | GeomKind::CompositeSolid
+            | GeomKind::MultiSolid => (Family::Area, true),
             GeomKind::MultiGeometry | GeomKind::Unsupported => return None,
         };
         match &family {

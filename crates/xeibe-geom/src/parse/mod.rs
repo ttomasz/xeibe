@@ -13,6 +13,7 @@ pub(crate) mod coords;
 mod curves;
 mod envelope;
 mod primitives;
+mod solids;
 mod surfaces;
 
 use std::borrow::Cow;
@@ -32,6 +33,7 @@ use crate::error::Error;
 use crate::linearize::linearize;
 use crate::model::{Envelope, GeomKind, Geometry, Surface};
 use crate::options::{CurveMode, GeometryOptions};
+use crate::refs::{FeatureRefs, MAX_REFERENCE_DEPTH};
 
 /// Values inherited from enclosing elements.
 #[derive(Debug, Clone, Default)]
@@ -91,9 +93,24 @@ impl<'o> GeometryParser<'o> {
         context: &ParseContext,
         axis: &dyn AxisResolver,
     ) -> crate::Result<ParsedGeometry> {
+        self.parse_in_feature(reader, context, axis, None)
+    }
+
+    /// [`Self::parse`] of a geometry of the feature `refs` indexes: a member
+    /// given only by an `xlink:href` to a geometry of the same feature is
+    /// read from there ([`crate::refs`]). Other references are errors, as
+    /// without `refs`.
+    pub fn parse_in_feature(
+        &self,
+        reader: &mut GmlReader<'_>,
+        context: &ParseContext,
+        axis: &dyn AxisResolver,
+        refs: Option<&FeatureRefs>,
+    ) -> crate::Result<ParsedGeometry> {
         let root = current_element(reader)?;
         let source_kind = geom_kind(&root.name);
         let mut parser = Parser::new(self.options, Some(axis), context, &self.dimensions);
+        parser.refs = refs;
         parser.srs_name = root
             .attrs
             .srs_name
@@ -284,6 +301,11 @@ pub(crate) fn geom_kind(name: &QName) -> GeomKind {
         "MultiPolygon" => GeomKind::MultiPolygon,
         "MultiSurface" => GeomKind::MultiSurface,
         "MultiGeometry" => GeomKind::MultiGeometry,
+        // GML 3.2's `Shell` is a surface: a composite of the faces of a solid.
+        "Shell" => GeomKind::CompositeSurface,
+        "Solid" => GeomKind::Solid,
+        "CompositeSolid" => GeomKind::CompositeSolid,
+        "MultiSolid" => GeomKind::MultiSolid,
         "Envelope" | "EnvelopeWithTimePeriod" => GeomKind::Envelope,
         "Box" => GeomKind::Box,
         _ => GeomKind::Unsupported,
@@ -391,10 +413,6 @@ pub(crate) const SEGMENTS: &[&str] = &[
 /// Geometry, segment and patch elements that are out of scope (support
 /// matrix §5): they are geometry errors.
 pub(crate) const UNSUPPORTED: &[&str] = &[
-    "Solid",
-    "Shell",
-    "CompositeSolid",
-    "MultiSolid",
     "PolyhedralSurface",
     "TriangulatedSurface",
     "Tin",
@@ -443,7 +461,8 @@ pub(crate) struct Attrs {
     pub num_arc: Option<usize>,
     /// `orientation="-"`.
     pub reversed: bool,
-    pub href: bool,
+    /// The `xlink:href`, trimmed.
+    pub href: Option<String>,
     /// A `gml:id` (GML 3), or GML 2's `gid`.
     pub gml_id: bool,
     pub gid: bool,
@@ -468,7 +487,7 @@ impl Attrs {
                 (None, "count") => out.count = value.trim().parse().ok(),
                 (None, "numArc") => out.num_arc = value.trim().parse().ok(),
                 (None, "orientation") => out.reversed = value.trim() == "-",
-                (Some(ns::XLINK), "href") => out.href = true,
+                (Some(ns::XLINK), "href") => out.href = Some(value.trim().to_string()),
                 (Some(ns::GML | ns::GML_32), "id") => out.gml_id = true,
                 (None, "gid") => out.gid = true,
                 (None, "interpolation") => out.interpolation = Some(value.into_owned()),
@@ -551,6 +570,10 @@ pub(crate) struct Parser<'p> {
     /// Elements opened below (and including) the root and not yet closed.
     depth: usize,
     warned_srs: bool,
+    /// The feature's ids, for references to its geometries.
+    refs: Option<&'p FeatureRefs>,
+    /// The ids of the references being followed, innermost last.
+    following: Vec<String>,
 }
 
 impl<'p> Parser<'p> {
@@ -575,6 +598,8 @@ impl<'p> Parser<'p> {
             warnings: Vec::new(),
             depth: 1,
             warned_srs: false,
+            refs: None,
+            following: Vec::new(),
         }
     }
 
@@ -753,12 +778,56 @@ impl<'p> Parser<'p> {
             member(self, reader, child, scope)?;
             count += 1;
         }
-        if count == 0 && property.attrs.href {
-            return Err(Error::ByReference {
-                location: reader.location(),
-            });
+        if count == 0
+            && let Some(href) = &property.attrs.href
+        {
+            let Some((id, mut target)) = self.open_reference(reader, href)? else {
+                return Err(Error::ByReference {
+                    location: reader.location(),
+                });
+            };
+            let elem = current_element(&target)?;
+            self.dialect.observe(&elem.name);
+            // The target is read as the property's content: one element
+            // deeper, and back where we were after it (also after an error,
+            // which leaves the target's elements open in `target`, not in
+            // `reader`).
+            let depth = self.depth;
+            self.depth += 1;
+            self.following.push(id);
+            let result = member(self, &mut target, elem, scope);
+            self.following.pop();
+            self.depth = depth;
+            result?;
+            return Ok(1);
         }
         Ok(count)
+    }
+
+    /// The geometry an href names inside the feature, if it may be followed:
+    /// its id and a reader on its start tag. A reference cycle, or references
+    /// nested too deep, is an error.
+    fn open_reference<'a>(
+        &self,
+        reader: &GmlReader<'a>,
+        href: &str,
+    ) -> crate::Result<Option<(String, GmlReader<'a>)>> {
+        let Some(refs) = self.refs else {
+            return Ok(None);
+        };
+        let Some((id, target)) = refs.open(reader, href)? else {
+            return Ok(None);
+        };
+        if self.following.contains(&id) {
+            return Err(self.invalid(reader, format!("a cycle of references through {id:?}")));
+        }
+        if self.following.len() >= MAX_REFERENCE_DEPTH {
+            return Err(self.invalid(
+                reader,
+                format!("references nested more than {MAX_REFERENCE_DEPTH} deep"),
+            ));
+        }
+        Ok(Some((id, target)))
     }
 
     // ------------------------------------------------------------ errors
@@ -816,7 +885,7 @@ impl<'p> Parser<'p> {
         elem: Elem,
         scope: Scope,
     ) -> crate::Result<Geometry> {
-        let href = elem.attrs.href;
+        let href = elem.attrs.href.is_some();
         let geometry = if is_compact_surface(&elem.name) {
             assemble::surfaces_to_geometry(vec![self.simple_polygon(reader, &elem, scope)?])
         } else if compact_curve(&elem.name).is_some() {
@@ -858,10 +927,15 @@ impl<'p> Parser<'p> {
             "PolygonPatch" | "Triangle" | "Rectangle" => {
                 assemble::surfaces_to_geometry(vec![self.polygon(reader, &elem, scope)?])
             }
-            "CompositeSurface" => {
+            "CompositeSurface" | "Shell" => {
                 let surfaces = self.surfaces(reader, elem, scope)?;
                 Geometry::MultiSurface(crate::model::MultiSurface(surfaces)).simplify_types()
             }
+            "Solid" | "CompositeSolid" => {
+                let surfaces = self.solid_surfaces(reader, elem, scope)?;
+                Geometry::MultiSurface(crate::model::MultiSurface(surfaces)).simplify_types()
+            }
+            "MultiSolid" => self.multi_solid(reader, &elem, scope)?,
             "MultiPoint" | "MultiLineString" | "MultiCurve" | "MultiPolygon" | "MultiSurface"
             | "MultiGeometry" => self.aggregate(reader, &elem, scope)?,
             "Envelope" | "EnvelopeWithTimePeriod" | "Box" => {
@@ -872,7 +946,7 @@ impl<'p> Parser<'p> {
     }
 
     /// A surface element (`Polygon`, `Surface`, `OrientableSurface`,
-    /// `CompositeSurface`, or a GML 3.3 `SimplePolygon`, `SimpleRectangle`,
+    /// `CompositeSurface`, `Shell`, or a GML 3.3 `SimplePolygon`, `SimpleRectangle`,
     /// `SimpleTriangle`) as its surfaces.
     pub fn surfaces(
         &mut self,
@@ -887,12 +961,13 @@ impl<'p> Parser<'p> {
             "OrientableSurface" if elem.name.is_gml() => {
                 self.orientable_surface(reader, &elem, scope)?
             }
-            "CompositeSurface" if elem.name.is_gml() => {
+            // A GML 3.2 `Shell` has a `CompositeSurface`'s content.
+            "CompositeSurface" | "Shell" if elem.name.is_gml() => {
                 self.composite_surface(reader, &elem, scope)?
             }
             _ => return Err(self.wrong_kind(reader, &elem, "a surface")),
         };
-        if elem.attrs.href && surfaces.iter().all(|s| s.dim().is_none()) {
+        if elem.attrs.href.is_some() && surfaces.iter().all(|s| s.dim().is_none()) {
             return Err(Error::ByReference {
                 location: reader.location(),
             });

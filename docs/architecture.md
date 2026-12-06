@@ -366,6 +366,7 @@ feature-member containers (`SplitterOptions.member_rules`):
 - `gml:featureMember` (one feature per element)
 - children of `gml:featureMembers` (several features in one element)
 - `wfs:member` (WFS 2.0)
+- `core:cityObjectMember` (a CityGML 1.0, 2.0 or 3.0 `CityModel`)
 - `featureMember` as a child of the root and in the root's namespace, the GML
   Simple Features profile's own collections (10-100r3 §8.4.2), in which each
   application schema declares its `featureMember`
@@ -824,8 +825,13 @@ in memory, outside the bounds in [Memory](#memory).
   fetched by range, and kept in memory, not on disk. The only thing that
   persists is a settings file the user asked for.
 - No reading several layers in one pass.
-- No resolution of `xlink:href`, so no global id index. Links stay strings.
-- No CityGML. No support for solids beyond what is described in the
-  [support matrix](support-matrix.md).
+- No resolution of `xlink:href` beyond a feature: geometry members given by
+  reference to a geometry of the same feature are read from there
+  ([geometry.md](geometry.md#geometry-by-reference)), with an id index of
+  that one feature. There is no document-wide index and nothing is fetched;
+  every other link stays a string.
+- CityGML only as far as the [support matrix](support-matrix.md) says:
+  solids are MultiPolygons, and nested features (thematic surfaces, building
+  parts) are columns of the top-level feature's layer.
 - No XSD-driven mapping. XSDs are used only as hints, and only a WFS
   `DescribeFeatureType` (see [wfs.md](wfs.md#schema-hint-from-describefeaturetype)).

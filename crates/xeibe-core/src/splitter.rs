@@ -51,17 +51,22 @@ impl MemberRule {
     }
 
     /// `gml:featureMember` and `gml:featureMembers` in both GML namespaces,
-    /// WFS 2.0 `wfs:member`, and the GML SF profile's `featureMember` in the
-    /// root's namespace.
+    /// WFS 2.0 `wfs:member`, the GML SF profile's `featureMember` in the
+    /// root's namespace, and CityGML's `core:cityObjectMember` (1.0, 2.0, 3.0).
     pub fn builtin() -> Vec<MemberRule> {
-        vec![
+        let citygml = ns::CITYGML_CORE
+            .iter()
+            .map(|core| MemberRule::OnePerElement(QName::new(Some(core), "cityObjectMember")));
+        let mut rules = vec![
             MemberRule::OnePerElement(QName::new(Some(ns::GML_32), "featureMember")),
             MemberRule::OnePerElement(QName::new(Some(ns::GML), "featureMember")),
             MemberRule::ManyPerElement(QName::new(Some(ns::GML_32), "featureMembers")),
             MemberRule::ManyPerElement(QName::new(Some(ns::GML), "featureMembers")),
             MemberRule::OnePerElement(QName::new(Some(ns::WFS_20), "member")),
             MemberRule::OnePerElementInRootNamespace(Arc::from("featureMember")),
-        ]
+        ];
+        rules.extend(citygml);
+        rules
     }
 }
 
@@ -70,7 +75,8 @@ impl MemberRule {
 pub struct SplitterOptions {
     /// Target chunk size; chunks are cut at the next feature boundary.
     pub target_chunk_bytes: usize,
-    /// Built-in rules (`featureMember`, `featureMembers`, `wfs:member`) plus custom ones.
+    /// Built-in rules (`featureMember`, `featureMembers`, `wfs:member`,
+    /// `cityObjectMember`) plus custom ones.
     pub member_rules: Vec<MemberRule>,
     /// Treat a document whose root is a feature as a single-feature dataset.
     ///

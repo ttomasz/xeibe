@@ -11,7 +11,7 @@
 
 use xeibe_core::reader::{Attributes, GmlReader, XmlEvent};
 use xeibe_core::{Dialect, Location, QName, ns};
-use xeibe_geom::{AxisResolver, Geometry, GeometryParser, ParseContext, SrsName};
+use xeibe_geom::{AxisResolver, FeatureRefs, Geometry, GeometryParser, ParseContext, SrsName};
 use xeibe_schema::RouteValue;
 
 use crate::OnFeatureError;
@@ -59,6 +59,8 @@ struct RowState {
     warnings: Vec<Warning>,
     /// Scratch space for attribute targets.
     targets: Vec<Target>,
+    /// The feature's ids, for geometry members given by reference.
+    refs: FeatureRefs,
 }
 
 /// An element whose start tag was read.
@@ -135,6 +137,7 @@ impl<'a> FeatureReader<'a> {
             location,
             warnings: Vec::new(),
             targets: Vec::new(),
+            refs: FeatureRefs::new(reader),
         };
         let nodes = [&routes.root];
         let nil = {
@@ -469,7 +472,10 @@ impl<'a> FeatureReader<'a> {
             srs_dimension: state.srs_dimension,
             axis: None,
         };
-        match self.geometry.parse(reader, &context, &self.axis[*axis]) {
+        match self
+            .geometry
+            .parse_in_feature(reader, &context, &self.axis[*axis], Some(&state.refs))
+        {
             Ok(parsed) => {
                 for warning in parsed.warnings {
                     state.warnings.push(Warning::from_geometry(
