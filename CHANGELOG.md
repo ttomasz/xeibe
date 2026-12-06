@@ -6,7 +6,7 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
 ([crates/xeibe-crs/CHANGELOG.md](crates/xeibe-crs/CHANGELOG.md)), and
 `xeibe-proj` its own ([crates/xeibe-proj-py/CHANGELOG.md](crates/xeibe-proj-py/CHANGELOG.md)).
 
-## Unreleased
+## 0.4.0
 
 - EPSG Dataset 13.108 (`xeibe-crs` 0.5.0), from 13.106: 599 new CRSs, among
   them US State Plane 2022 zones for 17 states and data for Guyana,
@@ -17,6 +17,13 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
   which PROJ doesn't import: in the choice, as SHD height's only
   operation. PROJ keeps the height as it is, about 10 m off
   ([docs/reprojection.md](docs/reprojection.md#beyond-proj)).
+- A projected CRS of one's own on an EPSG geographic CRS (OSGB36, NAD27,
+  ED50 and the like) now converts. PROJJSON and WKT2 give an id only on
+  the outermost object, so its datum came without one, and nothing
+  converted to it, not even its own base CRS.
+- The WKT1 of EPSG's UTM grid systems (EPSG:32600 and 32700) now reads as
+  the EPSG CRS. Its "Zone width" has no unit, was taken as 6 radians, and
+  the CRS didn't build.
 
 ## 0.3.0
 

@@ -4,12 +4,18 @@
 xeibe repository). Each entry names the EPSG Dataset version it embeds
 (docs/pyproj-compat.md, Versioning).
 
-## Unreleased
+## 0.4.0
 
 - EPSG Dataset 13.108.
 - SHD heights (Singapore) from and to SVY21 ellipsoidal heights by EPSG's
   height separation model (EPSG:26012), which pyproj doesn't have: it
   keeps the height as it is, about 10 m off.
+- `CRS` of a projected CRS of one's own on an EPSG geographic CRS (OSGB36,
+  NAD27, ED50 and the like), from PROJJSON or WKT2, now converts to and
+  from its base CRS: its datum, which those give without an id, resolves
+  to the EPSG datum.
+- `CRS.from_wkt` of the WKT1 of EPSG's UTM grid systems (EPSG:32600 and
+  32700) works: their "Zone width" was read as 6 radians.
 
 ## 0.3.0
 
