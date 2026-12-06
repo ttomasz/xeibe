@@ -16,6 +16,10 @@
 //!   (NRCan's grids hold the value to subtract);
 //! * a constant offset (with or without a slope) is added along the axes.
 //!
+//! Beyond PROJ, from EPSG's formulas: EVRF2019's zero-tide to mean-tide
+//! correction, and Singapore's height separation model, a polynomial in
+//! the point's grid coordinates in place of a geoid grid.
+//!
 //! Where EPSG's formula is simpler than PROJ's pipeline, it is EPSG's: the
 //! offset and slope takes its radii of curvature on the ellipsoid of the
 //! operation's horizontal CRS (PROJ: always GRS 1980), and a vertical
@@ -82,6 +86,9 @@ const VERTICAL_VELOCITY: u32 = 1113;
 /// "zero-tide height to mean-tide height (EVRF2019)": EPSG's formula, which
 /// PROJ doesn't import.
 const EVRF2019_TIDE: u32 = 1107;
+/// "Singapore height separation model": EPSG's formula, which PROJ doesn't
+/// import.
+const SINGAPORE_SEPARATION: u32 = 1166;
 
 /// EPSG method codes handled here, besides the geoid grids.
 const OTHER_METHODS: &[u32] = &[
@@ -101,6 +108,7 @@ const OTHER_METHODS: &[u32] = &[
     VERTICAL_TIN,
     VERTICAL_VELOCITY,
     EVRF2019_TIDE,
+    SINGAPORE_SEPARATION,
 ];
 
 pub(super) fn is_method(method: u32) -> bool {
@@ -126,6 +134,8 @@ const INTERPOLATION_CRS: u32 = 1048;
 const HORIZONTAL_CRS: u32 = 1037;
 /// "TIN offset file".
 const TIN_FILE: u32 = 1064;
+/// "A0", the Singapore model's constant term.
+const A0: u32 = 8623;
 /// "Point motion velocity grid file".
 const VELOCITY_FILE: u32 = 1050;
 
@@ -209,6 +219,30 @@ pub(super) fn build(op: &Operation, src: &Crs, dst: &Crs) -> Result<Arc<dyn Meth
             set: OnceLock::new(),
             pm: datum.prime_meridian,
         }));
+    }
+    if m == SINGAPORE_SEPARATION {
+        if !matches!(src.horizontal().kind, Kind::Geographic { .. })
+            || src.dimension() != 3
+            || dst.vertical_datum().is_none()
+        {
+            return Err(MethodError::WrongCrs(
+                "a geographic 3D source and a vertical target",
+            ));
+        }
+        let mut terms = Vec::new();
+        for (code, value) in &op.params {
+            if let (Some(&(false, i, j)), crate::registry::ParamValue::Number(c)) =
+                (super::polynomial::powers().get(code), value)
+            {
+                terms.push((i as i32, j as i32, *c));
+            }
+        }
+        if !terms.iter().any(|&(i, j, _)| (i, j) == (0, 0)) {
+            return Err(MethodError::MissingParameter(A0));
+        }
+        let grid = Crs::from_epsg(SINGAPORE_TM)
+            .map_err(|_| MethodError::WrongCrs("SVY21 / Singapore TM in the registry"))?;
+        return Ok(Arc::new(SingaporeSeparation { grid, terms }));
     }
     let vertical_ends = || {
         if src.vertical_datum().is_none() || dst.vertical_datum().is_none() {
@@ -365,6 +399,53 @@ impl Method for Evrf2019Tide {
 
     fn inverse(&self, c: [f64; 3]) -> Result<[f64; 3], CoordinateError> {
         Ok(back(c, self.dir, Self::correction(c[1])))
+    }
+}
+
+/// SVY21 / Singapore TM, the grid the Singapore separation model is a
+/// polynomial in.
+const SINGAPORE_TM: u32 = 3414;
+/// The model's evaluation point and scales, fixed by the method rather than
+/// given as parameters: U = (E − 4813.123) / 43462.405, V = (N −
+/// 25542.573) / 24037.684.
+const SINGAPORE_E0: f64 = 4813.123;
+const SINGAPORE_N0: f64 = 25542.573;
+const SINGAPORE_E_SCALE: f64 = 43462.405;
+const SINGAPORE_N_SCALE: f64 = 24037.684;
+
+/// Singapore's height separation model (EPSG method 1166, Guidance Note 7-2
+/// §4.12.4; SLA's SGeoid09): H = h − N*, where N* = A0 + Σ Au{i}v{j} U^i V^j
+/// in the point's SVY21 / Singapore TM grid coordinates, normalised as
+/// above. EPSG's operation has A0, Au1v0, Au0v1, Au2v0, Au0v2 and Au6v1;
+/// GN7-2's worked example (12.000 m at 1°22′18.072″N 103°57′08.565″E is
+/// 1.869 m) holds only with U⁶V as written. PROJ doesn't import it.
+#[derive(Debug)]
+struct SingaporeSeparation {
+    grid: Crs,
+    /// (i, j, coefficient) for each term, A0 as (0, 0).
+    terms: Vec<(i32, i32, f64)>,
+}
+
+impl SingaporeSeparation {
+    fn separation(&self, c: [f64; 3]) -> Result<f64, CoordinateError> {
+        let [e, n, _] = crate::transform::from_geographic(&self.grid, [c[0], c[1], 0.0])?;
+        let u = (e - SINGAPORE_E0) / SINGAPORE_E_SCALE;
+        let v = (n - SINGAPORE_N0) / SINGAPORE_N_SCALE;
+        Ok(self
+            .terms
+            .iter()
+            .map(|&(i, j, a)| a * u.powi(i) * v.powi(j))
+            .sum())
+    }
+}
+
+impl Method for SingaporeSeparation {
+    fn forward(&self, c: [f64; 3]) -> Result<[f64; 3], CoordinateError> {
+        Ok([c[0], c[1], c[2] - self.separation(c)?])
+    }
+
+    fn inverse(&self, c: [f64; 3]) -> Result<[f64; 3], CoordinateError> {
+        Ok([c[0], c[1], c[2] + self.separation(c)?])
     }
 }
 

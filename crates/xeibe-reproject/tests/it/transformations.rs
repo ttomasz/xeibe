@@ -237,6 +237,16 @@ const VERTICAL_PAIR_DEVIATIONS: &[(u32, u32)] = &[
     (9423, 9422),
     (7405, 9422),
     (9422, 7405),
+    // SHD height by Singapore's height separation model (method 1166,
+    // which PROJ doesn't import). PROJ has no operation for SHD height and
+    // keeps the height as it is (a ballpark), about 10 m off the model
+    // (N* is 10.13 m at GN7-2's example point); xeibe applies it.
+    (6917, 26011),
+    (26011, 6917),
+    (6917, 4979),
+    (6927, 26011),
+    (26011, 6927),
+    (6927, 4979),
 ];
 
 /// With grids: pairs where xeibe's candidates differ from PROJ's on

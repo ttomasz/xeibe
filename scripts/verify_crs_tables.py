@@ -557,9 +557,6 @@ KNOWN_EXPORT_MISMATCHES = {
     11440: "method 1162 (PatchJGD), which PROJ 9.8.1's build_db.py doesn't take with two "
     "parameters (it asserts; build_proj_oracle.py skips it); PROJ's master imports it",
     11441: "concatenated operation through 11440",
-    26004: "EPSG v13.106 gives a geographic 2D source CRS (10305), which PROJ's consistency "
-    "triggers reject; v13.107 corrects it to 10304",
-    26005: "as 26004",
 }
 
 

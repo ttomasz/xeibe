@@ -558,7 +558,8 @@ These are documented in the package README and in its `NotImplementedError` and
    ([reprojection.md](reprojection.md#beyond-proj)): BD72 / Belge Lambert
    72 (EPSG:31300) is 745 m from pyproj's, on EPSG's worked example; TM75,
    Fiji's grids and ED50 to ED87 go through EPSG's polynomials; EVRF2019
-   zero-tide to mean-tide heights follow EPSG's formula; a coordinate whose
+   zero-tide to mean-tide heights and Singapore's SHD heights follow
+   EPSG's formulas; a coordinate whose
    `tt` is the epoch of a time-specific Helmert goes through it; and the
    CRSs on the five projection methods PROJ has no mapping for convert.
 5. **A newer EPSG.** CRS names, supersessions and the operations available

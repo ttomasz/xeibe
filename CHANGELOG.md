@@ -8,6 +8,16 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
 
 ## Unreleased
 
+- EPSG Dataset 13.108 (`xeibe-crs` 0.5.0), from 13.106: 599 new CRSs, among
+  them US State Plane 2022 zones for 17 states and data for Guyana,
+  Singapore and Venezuela, and corrections for Greece, Latvia and South
+  Africa ([crates/xeibe-crs/CHANGELOG.md](crates/xeibe-crs/CHANGELOG.md)).
+- `xeibe-reproject` converts SVY21 ellipsoidal heights to SHD heights and
+  back by Singapore's height separation model (EPSG:26012, method 1166),
+  which PROJ doesn't import: in the choice, as SHD height's only
+  operation. PROJ keeps the height as it is, about 10 m off
+  ([docs/reprojection.md](docs/reprojection.md#beyond-proj)).
+
 ## 0.3.0
 
 - GML Simple Features profile files that use their own collection element

@@ -234,6 +234,18 @@ they match the Cargo version so the two cannot drift.
 The crate's own versions; [`CHANGELOG.md`](CHANGELOG.md) lists the EPSG Dataset
 releases embedded in each.
 
+### 0.5.0
+
+- EPSG Dataset v13.108 (2026-11-30), with v13.107; see
+  [`CHANGELOG.md`](CHANGELOG.md). EPSG published no WKT archive for
+  v13.108, so the regeneration ran without the WKT cross-check
+  (`--no-check`); `scripts/verify_crs_tables.py` passed with every check,
+  the operations against PROJ's import of v13.108 included.
+- `operations_json()` also has "SVY21 to SHD height" (EPSG:26012), on
+  Singapore's height separation model (method 1166), which PROJ doesn't
+  import and `xeibe-reproject` runs from EPSG's formula
+  (`data/operations.bin`, `data/remarks.bin`).
+
 ### 0.4.3
 
 - `operations_json()` also has the transformations of methods PROJ doesn't
