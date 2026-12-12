@@ -86,6 +86,72 @@ impl FeatureRefs {
     }
 }
 
+impl FeatureRefs {
+    /// The geometry a geometry *property* given only by an `xlink:href`
+    /// stands for (CityGML 3.0's `lod0MultiSurface xlink:href="#…"`): a
+    /// reader that has just returned the geometry element's start tag, as
+    /// [`crate::GeometryParser::parse_in_feature`] and
+    /// [`crate::sniff::sniff_geometry_in_feature`] take it. The href may
+    /// name the geometry, or a property with a `gml:id`, whose geometry (or
+    /// whose own href, followed in turn) is taken. `None` when it leads to
+    /// no geometry of the feature: another feature, another document,
+    /// something that isn't geometry, a cycle.
+    pub fn open_geometry<'a>(
+        &self,
+        reader: &GmlReader<'a>,
+        href: &str,
+    ) -> crate::Result<Option<GmlReader<'a>>> {
+        let mut href = href.to_string();
+        let mut followed: Vec<String> = Vec::new();
+        while followed.len() < MAX_REFERENCE_DEPTH {
+            let Some((id, mut target)) = self.open(reader, &href)? else {
+                return Ok(None);
+            };
+            if followed.contains(&id) {
+                return Ok(None);
+            }
+            followed.push(id);
+            let Some((name, attrs)) = target.current_start() else {
+                return Ok(None);
+            };
+            if is_geometry(&name) {
+                return Ok(Some(target));
+            }
+            let own_href = attrs
+                .iter_raw()
+                .find(|(namespace, local, _)| *namespace == Some(ns::XLINK) && *local == "href")
+                .map(|(_, _, value)| value.to_string());
+            drop(attrs);
+            // A property: the geometry inside it, else where its link leads.
+            loop {
+                match target.next_event()? {
+                    XmlEvent::Start { name, .. } => {
+                        return Ok(is_geometry(&name).then_some(target));
+                    }
+                    XmlEvent::Text(_) => {}
+                    XmlEvent::End { .. } | XmlEvent::Eof => break,
+                }
+            }
+            match own_href {
+                Some(next) => href = next,
+                None => return Ok(None),
+            }
+        }
+        Ok(None)
+    }
+}
+
+/// A geometry element: one we read, or one that is a geometry error when
+/// read (`Tin` of control points, splines, grids, GML 3.3's TINs).
+fn is_geometry(name: &xeibe_core::QName) -> bool {
+    if name.is_gml_33() {
+        return crate::parse::is_gml_33_geometry(name);
+    }
+    name.is_gml()
+        && (crate::parse::geom_kind(name) != crate::GeomKind::Unsupported
+            || crate::parse::UNSUPPORTED.contains(&&*name.local))
+}
+
 impl Index {
     /// Every `gml:id` from the feature's start tag to its end tag. Malformed
     /// XML ends the index where it is; the reader of the feature reports it.

@@ -181,6 +181,110 @@ fn a_scan_decides_once_per_srs_name_not_per_geometry_column() {
     assert_eq!(decisions[0].1.srs_name.as_deref(), Some("EPSG:2180"));
 }
 
+/// A ground surface whose MultiSurface has the id `{id}`.
+fn ground(id: &str) -> String {
+    format!(
+        "<bldg:boundedBy><bldg:GroundSurface><bldg:lod2MultiSurface>\
+         <gml:MultiSurface gml:id=\"{id}\" srsName=\"EPSG:2180\"><gml:surfaceMember>{}</gml:surfaceMember>\
+         </gml:MultiSurface></bldg:lod2MultiSurface></bldg:GroundSurface></bldg:boundedBy>",
+        polygon(&format!("{id}-polygon"), WALL)
+    )
+}
+
+fn footprint_by_reference(href: &str) -> String {
+    format!("<bldg:lod0FootPrint xlink:href=\"{href}\"/>")
+}
+
+#[test]
+fn a_geometry_property_given_by_reference_is_read_from_the_feature() {
+    // CityGML 3.0's `lod0MultiSurface xlink:href` (SamplyCity): the footprint
+    // is the ground surface's geometry. The link may also name a property
+    // with an id, whose geometry is taken.
+    let document = gml::citygml2_city_model(&[
+        &building(
+            "b1",
+            &(footprint_by_reference("#b1-ground") + &ground("b1-ground")),
+        ),
+        &building(
+            "b2",
+            &(footprint_by_reference("#b2-edge")
+                + &format!(
+                    "<bldg:lod0RoofEdge gml:id=\"b2-edge\"><gml:MultiSurface srsName=\"EPSG:2180\">\
+                     <gml:surfaceMember>{}</gml:surfaceMember></gml:MultiSurface></bldg:lod0RoofEdge>",
+                    polygon("b2-edge-polygon", ROOF)
+                )),
+        ),
+    ]);
+    let read = read_document(&document, "Building");
+    assert!(
+        !read
+            .column_names()
+            .iter()
+            .any(|name| name.ends_with("@href")),
+        "every link was followed: {:?}",
+        read.column_names()
+    );
+    let footprints = read.geometries("lod0FootPrint");
+    assert_wkt(
+        footprints[0].as_ref().expect("b1's footprint"),
+        &format!("MULTIPOLYGON Z ({WALL_WKT})"),
+    );
+    assert_wkt(
+        footprints[1].as_ref().expect("b2's footprint"),
+        &format!("MULTIPOLYGON Z ({ROOF_WKT})"),
+    );
+}
+
+#[test]
+fn a_link_out_of_the_feature_is_kept_in_a_column() {
+    // b2's footprint is b1's ground surface: another feature, not followed.
+    let document = gml::citygml2_city_model(&[
+        &building(
+            "b1",
+            &(footprint_by_reference("#b1-ground") + &ground("b1-ground")),
+        ),
+        &building("b2", &footprint_by_reference("#b1-ground")),
+    ]);
+    let read = read_document(&document, "Building");
+    // The column holds every link of the property, followed or not.
+    assert_eq!(
+        read.strings("@href"),
+        [Some("b1-ground".to_string()), Some("b1-ground".to_string())]
+    );
+    let footprints = read.geometries("lod0FootPrint");
+    assert!(footprints[0].is_some());
+    assert!(
+        footprints[1].is_none(),
+        "the geometry is null where the link is"
+    );
+}
+
+#[test]
+fn a_link_out_of_the_feature_without_a_column_for_it_is_a_feature_error() {
+    // The schema (from a scan that saw no such link) can't hold it.
+    use std::collections::HashMap;
+
+    use arrow_schema::{DataType, Field};
+    let document =
+        gml::citygml2_city_model(&[&building("b2", &footprint_by_reference("#elsewhere"))]);
+    let schema = crate::support::schema_of(vec![
+        Field::new("lod0FootPrint", DataType::Binary, true).with_metadata(HashMap::from([(
+            "ARROW:extension:name".to_string(),
+            "geoarrow.wkb".to_string(),
+        )])),
+    ]);
+    let failed = match read(
+        sources(&document),
+        "Building",
+        Some(schema),
+        &ReadOptions::default(),
+    ) {
+        Err(_) => true,
+        Ok(reader) => reader.into_iter().any(|batch| batch.is_err()),
+    };
+    assert!(failed, "a link the schema has no column for");
+}
+
 #[test]
 fn a_reference_into_another_building_is_a_geometry_error() {
     // References are followed within the feature only (OGC's shared walls

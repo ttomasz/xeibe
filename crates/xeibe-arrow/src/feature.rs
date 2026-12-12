@@ -64,7 +64,7 @@ struct RowState {
 }
 
 /// An element whose start tag was read.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 struct Opened {
     /// The feature is 0.
     depth: usize,
@@ -75,6 +75,9 @@ struct Opened {
     array: bool,
     /// An implicit geometry's template: local coordinates.
     template: bool,
+    /// A geometry property's `xlink:href`: where its geometry is when it
+    /// holds none (`docs/geometry.md`, "Geometry by reference").
+    href: Option<String>,
 }
 
 impl RowState {
@@ -157,6 +160,7 @@ impl<'a> FeatureReader<'a> {
             content_start: reader.position(),
             array: false,
             template: false,
+            href: None,
         };
         self.content(reader, &nodes, opened, &mut state)?;
         self.commit(state, out, report)
@@ -302,6 +306,7 @@ impl<'a> FeatureReader<'a> {
             content_start,
             array,
             template,
+            href,
         } = opened;
         let targets = || nodes.iter().flat_map(|node| node.targets.iter().copied());
         if nil {
@@ -382,6 +387,16 @@ impl<'a> FeatureReader<'a> {
                         continue;
                     }
                     let nil = self.start(&matched, &name.local, &attrs, state);
+                    let href = if geometry_targets(&matched).next().is_some() {
+                        attrs
+                            .iter_raw()
+                            .find(|(namespace, local, _)| {
+                                *namespace == Some(ns::XLINK) && *local == "href"
+                            })
+                            .map(|(_, _, value)| value.to_string())
+                    } else {
+                        None
+                    };
                     drop(attrs);
                     let opened = Opened {
                         depth: depth + 1,
@@ -389,6 +404,7 @@ impl<'a> FeatureReader<'a> {
                         content_start: reader.position(),
                         array: xeibe_geom::parse::is_array_property(&name),
                         template: xeibe_geom::parse::is_implicit_template(&name),
+                        href,
                     };
                     self.content(reader, &matched, opened, state)?;
                 }
@@ -399,6 +415,32 @@ impl<'a> FeatureReader<'a> {
                 }
                 XmlEvent::End { .. } => break,
                 XmlEvent::Eof => return Err(unexpected_eof(reader).into()),
+            }
+        }
+        if geometries == 0
+            && let Some(href) = href.as_deref()
+        {
+            // A geometry property given only by reference: the geometry it
+            // names in the feature, else (a link out of it) the link column.
+            match state.refs.open_geometry(reader, href)? {
+                Some(mut target) => {
+                    let part = self.geometry(&mut target, nodes, state, template)?;
+                    parts = parts.zip(part).map(|(mut parts, part)| {
+                        parts.push(part);
+                        parts
+                    });
+                }
+                None if !has_href_column(nodes) => {
+                    let column = geometry_targets(nodes).next().map(|target| target.column);
+                    let name =
+                        column.map_or("", |column| self.plan.routes.columns[column].name.as_str());
+                    state.geometry_error.get_or_insert(format!(
+                        "column {name}: geometry given by reference to {href:?}, which names no \
+                         geometry of the feature, and the schema has no column for the link \
+                         (path …/@href)"
+                    ));
+                }
+                None => {}
             }
         }
         if let Some(mut parts) = parts.filter(|parts| !parts.is_empty()) {
@@ -730,6 +772,15 @@ impl<'a> FeatureReader<'a> {
 }
 
 /// The geometry targets of the nodes an element matched.
+/// Some node takes the element's `xlink:href`.
+fn has_href_column(nodes: &[&RouteNode]) -> bool {
+    let mut targets = Vec::new();
+    for node in nodes {
+        node.attribute_targets(Some(ns::XLINK), "href", &mut targets);
+    }
+    !targets.is_empty()
+}
+
 fn geometry_targets<'n>(nodes: &'n [&RouteNode]) -> impl Iterator<Item = Target> + 'n {
     nodes
         .iter()

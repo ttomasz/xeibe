@@ -1088,14 +1088,12 @@ impl Engine<'_> {
         out: &mut Vec<Col>,
     ) {
         let mut attributes = self.attributes(node, steps, anchor);
-        // An implicit geometry's template keeps its href when some features
-        // give it only by reference: it is all those features have of it (a
-        // template shared between trees). Elsewhere a link on a geometry
-        // property is the geometry by reference, not a column.
-        let referenced = node.by_reference > 0
-            && steps
-                .last()
-                .is_some_and(|step| xeibe_geom::parse::is_implicit_template(&step.name));
+        // A link on a geometry property is the geometry by reference, read
+        // from where it points in the feature, not a column. Some of its
+        // links leading out of the feature (an implicit geometry's template
+        // shared between trees), the column keeps them: they are all those
+        // features have of the geometry.
+        let referenced = node.unresolved_references > 0;
         let link = |col: &Col| {
             col.attribute.as_ref().is_some_and(|(name, _)| {
                 is_link_or_nil_attribute(name) && !(referenced && is_href(name))
@@ -1109,8 +1107,10 @@ impl Engine<'_> {
             {
                 col.reasons.insert(
                     0,
-                    "an implicit geometry's template, given only by reference (xlink:href) in some features: the column holds the link"
-                        .to_string(),
+                    format!(
+                        "links (xlink:href) of the property, {} of them to something outside the feature: the column holds every link, and the geometry is null where it leads out",
+                        plural(node.unresolved_references, "occurrence")
+                    ),
                 );
             }
         }

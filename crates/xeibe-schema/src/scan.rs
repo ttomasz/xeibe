@@ -740,10 +740,15 @@ struct Frame {
     geometries: Vec<xeibe_geom::sniff::GeometrySniff>,
 }
 
+/// Links out of the feature after which a property that never held geometry
+/// is no longer followed (see `WalkState::content`).
+const UNRESOLVED_TRIES: u64 = 16;
+
 /// What an element's start tag said.
 #[derive(Default)]
 struct Instance {
-    href: bool,
+    /// Its `xlink:href`.
+    href: Option<String>,
     gml_id: Option<String>,
     /// A GML array property (`gml:pointArrayProperty`, …).
     array: bool,
@@ -866,7 +871,9 @@ impl WalkState {
                     }
                     continue;
                 }
-                Some(ns::XLINK) if &*name.local == "href" => instance.href = true,
+                Some(ns::XLINK) if &*name.local == "href" => {
+                    instance.href = Some(value.to_string());
+                }
                 _ if is_gml_id(&name) => {
                     node.has_gml_id += 1;
                     instance.gml_id = Some(value.to_string());
@@ -985,6 +992,25 @@ impl WalkState {
             }
         }
 
+        let has_content = frame.had_text || frame.had_children;
+        if depth >= 1
+            && !has_content
+            && let Some(href) = instance.href.as_deref()
+            && (node.geometry.is_some() || node.unresolved_references < UNRESOLVED_TRIES)
+        {
+            // A property given only by reference: if it names a geometry of
+            // the feature, it is a geometry property. A link out of the
+            // feature (`adres2 xlink:href="#…"` to another feature) is
+            // counted; after a few of those, a property that never held
+            // geometry is no longer tried, so its links cost no id index.
+            match self.feature.refs.open_geometry(reader, href)? {
+                Some(mut target) => {
+                    let sniff = self.geometry(&mut target, false, instance.template)?;
+                    frame.geometries.push(sniff);
+                }
+                None => node.unresolved_references += 1,
+            }
+        }
         if !frame.geometries.is_empty() {
             let stats = node.geometry.get_or_insert_with(GeometryStats::default);
             if instance.template {
@@ -1012,7 +1038,6 @@ impl WalkState {
                 child.first_multi = second;
             }
         }
-        let has_content = frame.had_text || frame.had_children;
         if frame.had_text && frame.had_children {
             node.mixed = true;
         } else if frame.had_text {
@@ -1020,7 +1045,7 @@ impl WalkState {
                 .get_or_insert_with(|| ValueStats::with_capacity(self.limits.distinct_values))
                 .observe(frame.text.trim());
         }
-        match (instance.href, has_content) {
+        match (instance.href.is_some(), has_content) {
             (true, true) => node.href_and_content += 1,
             (true, false) => node.by_reference += 1,
             (false, false) => node.empty += 1,

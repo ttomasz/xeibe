@@ -958,7 +958,8 @@ fn a_gml_2_geometry_gid_is_its_id_column() {
 fn a_geometry_propertys_own_attributes_follow_the_generic_rules() {
     // GML 3.1's `priorityLocation` has a `priority`: a column when it
     // varies, else the geometry column's metadata. A link on the property is
-    // the geometry by reference, not a column.
+    // the geometry by reference; one that leads out of the feature is kept
+    // in a column, and the geometry is null there.
     let point = r#"<gml:Point srsName="EPSG:2180"><gml:pos>1 2</gml:pos></gml:Point>"#;
     let document = gml::gml31_collection(&[
         &parcel(
@@ -977,8 +978,13 @@ fn a_geometry_propertys_own_attributes_follow_the_generic_rules() {
     let read = read_document(&document, "Parcel");
     assert_eq!(
         read.column_names(),
-        ["@id", "priorityLocation", "@priority"]
+        ["@id", "priorityLocation", "@priority", "@href"]
     );
+    assert_eq!(
+        read.strings("@href"),
+        [None, None, Some("elsewhere".into())]
+    );
+    assert!(read.geometries("priorityLocation")[2].is_none());
     assert_eq!(
         read.strings("@priority"),
         [Some("high".into()), Some("low".into()), Some("low".into())]

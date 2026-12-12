@@ -829,8 +829,9 @@ in memory, outside the bounds in [Memory](#memory).
   fetched by range, and kept in memory, not on disk. The only thing that
   persists is a settings file the user asked for.
 - No reading several layers in one pass.
-- No resolution of `xlink:href` beyond a feature: geometry members given by
-  reference to a geometry of the same feature are read from there
+- No resolution of `xlink:href` beyond a feature: geometry members and
+  geometry properties given by reference to a geometry of the same feature
+  are read from there
   ([geometry.md](geometry.md#geometry-by-reference)), with an id index of
   that one feature. There is no document-wide index and nothing is fetched;
   every other link stays a string.

@@ -196,11 +196,34 @@ feature** when its href names an element of the same top-level feature:
 The scan follows references the same way, so a solid made only of references
 counts with its faces' kind and dimension, not as a geometry by reference.
 
-Not followed: a geometry *property* given only by `xlink:href`
-(`<bldg:lod0MultiSurface xlink:href="#…"/>`), which holds no geometry element
-and stays an `@href` text column ([type-mapping.md](type-mapping.md)), and
-anything outside the feature: there is no document-wide index and nothing is
-fetched.
+A geometry **property** given only by `xlink:href` is followed the same way.
+CityGML 3.0 does this for geometry it reuses: a building's footprint
+`<lod0MultiSurface xlink:href="#…ground…multisurface"/>` is its ground
+surface's MultiSurface, and a surface's `lod3MultiSurface` may be its LoD2
+one. The href may name the geometry element, or a property with a `gml:id`,
+whose geometry (or its own href, in turn) is taken. The scan follows it too,
+so a property that is never inline but always a link to a geometry of the
+feature is a geometry column, not text.
+
+Where such a link leads out of the feature, a property can't be read whole
+without it, unlike a solid's face:
+
+- The geometry is null there, and the property's links are kept in a text
+  column (`<property>/@href`, without the `#`): it holds every link of the
+  property, followed or not, so nothing is lost. The scan adds that column
+  when it saw a link it couldn't follow; an implicit geometry's template,
+  given by reference in every tree but the one that holds it, is the common
+  case ([implicit geometry](#implicit-geometry)).
+- With a schema that has no such column (the scan saw no link out of the
+  feature), one is a feature error, as any value the schema can't hold.
+- A property that never holds geometry, such as PRG's `adres2` links to
+  other features, stays a text column. After 16 links of a property that
+  lead out of the feature, the scan stops following that property's links,
+  unless it has seen geometry there: following builds the feature's id
+  index, which a file of a million such links shouldn't pay for.
+
+Nothing outside the feature is followed: there is no document-wide index and
+nothing is fetched.
 
 ### Implicit geometry
 
@@ -225,8 +248,10 @@ The template is read as it is written, unplaced:
   of the layer's extent.
 - Its `gml:id` is a column (`<property>/*/@id`, e.g.
   `relativeGMLGeometry.@id`), whatever `geometry_id` says, and the
-  `xlink:href` of the features that only refer to it is one too (e.g.
-  `@href`, without its `#`). The two join in SQL.
+  `xlink:href` of the features that refer to it in another feature is one
+  too (e.g. `@href`, without its `#`), as for any
+  [geometry property by reference](#geometry-by-reference) that leads out of
+  the feature. The two join in SQL.
 - `referencePoint` is an ordinary Point column, and `transformationMatrix`
   is text: in DuckDB, `string_split(trim(transformationMatrix), ' ')::DOUBLE[]`.
 
