@@ -79,7 +79,9 @@ pub fn read(
 
     // A sample: for the schema, and for `Auto` axis evidence.
     // A given schema's geometry columns need one too when their CRS is to
-    // come from the data.
+    // come from the data: not when it names it (a settings file's `crs`, as
+    // the scan writes it), nor for an implicit geometry's template, which
+    // has none.
     let has_geometry = schema
         .as_ref()
         .is_none_or(|schema| schema.fields().iter().any(|f| reads_geometry(f)));
@@ -88,7 +90,7 @@ pub fn read(
             schema
                 .fields()
                 .iter()
-                .any(|f| is_geometry(f) && !has_crs(f))
+                .any(|f| is_geometry(f) && !has_crs(f) && !is_template_column(f))
         });
     let needs_sample = schema.is_none()
         || (has_geometry && (crs_from_data || needs_axis_evidence(&options.geometry.axis)));
@@ -184,8 +186,13 @@ pub fn read(
                         .is_some_and(xeibe_geom::parse::is_implicit_template)
             });
             let field = match (&schema, &srs) {
-                // A given schema carries no CRS: it comes from the data.
-                (Some(_), Some(srs)) if is_geometry(field) && !has_crs(field) && !template => {
+                // A given schema without a CRS takes the data's; `crs_override`
+                // replaces any.
+                (Some(_), Some(srs))
+                    if is_geometry(field)
+                        && (!has_crs(field) || options.geometry.crs_override.is_some())
+                        && !template =>
+                {
                     with_crs(field, srs)?
                 }
                 _ => field.as_ref().clone(),
@@ -432,7 +439,7 @@ fn has_crs(field: &Field) -> bool {
 /// The geometry field with the CRS of `srs`: PROJJSON for an EPSG code or a
 /// compound of them, else `authority:code`, else the srsName as written (as
 /// the rule engine writes it for inferred schemas).
-fn with_crs(field: &Field, srs: &str) -> crate::Result<Field> {
+pub(crate) fn with_crs(field: &Field, srs: &str) -> crate::Result<Field> {
     let crs = match SrsName::parse(srs).crs {
         Some(crs) => match crs.projjson() {
             Some(value) => Crs::from_projjson(value),
@@ -454,6 +461,20 @@ fn with_crs(field: &Field, srs: &str) -> crate::Result<Field> {
 
 /// The column takes geometry: a GeoArrow type, `geometry[]`, or plain WKB
 /// (`bytea`, `bytea[]`).
+/// A column whose path ends at an implicit geometry's template property
+/// (`docs/geometry.md`, "Implicit geometry"), judged by its last step's local
+/// name.
+fn is_template_column(field: &Field) -> bool {
+    let path = field
+        .metadata()
+        .get(meta::PATH)
+        .map_or(field.name().as_str(), String::as_str);
+    let last = path.rsplit('/').next().unwrap_or(path);
+    let step = last.strip_suffix("[]").unwrap_or(last);
+    let local = step.rsplit_once(':').map_or(step, |(_, local)| local);
+    xeibe_geom::parse::is_implicit_template(&QName::new(None, local))
+}
+
 fn reads_geometry(field: &Field) -> bool {
     let item = match field.data_type() {
         DataType::List(item) | DataType::LargeList(item) if !is_geometry(field) => item.as_ref(),

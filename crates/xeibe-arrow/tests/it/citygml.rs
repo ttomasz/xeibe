@@ -476,3 +476,40 @@ fn a_template_is_no_part_of_the_extent() {
     let [min_x, min_y, _, _] = layer.extent.expect("an extent");
     assert!(min_x > 1e6 && min_y > 1e6, "{:?}", layer.extent);
 }
+
+#[test]
+fn the_settings_give_the_reference_point_a_crs_and_the_template_none() {
+    // A read with them needs no sample of the data: the template's CRS is
+    // none by design, not unknown.
+    let scan = xeibe_arrow::scan(sources(&trees()), ScanExtent::Full, &ReadOptions::default())
+        .expect("a scan");
+    let settings = scan.to_settings().expect("settings");
+    let layer = settings.layers.values().next().expect("a layer");
+    let crs = |column: &str| match &layer[column] {
+        xeibe_arrow::ColumnSpec::Detailed { crs, .. } => crs.clone(),
+        xeibe_arrow::ColumnSpec::Type(_) => None,
+    };
+    assert_eq!(
+        crs("referencePoint").as_deref(),
+        Some("urn:ogc:def:crs:EPSG::2177")
+    );
+    assert_eq!(crs("relativeGMLGeometry"), None);
+
+    let schema = settings
+        .schema("SolitaryVegetationObject")
+        .expect("a schema");
+    let read = read_with(
+        &trees(),
+        "SolitaryVegetationObject",
+        Some(schema),
+        &ReadOptions::default(),
+    );
+    let has_crs = |column: &str| {
+        read.field(column)
+            .metadata()
+            .get("ARROW:extension:metadata")
+            .is_some_and(|metadata| metadata.contains("\"crs\""))
+    };
+    assert!(has_crs("referencePoint"));
+    assert!(!has_crs("relativeGMLGeometry"));
+}

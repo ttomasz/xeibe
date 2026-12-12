@@ -798,9 +798,13 @@ fallback when no PROJJSON is available (a code EPSG doesn't have).
   `EPSG:25832+7837`. If a known part has no PROJJSON, the whole CRS falls back to
   `authority_code` in that spelling. A part that names no known CRS is left
   out, so `EPSG:2180+PL-XYZ` is written as EPSG:2180 ([CRS names](#crs-names)).
-- The CRS comes from the data, not the schema: the srsName of the first geometry
-  in the column (inherited as described above), seen before the first batch.
-- `crs_override` replaces the detected CRS.
+- The CRS comes from the schema when it names one (a settings file column's
+  `crs`, which the scan writes; the GeoArrow metadata of a given Arrow
+  schema), else from the data: the most common srsName of the geometries of a
+  sample of it (inherited as described above), seen before the first batch.
+  Only that second way needs the sample, so a read with the scan's settings
+  takes none.
+- `crs_override` replaces either.
 - If one column's srsNames resolve to more than one CRS, the feature that brings
   the second CRS is a feature error. A column has one CRS, and there is no extra
   per-row CRS column (it would have no path in the schema). In the corpus, only 2

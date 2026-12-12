@@ -255,7 +255,8 @@ fn a_column_can_name_the_xml_path_it_comes_from() {
         spec,
         &ColumnSpec::Detailed {
             data_type: "text".into(),
-            path: Some("kodPocztowy".into())
+            path: Some("kodPocztowy".into()),
+            crs: None,
         }
     );
     let schema = settings.schema("Parcel").expect("a schema");
@@ -311,7 +312,8 @@ fn the_scan_writes_aliases_and_paths_only_where_needed() {
         layer["tags"],
         ColumnSpec::Detailed {
             data_type: "text[]".into(),
-            path: Some("tags[]".into())
+            path: Some("tags[]".into()),
+            crs: None,
         },
         "the scan always writes the anchor of a list"
     );
@@ -319,7 +321,8 @@ fn the_scan_writes_aliases_and_paths_only_where_needed() {
         layer["lokalnyId"],
         ColumnSpec::Detailed {
             data_type: "text".into(),
-            path: Some("idIIP/*/lokalnyId".into())
+            path: Some("idIIP/*/lokalnyId".into()),
+            crs: None,
         }
     );
 
@@ -430,4 +433,97 @@ fn options_are_set_from_key_value_pairs() {
         let error = options.set(key, value).unwrap_err().to_string();
         assert!(error.contains(message), "{key}={value}: {error}");
     }
+}
+
+/// The EPSG code of a geometry field's CRS (its GeoArrow metadata).
+fn crs_code(field: &Field) -> Option<i64> {
+    let metadata = field.metadata().get("ARROW:extension:metadata")?;
+    let metadata: serde_json::Value = serde_json::from_str(metadata).ok()?;
+    metadata["crs"]["id"]["code"].as_i64()
+}
+
+fn parcels_with(geometry: &str) -> String {
+    xeibe_testkit::gml::gml32_collection(&[&xeibe_testkit::gml::feature(
+        "Parcel",
+        "p1",
+        &format!("<app:geom>{geometry}</app:geom>"),
+    )])
+}
+
+#[test]
+fn the_scan_writes_each_geometry_columns_crs() {
+    // So that a read with the settings needs no sample of the data for it.
+    let document =
+        parcels_with(r#"<gml:Point srsName="EPSG:2180"><gml:pos>1 2</gml:pos></gml:Point>"#);
+    let scan = xeibe_arrow::scan(
+        crate::support::sources(&document),
+        xeibe_schema::ScanExtent::Full,
+        &ReadOptions::default(),
+    )
+    .expect("a scan");
+    let settings = scan.to_settings().expect("settings");
+    let layer = settings.layers.values().next().expect("a layer");
+    assert_eq!(
+        layer["geom"],
+        ColumnSpec::Detailed {
+            data_type: "geometry(Point)".into(),
+            path: None,
+            crs: Some("EPSG:2180".into()),
+        }
+    );
+    let json = serde_json::to_string(&settings).expect("JSON");
+    assert!(
+        json.contains(r#""geom":{"type":"geometry(Point)","crs":"EPSG:2180"}"#),
+        "no `path` where the name is the path: {json}"
+    );
+}
+
+#[test]
+fn a_columns_crs_is_its_crs() {
+    // The data says no srsName at all: only the settings can give the CRS.
+    let settings = load(
+        r#"{
+          "format_version": 1,
+          "layers": { "Parcel": { "geom": { "type": "geometry(Point)", "crs": "EPSG:2180" } } }
+        }"#,
+    );
+    let schema = settings.schema("Parcel").expect("a schema");
+    assert_eq!(crs_code(schema.field(0)), Some(2180));
+    let document = parcels_with("<gml:Point><gml:pos>1 2</gml:pos></gml:Point>");
+    let read =
+        crate::support::read_with(&document, "Parcel", Some(schema), &ReadOptions::default());
+    assert_eq!(crs_code(&read.field("geom")), Some(2180));
+}
+
+#[test]
+fn crs_override_replaces_a_columns_crs() {
+    let settings = load(
+        r#"{
+          "format_version": 1,
+          "layers": { "Parcel": { "geom": { "type": "geometry(Point)", "crs": "EPSG:2180" } } }
+        }"#,
+    );
+    let options = ReadOptions {
+        geometry: xeibe_geom::GeometryOptions {
+            crs_override: Some("EPSG:2177".into()),
+            ..Default::default()
+        },
+        ..ReadOptions::default()
+    };
+    let document =
+        parcels_with(r#"<gml:Point srsName="EPSG:2180"><gml:pos>1 2</gml:pos></gml:Point>"#);
+    let schema = settings.schema("Parcel").expect("a schema");
+    let read = crate::support::read_with(&document, "Parcel", Some(schema), &options);
+    assert_eq!(crs_code(&read.field("geom")), Some(2177));
+}
+
+#[test]
+fn only_a_geometry_column_has_a_crs() {
+    let settings = load(
+        r#"{
+          "format_version": 1,
+          "layers": { "Parcel": { "name": { "type": "text", "crs": "EPSG:2180" } } }
+        }"#,
+    );
+    assert!(settings.schema("Parcel").is_err());
 }

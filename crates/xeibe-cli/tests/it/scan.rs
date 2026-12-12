@@ -52,7 +52,10 @@ fn scan_writes_a_settings_file_with_options_and_one_schema_per_layer() {
     assert!(position("prgad:AD_UlicaPlac") < position("prgad:AD_PunktAdresowy"));
     let points = &layers["prgad:AD_PunktAdresowy"];
     // Types are written as aliases; a path only where the name isn't the path.
-    assert_eq!(points["georeferencja"], "geometry(Point)");
+    // A geometry column's CRS too, so a read with the file needs no sample.
+    assert_eq!(points["georeferencja"]["type"], "geometry(Point)");
+    assert_eq!(points["georeferencja"]["crs"], "EPSG:2180");
+    assert!(points["georeferencja"].get("path").is_none());
     assert_eq!(points["dataNadania"], "date");
     assert_eq!(points["lokalnyId"]["type"], "text");
     assert_eq!(points["lokalnyId"]["path"], "idIIP/*/lokalnyId");

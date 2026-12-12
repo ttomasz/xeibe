@@ -120,7 +120,7 @@ file. Not listed individually:
 |---|---|---|---|
 | Full scan → path tree | ✅ Supported | P0 | `xeibe-schema` `tests/it/scan.rs`, `crates/xeibe-arrow/tests/it/api.rs` |
 | Parallel scan with merging | ✅ Supported | P0 | `xeibe-schema` `tests/it/scan.rs` |
-| Settings file (options + `name → type` or `name → {type, path}` per layer) | ✅ Supported | P0 | Path syntax `*`, `[]`, `@attr`, a last `local-name()`, prefixed steps with the top-level `namespaces`. `crates/xeibe-arrow/tests/it/settings.rs`, `crates/xeibe-schema/tests/it/bind.rs` |
+| Settings file (options + `name → type` or `name → {type, path, crs}` per layer) | ✅ Supported | P0 | Path syntax `*`, `[]`, `@attr`, a last `local-name()`, prefixed steps with the top-level `namespaces`. `crates/xeibe-arrow/tests/it/settings.rs`, `crates/xeibe-schema/tests/it/bind.rs` |
 | Type aliases (`text`, `bigint`, `double`, `timestamptz`, `T[]`, `geometry(…)`, …; no `numeric`) | ✅ Supported | P0 | PostgreSQL/DuckDB names, case-insensitive. The scan writes them. `crates/xeibe-arrow/tests/it/settings.rs` |
 | Read with a given schema, matched to XML by path | ✅ Supported | P0 | Without `path` the name is the path; an unprefixed step matches any namespace. Inferred schemas are bound the same way. `crates/xeibe-schema/tests/it/bind.rs`, `crates/xeibe-arrow/tests/it/lists.rs` |
 | Content outside the schema not read (subtrees skipped unparsed) | ✅ Supported | P0 | Not reported. The schema is the projection. `crates/xeibe-arrow/tests/it/mismatch.rs` |

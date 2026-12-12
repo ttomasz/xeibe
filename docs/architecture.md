@@ -84,7 +84,7 @@ both:
       "wersjaId": { "type": "timestamptz", "path": "idIIP/*/wersjaId" },
       "poczatekWersjiObiektu": "timestamp",
       "numerPorzadkowy": "text",
-      "georeferencja": "geometry(Point)",
+      "georeferencja": { "type": "geometry(Point)", "crs": "EPSG:2180" },
       "kodPocztowy": "text",
       "dataNadania": "date",
       "miejscowosc": { "type": "text", "path": "miejscowosc/@href" }
@@ -108,14 +108,22 @@ both:
   differently (see [geometry.md](geometry.md#decision-key-and-scope)).
 - **`layers`** maps each layer to its columns, in column order. Every column is
   nullable. A column is either `"name": "type"` or
-  `"name": { "type": "…", "path": "…" }`. **Without `path`, the name is the
-  path**, which is all a flat schema written by hand needs (`"nazwa": "text"`,
-  `"@id": "text"`).
+  `"name": { "type": "…", "path": "…", "crs": "…" }`. **Without `path`, the
+  name is the path**, which is all a flat schema written by hand needs
+  (`"nazwa": "text"`, `"@id": "text"`).
+- **`crs`**, for a geometry column (or `geometry[]`) only, is its CRS as an
+  srsName in any form `--crs` takes (`EPSG:2180`, a URN, a compound). The scan
+  writes the srsName it saw, so a read with the file knows every column's CRS
+  before it starts and needs no sample of the data for it. Without `crs` the
+  CRS comes from the data, as in a read without settings. An implicit
+  geometry's template has none, by design ([geometry.md](geometry.md#implicit-geometry)).
 - The **name** is free. The scan suggests the shortest unique one (see
   [schema-inference.md](schema-inference.md#31-column-names)), and users can rename
   columns by editing it.
-- CRS and axis order are **not** part of the schema. They come from the data
-  (`srsName`) and from the options.
+- Axis order is **not** part of the schema: it is a read option, which the scan
+  writes as a plain mode. A geometry that arrives in another CRS than its
+  column's `crs` is a feature error, as two CRSs in one column are
+  ([geometry.md](geometry.md#crs-metadata)).
 - A settings file is plain JSON, named `*.json`. There is no special extension,
   and nothing checks the name.
 - `xeibe gml convert` and `xeibe wfs convert` **embed the settings they read with** in

@@ -81,8 +81,13 @@ pub enum ColumnSpec {
         data_type: String,
         /// XML path relative to the feature (`idIIP/*/lokalnyId`,
         /// `adres[]/numer`, `miejscowosc/@href`).
-        #[serde(default)]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         path: Option<String>,
+        /// A geometry column's CRS, as an srsName (`EPSG:2180`, a URN, …):
+        /// what the scan saw. Without it the read takes the CRS from the
+        /// data, which needs a sample of it first.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        crs: Option<String>,
     },
 }
 
@@ -215,16 +220,23 @@ pub(crate) fn local_name(name: &str) -> &str {
 impl ColumnSpec {
     /// The column as a nullable Arrow field.
     pub fn to_field(&self, name: &str) -> crate::Result<Field> {
-        let (type_string, path) = match self {
-            ColumnSpec::Type(data_type) => (data_type.as_str(), None),
-            ColumnSpec::Detailed { data_type, path } => (data_type.as_str(), path.as_deref()),
+        let (type_string, path, crs) = match self {
+            ColumnSpec::Type(data_type) => (data_type.as_str(), None, None),
+            ColumnSpec::Detailed {
+                data_type,
+                path,
+                crs,
+            } => (data_type.as_str(), path.as_deref(), crs.as_deref()),
         };
         let error = |message: String| crate::Error::ColumnType {
             column: name.to_string(),
             type_string: type_string.to_string(),
             message,
         };
-        let field = parse_type(type_string, name).map_err(error)?;
+        let mut field = parse_type(type_string, name).map_err(error)?;
+        if let Some(crs) = crs {
+            field = with_column_crs(&field, crs).map_err(error)?;
+        }
         Ok(match path {
             Some(path) => {
                 let mut metadata = field.metadata().clone();
@@ -248,12 +260,16 @@ impl ColumnSpec {
             .get(meta::PATH)
             .filter(|path| *path != field.name())
             .cloned();
-        Ok(match path {
-            Some(path) => ColumnSpec::Detailed {
+        let crs = takes_geometry(field)
+            .then(|| field.metadata().get(meta::SRS_NAME).cloned())
+            .flatten();
+        Ok(match (path, crs) {
+            (None, None) => ColumnSpec::Type(data_type),
+            (path, crs) => ColumnSpec::Detailed {
                 data_type,
-                path: Some(path),
+                path,
+                crs,
             },
-            None => ColumnSpec::Type(data_type),
         })
     }
 }
@@ -408,6 +424,36 @@ fn geometry_string(geometry: &GeoArrowType) -> Option<String> {
         GeoArrowType::Rect(t) => with_dims("Box", t.dimension()),
         _ => return None,
     })
+}
+
+/// A geometry column, or a list of geometries (`geometry[]`).
+fn takes_geometry(field: &Field) -> bool {
+    match field.data_type() {
+        DataType::List(item) | DataType::LargeList(item) if !is_geoarrow(field) => {
+            is_geoarrow(item)
+        }
+        _ => is_geoarrow(field),
+    }
+}
+
+/// A column's `crs`: the CRS in its GeoArrow metadata (a geometry list's
+/// items'), and the srsName in `gml:srs_name`, as the read gives a column the
+/// CRS of its data.
+fn with_column_crs(field: &Field, crs: &str) -> Result<Field, String> {
+    let with = |field: &Field| crate::api::with_crs(field, crs).map_err(|e| e.to_string());
+    match field.data_type() {
+        DataType::List(item) if is_geoarrow(item) && !is_geoarrow(field) => {
+            let mut metadata = field.metadata().clone();
+            metadata.insert(meta::SRS_NAME.to_string(), crs.to_string());
+            let item = with(item)?;
+            Ok(
+                Field::new(field.name(), DataType::List(Arc::new(item)), true)
+                    .with_metadata(metadata),
+            )
+        }
+        _ if is_geoarrow(field) => with(field),
+        _ => Err("only a geometry column has a crs".into()),
+    }
 }
 
 fn extension_name(field: &Field) -> Option<&str> {
