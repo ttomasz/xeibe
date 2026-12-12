@@ -777,8 +777,9 @@ def update_changelog(
 def update_crate_version(cargo_toml: Path, epsg: str) -> str:
     """Record the EPSG version as semver *build metadata*: `0.1.0+epsg-13.103`.
 
-    The semver core stays hand-maintained and keeps meaning what semver says it
-    means -- API compatibility -- while the build metadata, which Cargo shows
+    The semver core is left alone: `scripts/release.py epsg-update` makes the
+    minor bump an EPSG update needs (docs/releasing.md), because the results
+    change even when the API doesn't.  The build metadata, which Cargo shows
     but ignores when resolving, carries the data provenance.  `curl-sys` and
     `libgit2-sys` version their bundled sources the same way.
 

@@ -4,6 +4,10 @@
 xeibe repository). Each entry names the EPSG Dataset version it embeds
 (docs/pyproj-compat.md, Versioning).
 
+## Unreleased
+
+- EPSG Dataset 13.111, with 13.109.
+
 ## 0.4.0
 
 - EPSG Dataset 13.108.

@@ -349,9 +349,11 @@ An EPSG update is a minor bump because it can change results with no code
 change. EPSG may correct a parameter or supersede an operation, or add one
 that the selection then prefers. Users who need identical results pin
 `xeibe-proj~=X.Y.Z`, which allows patches only. Users who want current data
-pin `~=X.Y`. Once the package exists, the PR that `.github/workflows/epsg.yml`
-opens for a new EPSG release also bumps this package's minor version. The
-package stays at 0.x until phase 2 is done. 1.0 means the
+pin `~=X.Y`. The PR that `.github/workflows/epsg.yml` opens for a new EPSG
+release bumps `xeibe-crs`'s minor and adds the release to this package's
+`## Unreleased` changelog section; this package's own minor bump comes with
+its next release ([releasing.md](releasing.md#versions)). The package
+stays at 0.x until phase 2 is done. 1.0 means the
 pyproj-compatible API is stable.
 
 The EPSG version is not in the version string. `xeibe-crs`'s

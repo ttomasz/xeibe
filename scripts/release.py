@@ -10,6 +10,7 @@
     scripts/release.py notes --series workspace   # the changelog section of the current version
     scripts/release.py crates                     # publishable crates, in publishing order
     scripts/release.py publish-crates [--dry-run] # publish those whose version isn't on crates.io
+    scripts/release.py epsg-update                # after gen_crs_tables.py: version bump, changelogs
 
 There are two release series. `v*` tags release the workspace crates on
 crates.io, the CLI binaries and the `xeibe` wheels; `xeibe-proj-v*` tags the
@@ -233,6 +234,124 @@ def publish_crates(args: argparse.Namespace) -> int:
     return 0
 
 
+CRS_MANIFEST = "crates/xeibe-crs/Cargo.toml"
+CRS_README = "crates/xeibe-crs/README.md"
+CRS_CHANGELOG = "crates/xeibe-crs/CHANGELOG.md"
+CRS_VERSION = re.compile(r'(?m)^version\s*=\s*"([0-9]+)\.([0-9]+)\.([0-9]+)(\+[^"]*)?"')
+CRS_REQUIREMENT = re.compile(r'(?m)^(xeibe-crs\s*=\s*\{[^}\n]*\bversion\s*=\s*")[^"]*(")')
+
+
+def add_bullet(path: Path, heading: str, before: str, bullet: str, after: str | None = None) -> None:
+    """Put `bullet` first under `heading`, adding the heading if it's missing.
+
+    A bullet that's there already isn't added again, so a rerun is harmless.
+    Only lines past `after` count, if given. A missing heading goes right
+    before the first line that starts with `before` (the newest release's
+    heading), so it ends up on top.
+    """
+    lines = path.read_text().splitlines()
+    if bullet.splitlines()[0] in lines:
+        return
+    start = 0
+    if after is not None:
+        if after not in lines:
+            sys.exit(f"{path.relative_to(REPO)}: no `{after}` heading")
+        start = lines.index(after) + 1
+    if heading in lines[start:]:
+        at = lines.index(heading, start) + 1
+    else:
+        first = next((i for i in range(start, len(lines)) if lines[i].startswith(before)), None)
+        if first is None:
+            sys.exit(f"{path.relative_to(REPO)}: no `{before}` heading to put `{heading}` above")
+        lines[first:first] = [heading, ""]
+        at = first + 1
+    while at < len(lines) and not lines[at].strip():
+        at += 1
+    # A section without bullets yet ends at the next heading.
+    gap = [""] if at < len(lines) and lines[at].startswith("#") else []
+    lines[at:at] = bullet.splitlines() + gap
+    path.write_text("\n".join(lines) + "\n")
+
+
+def epsg_update(args: argparse.Namespace) -> int:
+    """The release side of an EPSG update, after scripts/gen_crs_tables.py.
+
+    An EPSG update is a minor bump of xeibe-crs (docs/releasing.md). The
+    generator rewrites only the version's build metadata, so this bumps the
+    minor, unless the version on disk isn't on crates.io yet: then an earlier
+    update since the last release has bumped it already. Then it adds the
+    update to the changelogs: the crate's README, and the `## Unreleased`
+    sections of the workspace's and xeibe-proj's, whose next releases must be
+    minor ones too.
+    """
+    manifest = REPO / CRS_MANIFEST
+    text = manifest.read_text()
+    def at_since(path: str) -> str:
+        return subprocess.run(
+            ["git", "show", f"{args.since}:{path}"], cwd=REPO, check=True, capture_output=True, text=True
+        ).stdout
+
+    head = at_since(CRS_MANIFEST)
+    m = CRS_VERSION.search(text)
+    if m is None:
+        sys.exit(f"{CRS_MANIFEST}: no version")
+    # The build metadata carries the EPSG version; the core may have been
+    # bumped by an earlier run.
+    if m.group(4) == CRS_VERSION.search(head).group(4):
+        print(f"{CRS_MANIFEST} has the EPSG version it had at {args.since} ({m.group(4)}): nothing to do")
+        return 0
+    table = (REPO / "crates/xeibe-crs/src/table.rs").read_text()
+    epsg = re.search(r'EPSG_VERSION: &str = "([^"]*)"', table).group(1)
+    date = re.search(r'EPSG_DATE: &str = "([^"]*)"', table).group(1)
+
+    # The EPSG releases the generator added to the crate's CHANGELOG.md, newest
+    # first: one update can take in several.
+    heading = re.compile(r"(?m)^## EPSG v(\S+)")
+    before = set(heading.findall(at_since(CRS_CHANGELOG)))
+    taken = [v for v in heading.findall((REPO / CRS_CHANGELOG).read_text()) if v not in before and v != epsg]
+
+    def also(prefix: str = "") -> str:
+        names = [prefix + t for t in taken]
+        if not names:
+            return ""
+        return ", with " + (", ".join(names[:-1]) + " and " if len(names) > 1 else "") + names[-1]
+
+    major, minor, patch = (int(g) for g in m.group(1, 2, 3))
+    core = f"{major}.{minor}.{patch}"
+    if core in released("xeibe-crs"):
+        core = f"{major}.{minor + 1}.0"
+        text = text[: m.start()] + f'version = "{core}{m.group(4) or ""}"' + text[m.end() :]
+        manifest.write_text(text)
+        workspace = REPO / "Cargo.toml"
+        ws, n = CRS_REQUIREMENT.subn(lambda r: f"{r.group(1)}{core}{r.group(2)}", workspace.read_text(), count=1)
+        if n != 1:
+            sys.exit("Cargo.toml: no xeibe-crs requirement in [workspace.dependencies]")
+        workspace.write_text(ws)
+        print(f"xeibe-crs {major}.{minor}.{patch} is on crates.io: bumped to {core}")
+    else:
+        print(f"xeibe-crs {core} isn't on crates.io yet: an earlier EPSG update bumped it")
+
+    add_bullet(
+        REPO / CRS_README,
+        f"### {core}",
+        "### ",
+        f"- EPSG Dataset v{epsg} ({date}){also('v')}; see [`CHANGELOG.md`](CHANGELOG.md).",
+        after="## Changelog",
+    )
+    add_bullet(
+        REPO / SERIES["workspace"].changelog,
+        "## Unreleased",
+        "## ",
+        f"- EPSG Dataset {epsg} (`xeibe-crs` {core}){also()}; see\n"
+        "  [crates/xeibe-crs/CHANGELOG.md](crates/xeibe-crs/CHANGELOG.md).",
+    )
+    add_bullet(
+        REPO / SERIES["xeibe-proj"].changelog, "## Unreleased", "## ", f"- EPSG Dataset {epsg}{also()}."
+    )
+    print(f"EPSG Dataset v{epsg}: added to {CRS_README}, CHANGELOG.md and {SERIES['xeibe-proj'].changelog}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True)
@@ -250,6 +369,14 @@ def main() -> int:
     p = sub.add_parser("publish-crates", help="publish the crates whose version isn't on crates.io")
     p.add_argument("--dry-run", action="store_true", help="only list what would be published")
     p.set_defaults(func=publish_crates)
+    p = sub.add_parser("epsg-update", help="after gen_crs_tables.py: bump xeibe-crs's minor, add changelog entries")
+    p.add_argument(
+        "--since",
+        default="HEAD",
+        metavar="REV",
+        help="the commit before the regeneration, whose xeibe-crs version tells whether EPSG's changed (default: HEAD)",
+    )
+    p.set_defaults(func=epsg_update)
     args = ap.parse_args()
     return args.func(args)
 

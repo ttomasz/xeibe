@@ -130,11 +130,12 @@ fn areas_of_use_are_epsg_bounds_and_reorder_to_axis_order() {
 
 #[test]
 fn the_crate_version_carries_the_epsg_version_as_build_metadata() {
-    // `0.1.0+epsg-13.103`: the semver core is ours and means API compatibility,
-    // the build metadata is the data's provenance. EPSG's own numbering cannot
-    // be used as major.minor -- `13.005` is not a legal semver minor, `12.059a`
-    // has a letter in it, and v13's parallel streams let the minor go
-    // backwards. See `update_crate_version` in scripts/gen_crs_tables.py.
+    // `0.1.0+epsg-13.103`: the semver core is ours (a minor bump for each EPSG
+    // update), the build metadata is the data's provenance. EPSG's own
+    // numbering cannot be used as major.minor -- `13.005` is not a legal
+    // semver minor, `12.059a` has a letter in it, and v13's parallel streams
+    // let the minor go backwards. See `update_crate_version` in
+    // scripts/gen_crs_tables.py.
     let version = env!("CARGO_PKG_VERSION");
     let (_, metadata) = version
         .split_once('+')
