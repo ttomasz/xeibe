@@ -1,7 +1,7 @@
 # EPSG Dataset notice
 
 `xeibe-crs` contains data extracted from the **EPSG Geodetic Parameter
-Dataset** v13.108 (2026-11-30), published by the International Association of
+Dataset** v13.111 (2026-12-11), published by the International Association of
 Oil and Gas Producers (IOGP) at <https://epsg.org/>.
 
 **Ownership of the EPSG Dataset by IOGP is hereby acknowledged.**
