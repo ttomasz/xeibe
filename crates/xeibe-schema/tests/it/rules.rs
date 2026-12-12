@@ -348,12 +348,32 @@ fn different_wrapper_types_under_one_property_are_merged() {
         ),
     ]);
     let schema = schema(&document, "Parcel");
-    assert_eq!(column_names(&schema), ["@id", "referenzName", "typ"]);
+    assert_eq!(
+        column_names(&schema),
+        ["@id", "externeReferenz.local-name()", "referenzName", "typ"]
+    );
     assert_eq!(
         path(&schema, "referenzName"),
         "externeReferenz/*/referenzName"
     );
     assert_eq!(path(&schema, "typ"), "externeReferenz/*/typ");
+    // Which type each value came from.
+    assert_eq!(
+        path(&schema, "externeReferenz.local-name()"),
+        "externeReferenz/*/local-name()"
+    );
+    assert_eq!(data_type(&schema, "externeReferenz.local-name()"), utf8());
+}
+
+#[test]
+fn a_single_wrapper_type_gets_no_name_column() {
+    let document = one(concat!(
+        "<app:idIIP><app:AD_IdentyfikatorIIP>",
+        "<app:lokalnyId>a339e481</app:lokalnyId>",
+        "</app:AD_IdentyfikatorIIP></app:idIIP>"
+    ));
+    let schema = schema(&document, "Parcel");
+    assert_eq!(column_names(&schema), ["@id", "lokalnyId"]);
 }
 
 #[test]

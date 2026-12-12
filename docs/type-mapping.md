@@ -95,6 +95,7 @@ alignment in [Lists and alignment](schema-inference.md#lists-and-alignment).
 | property given only as `xlink:href` | `text` (path `<property>/@href`) |
 | repeated href-only property | `text[]` (path `<property>[]/@href`) |
 | INSPIRE type wrapper | `*` in the path, left out of the name |
+| Several type wrappers under one property (CityGML's `WallSurface`, `RoofSurface`, … in `boundedBy`) | merged under `*`, plus a `text` column with the element's local name, path `…/*/local-name()` |
 | mixed content (text + elements) | `text` containing the raw XML fragment |
 | subtree beyond `Limits` / dynamic element names | one `map` column, `Map(Utf8View → Utf8View)` (relative path → text) |
 | geometry property | GeoArrow extension type (see [geometry.md](geometry.md)). Below a repeated element: `geometry[]`, a list of WKB |

@@ -143,13 +143,13 @@ impl<'a> FeatureReader<'a> {
         };
         let nodes = [&routes.root];
         let nil = {
-            let (_, attrs) = reader
+            let (name, attrs) = reader
                 .current_start()
                 .ok_or_else(|| xeibe_core::Error::Xml {
                     location: reader.location(),
                     message: "no feature start".into(),
                 })?;
-            self.start(&nodes, &attrs, &mut state)
+            self.start(&nodes, &name.local, &attrs, &mut state)
         };
         let opened = Opened {
             depth: 0,
@@ -237,12 +237,26 @@ impl<'a> FeatureReader<'a> {
 
     // ---- elements -----------------------------------------------------------
 
-    /// The start tag of an element that `nodes` match: count the anchors
-    /// among them, then put the attributes. Returns whether it is `xsi:nil`.
-    fn start(&self, nodes: &[&RouteNode], attrs: &Attributes<'_>, state: &mut RowState) -> bool {
+    /// The start tag of an element `name` that `nodes` match: count the
+    /// anchors among them, then put the element's name (`local-name()`) and
+    /// attributes. Returns whether it is `xsi:nil`.
+    fn start(
+        &self,
+        nodes: &[&RouteNode],
+        name: &str,
+        attrs: &Attributes<'_>,
+        state: &mut RowState,
+    ) -> bool {
         for node in nodes {
             if let Some(anchor) = node.anchor {
                 state.counts[anchor] += 1;
+            }
+        }
+        for node in nodes {
+            for target in &node.targets {
+                if target.value == RouteValue::LocalName {
+                    self.put_text(*target, name, state);
+                }
             }
         }
         let mut nil = false;
@@ -343,7 +357,7 @@ impl<'a> FeatureReader<'a> {
                             node.matching_children(&name, &mut matched);
                         }
                         if !matched.is_empty() {
-                            self.start(&matched, &attrs, state);
+                            self.start(&matched, &name.local, &attrs, state);
                         }
                         drop(attrs);
                         let part = self.geometry(reader, nodes, state, template)?;
@@ -367,7 +381,7 @@ impl<'a> FeatureReader<'a> {
                         }
                         continue;
                     }
-                    let nil = self.start(&matched, &attrs, state);
+                    let nil = self.start(&matched, &name.local, &attrs, state);
                     drop(attrs);
                     let opened = Opened {
                         depth: depth + 1,

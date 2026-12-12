@@ -136,6 +136,7 @@ both:
 | `a/b/c` | child elements by local name | `idIIP/AD_IdentyfikatorIIP/lokalnyId` |
 | `@name` | an attribute, as the last step | `miejscowosc/@href`, `@id` (the feature's `gml:id`) |
 | `*` | any one element. The scan writes it for [type wrappers](schema-inference.md#32-structure), which can differ between features (XPlanung's `externeReferenz` holds an `XP_ExterneReferenz` or an `XP_SpezExterneReferenz`) | `idIIP/*/lokalnyId` |
+| `local-name()` | the last element's local name, as the last step: which of several type wrappers an occurrence is. The scan writes it where it merges several wrapper types (CityGML's `boundedBy` holds a `WallSurface`, `RoofSurface`, `GroundSurface`, …) | `boundedBy[]/*/local-name()` |
 | `[]` after a step | the **anchor** of a list column: the element whose occurrences the list follows (see [Lists](schema-inference.md#lists-and-alignment)). At most one per path | `externeReferenz[]/*/datum` |
 | `prefix:name` | a namespace-qualified step, only needed when two siblings differ only by namespace. The prefix is declared in the settings file's top-level `"namespaces"` object (`"namespaces": { "gml": "http://www.opengis.net/gml/3.2" }`), or in the schema metadata `gml:ns` of an Arrow schema. It is never taken from the document | `gml:name` |
 
@@ -835,6 +836,7 @@ in memory, outside the bounds in [Memory](#memory).
   every other link stays a string.
 - CityGML only as far as the [support matrix](support-matrix.md) says:
   solids are MultiPolygons, and nested features (thematic surfaces, building
-  parts) are columns of the top-level feature's layer.
+  parts) are columns of the top-level feature's layer, with each thematic
+  surface's type in a `local-name()` column.
 - No XSD-driven mapping. XSDs are used only as hints, and only a WFS
   `DescribeFeatureType` (see [wfs.md](wfs.md#schema-hint-from-describefeaturetype)).

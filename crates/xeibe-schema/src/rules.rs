@@ -97,6 +97,9 @@ pub enum RouteValue {
     Map,
     /// The `gml:Envelope` inside the element, as a box.
     BoundingBox,
+    /// The element's local name (a last `local-name()` step): which of a
+    /// type wrapper's types an occurrence is, e.g. `RoofSurface`.
+    LocalName,
 }
 
 #[derive(Debug, Clone)]
@@ -178,6 +181,9 @@ fn version_name(version: &xeibe_core::GmlVersion) -> &'static str {
     }
 }
 
+/// The last path step that takes an element's local name.
+pub const LOCAL_NAME_STEP: &str = "local-name()";
+
 /// One element step of a column's path.
 #[derive(Debug, Clone)]
 struct Step {
@@ -194,6 +200,8 @@ struct Col {
     steps: Vec<Step>,
     /// A last `@name` step, and whether it keeps its prefix.
     attribute: Option<(QName, bool)>,
+    /// A last `local-name()` step: the column holds the element's name.
+    local_name: bool,
     /// The index in `steps` of the list anchor; `Some` makes the column a list.
     anchor: Option<usize>,
     /// The property holds only an `xlink:href`: the name leaves out `@href`.
@@ -217,6 +225,7 @@ impl Col {
         Col {
             steps: steps.to_vec(),
             attribute: None,
+            local_name: false,
             anchor,
             by_reference: false,
             feature_id: false,
@@ -265,6 +274,14 @@ impl Col {
                 steps.push("@id".to_string());
             } else if !self.by_reference || steps.is_empty() {
                 steps.push(format!("@{}", display(attribute, *prefixed)));
+            }
+        }
+        if self.local_name {
+            // Always with the property it names the types of: a bare
+            // `local-name()` says nothing.
+            match steps.last_mut() {
+                Some(last) => last.push_str(".local-name()"),
+                None => steps.push("local-name()".to_string()),
             }
         }
         if steps.is_empty() {
@@ -404,6 +421,9 @@ impl Engine<'_> {
                 attribute.local.to_string()
             };
             parts.push(format!("@{name}"));
+        }
+        if col.local_name {
+            parts.push(LOCAL_NAME_STEP.to_string());
         }
         parts.join("/")
     }
@@ -821,6 +841,17 @@ impl Engine<'_> {
             prefixed: false,
         };
         let wrapper_steps = Self::with_step(steps, step);
+        if names.len() > 1 {
+            // Merged, the types' values no longer say which type each came
+            // from: a column with the wrapper element's name does.
+            let mut col = Col::new(&wrapper_steps, anchor, self.string());
+            col.local_name = true;
+            col.reasons.push(format!(
+                "the name of the element the values sit inside: {}",
+                names.join(", ")
+            ));
+            out.push(col);
+        }
         let first = out.len();
         self.own_content(&merged, &wrapper_steps, anchor, &Plan::default(), out);
         if let Some(col) = out.get_mut(first) {

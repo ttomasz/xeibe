@@ -109,6 +109,69 @@ fn a_full_scan_makes_the_solid_a_native_3d_multipolygon_column() {
 }
 
 #[test]
+fn each_boundary_surface_keeps_its_type() {
+    // `boundedBy[]/*` merges WallSurface and RoofSurface; the element's name
+    // says which each surface is, aligned with its geometry.
+    let read = read_document(&city_model(), "Building");
+    let types = read.string_lists("boundedBy.local-name()");
+    let surfaces = read.geometry_lists("lod2MultiSurface");
+    let wall_roof = Some(vec![
+        Some("WallSurface".to_string()),
+        Some("RoofSurface".to_string()),
+    ]);
+    assert_eq!(types, [wall_roof.clone(), wall_roof]);
+    for row in &surfaces {
+        assert_eq!(row.as_ref().map(Vec::len), Some(2));
+    }
+    assert_wkt(
+        surfaces[0].as_ref().expect("surfaces")[1]
+            .as_ref()
+            .expect("the roof"),
+        &format!("MULTIPOLYGON Z ({ROOF_WKT})"),
+    );
+}
+
+#[test]
+fn a_settings_file_may_ask_for_an_elements_name_anywhere() {
+    use std::collections::HashMap;
+    use std::sync::Arc;
+
+    use arrow_schema::{DataType, Field};
+    let column = |name: &str, path: &str| {
+        Field::new(
+            name,
+            DataType::List(Arc::new(Field::new("item", DataType::Utf8View, true))),
+            true,
+        )
+        .with_metadata(HashMap::from([(
+            xeibe_schema::rules::meta::PATH.to_string(),
+            path.to_string(),
+        )]))
+    };
+    let schema = crate::support::schema_of(vec![
+        column("surface", "boundedBy[]/local-name()"),
+        column("type", "boundedBy[]/*/local-name()"),
+    ]);
+    let read = read_with(
+        &city_model(),
+        "Building",
+        Some(schema),
+        &ReadOptions::default(),
+    );
+    assert_eq!(
+        read.string_lists("surface")[0],
+        Some(vec![Some("boundedBy".to_string()); 2])
+    );
+    assert_eq!(
+        read.string_lists("type")[1],
+        Some(vec![
+            Some("WallSurface".to_string()),
+            Some("RoofSurface".to_string())
+        ])
+    );
+}
+
+#[test]
 fn a_reference_into_another_building_is_a_geometry_error() {
     // References are followed within the feature only (OGC's shared walls
     // point into the neighbour).
