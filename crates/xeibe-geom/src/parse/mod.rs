@@ -291,7 +291,8 @@ pub(crate) fn geom_kind(name: &QName) -> GeomKind {
         "OrientableCurve" => GeomKind::OrientableCurve,
         "CompositeCurve" => GeomKind::CompositeCurve,
         "Ring" => GeomKind::Ring,
-        "Surface" => GeomKind::Surface,
+        // Surfaces whose patches are polygons or triangles (§10.5.11–12).
+        "Surface" | "PolyhedralSurface" | "TriangulatedSurface" | "Tin" => GeomKind::Surface,
         "OrientableSurface" => GeomKind::OrientableSurface,
         "CompositeSurface" => GeomKind::CompositeSurface,
         "PolygonPatch" | "Triangle" | "Rectangle" => GeomKind::Patch,
@@ -324,6 +325,24 @@ pub fn is_array_property(name: &QName) -> bool {
     ]
     .iter()
     .any(|local| name.is_gml_named(local))
+}
+
+/// The property of a CityGML implicit geometry that holds its template
+/// (`docs/geometry.md`, "Implicit geometry"): `relativeGMLGeometry` in
+/// CityGML 1.0 and 2.0, `relativeGeometry` in 3.0. The template is in local
+/// coordinates: it inherits no srsName, and no axis decision or reprojection
+/// applies to it. A name without a namespace (a path in a settings file)
+/// matches by its local name.
+pub fn is_implicit_template(name: &QName) -> bool {
+    let core = |versions: &[&str]| match name.ns.as_deref() {
+        None => true,
+        Some(namespace) => versions.contains(&namespace),
+    };
+    match &*name.local {
+        "relativeGMLGeometry" => core(&ns::CITYGML_CORE[..2]),
+        "relativeGeometry" => core(&ns::CITYGML_CORE[2..]),
+        _ => false,
+    }
 }
 
 /// GML 3.3 compact encodings of surfaces (OGC 10-129r1 §7.3–7.5): a polygon
@@ -413,9 +432,6 @@ pub(crate) const SEGMENTS: &[&str] = &[
 /// Geometry, segment and patch elements that are out of scope (support
 /// matrix §5): they are geometry errors.
 pub(crate) const UNSUPPORTED: &[&str] = &[
-    "PolyhedralSurface",
-    "TriangulatedSurface",
-    "Tin",
     "Cone",
     "Cylinder",
     "Sphere",
@@ -923,6 +939,13 @@ impl<'p> Parser<'p> {
             "Polygon" | "Surface" | "OrientableSurface" => {
                 assemble::surfaces_to_geometry(self.surfaces(reader, elem, scope)?)
             }
+            // A MultiPolygon however many patches, like a solid's faces.
+            // Empty patches are left out (GDAL's `POLYHEDRALSURFACE EMPTY`).
+            "PolyhedralSurface" | "TriangulatedSurface" | "Tin" => {
+                let mut surfaces = self.surfaces(reader, elem, scope)?;
+                surfaces.retain(|surface| surface.dim().is_some());
+                Geometry::MultiSurface(crate::model::MultiSurface(surfaces)).simplify_types()
+            }
             // A patch outside a `Surface` isn't schema-valid; GDAL reads it.
             "PolygonPatch" | "Triangle" | "Rectangle" => {
                 assemble::surfaces_to_geometry(vec![self.polygon(reader, &elem, scope)?])
@@ -945,7 +968,8 @@ impl<'p> Parser<'p> {
         })
     }
 
-    /// A surface element (`Polygon`, `Surface`, `OrientableSurface`,
+    /// A surface element (`Polygon`, `Surface` and its kinds `PolyhedralSurface`,
+    /// `TriangulatedSurface` and `Tin`, `OrientableSurface`,
     /// `CompositeSurface`, `Shell`, or a GML 3.3 `SimplePolygon`, `SimpleRectangle`,
     /// `SimpleTriangle`) as its surfaces.
     pub fn surfaces(
@@ -957,7 +981,11 @@ impl<'p> Parser<'p> {
         let surfaces = match elem.local() {
             _ if is_compact_surface(&elem.name) => vec![self.simple_polygon(reader, &elem, scope)?],
             "Polygon" if elem.name.is_gml() => vec![self.polygon(reader, &elem, scope)?],
-            "Surface" if elem.name.is_gml() => self.surface(reader, &elem, scope)?,
+            "Surface" | "PolyhedralSurface" | "TriangulatedSurface" | "Tin"
+                if elem.name.is_gml() =>
+            {
+                self.surface(reader, &elem, scope)?
+            }
             "OrientableSurface" if elem.name.is_gml() => {
                 self.orientable_surface(reader, &elem, scope)?
             }

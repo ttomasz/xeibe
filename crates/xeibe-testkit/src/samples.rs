@@ -53,13 +53,20 @@ pub struct AxisFacts {
     pub expected_first_xy: Vec<f64>,
     /// What GDAL 3.13.3 made of it.
     pub gdal_first_xy: Option<Vec<f64>>,
-    /// `false` for the 4 samples GDAL reads in the wrong order.
-    pub gdal_agrees: bool,
+    /// `Some(false)` for the samples GDAL reads in the wrong order; `None`
+    /// where GDAL's first geometry starts at another position (CityGML: GDAL
+    /// picks another geometry property first), so the two can't be compared.
+    #[serde(default)]
+    pub gdal_agrees: Option<bool>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 struct Manifest {
     samples: Vec<Sample>,
+    /// CityGML samples, listed apart (group `citygml` in `samples.toml`).
+    /// The two Montréal ones have no srsName, so no verified axis order.
+    #[serde(default)]
+    citygml: Vec<serde_json::Value>,
 }
 
 impl Sample {
@@ -101,6 +108,19 @@ pub fn samples() -> Vec<Sample> {
     let text = crate::read_data_str("samples.json");
     let manifest: Manifest = serde_json::from_str(&text).expect("samples.json parses");
     manifest.samples
+}
+
+/// The CityGML samples (group `citygml`) whose axis order is verified: all
+/// but the two Montréal files, which have no srsName.
+pub fn citygml_samples() -> Vec<Sample> {
+    let text = crate::read_data_str("samples.json");
+    let manifest: Manifest = serde_json::from_str(&text).expect("samples.json parses");
+    manifest
+        .citygml
+        .into_iter()
+        .filter(|sample| sample.get("axis_order").is_some())
+        .map(|sample| serde_json::from_value(sample).expect("a CityGML sample entry"))
+        .collect()
 }
 
 /// One sample by name; panics if it is not in the manifest.

@@ -144,5 +144,60 @@ fn bench_read_points(c: &mut Criterion) {
     group.finish();
 }
 
-criterion_group!(benches, bench_scan, bench_read, bench_read_points);
+/// Solids whose faces are references to polygons elsewhere in the feature,
+/// as GUGiK's LoD2 buildings: 5,000 of 15 faces, about 28 MB. The read
+/// follows every reference, after indexing each feature's ids. It reads with
+/// what the scan saved, options included, as `xeibe gml convert --settings`
+/// does: a plain axis mode and each column's CRS, so no sample comes first.
+fn bench_read_solids(c: &mut Criterion) {
+    let synth = Synth::new(
+        5_000,
+        Shape::SolidByReference {
+            faces: 15,
+            vertices: 5,
+        },
+    );
+    let bytes: Arc<[u8]> = synth.document().into_bytes().into();
+    let settings = scan(sources(&bytes), ScanExtent::Full, &options(0))
+        .expect("the document scans")
+        .to_settings()
+        .expect("settings");
+    let schema = settings.schema(LAYER).expect("the layer's schema");
+    let with = |threads: usize| ReadOptions {
+        threads,
+        ..settings.options.clone()
+    };
+    let solids = ReadOptions {
+        projection: Some(vec!["geometry".to_string()]),
+        ..with(1)
+    };
+    assert_eq!(
+        read_rows(&bytes, Some(schema.clone()), &solids),
+        synth.features
+    );
+    let mut group = c.benchmark_group("read_solids");
+    group.throughput(Throughput::Bytes(bytes.len() as u64));
+    group.sample_size(10);
+    for (name, threads) in thread_counts() {
+        group.bench_with_input(BenchmarkId::new("given", name), &threads, |b, &t| {
+            b.iter(|| read_rows(&bytes, Some(schema.clone()), &with(t)))
+        });
+    }
+    // The solids alone: the faces' own column is skipped unparsed.
+    group.bench_function("solids_only/1", |b| {
+        b.iter(|| read_rows(&bytes, Some(schema.clone()), &solids))
+    });
+    group.bench_function("scan/1", |b| {
+        b.iter(|| scan(sources(&bytes), ScanExtent::Full, &options(1)).expect("a scan"))
+    });
+    group.finish();
+}
+
+criterion_group!(
+    benches,
+    bench_scan,
+    bench_read,
+    bench_read_points,
+    bench_read_solids
+);
 criterion_main!(benches);

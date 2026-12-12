@@ -740,15 +740,22 @@ struct Frame {
     geometries: Vec<xeibe_geom::sniff::GeometrySniff>,
 }
 
+/// Links out of the feature after which a property that never held geometry
+/// is no longer followed (see `WalkState::content`).
+const UNRESOLVED_TRIES: u64 = 16;
+
 /// What an element's start tag said.
 #[derive(Default)]
 struct Instance {
-    href: bool,
+    /// Its `xlink:href`.
+    href: Option<String>,
     gml_id: Option<String>,
     /// A GML array property (`gml:pointArrayProperty`, …).
     array: bool,
     /// The feature's `gml:boundedBy`.
     bounded_by: bool,
+    /// An implicit geometry's template, in local coordinates.
+    template: bool,
 }
 
 impl<'o> TreeBuilder<'o> {
@@ -864,7 +871,9 @@ impl WalkState {
                     }
                     continue;
                 }
-                Some(ns::XLINK) if &*name.local == "href" => instance.href = true,
+                Some(ns::XLINK) if &*name.local == "href" => {
+                    instance.href = Some(value.to_string());
+                }
                 _ if is_gml_id(&name) => {
                     node.has_gml_id += 1;
                     instance.gml_id = Some(value.to_string());
@@ -917,7 +926,11 @@ impl WalkState {
                     frame.had_children = true;
                     self.hints.observe(&name);
                     if depth >= 1 && is_geometry_element(&name) {
-                        let sniff = self.geometry(reader, depth == 1 && instance.bounded_by)?;
+                        let sniff = self.geometry(
+                            reader,
+                            depth == 1 && instance.bounded_by,
+                            instance.template,
+                        )?;
                         frame.geometries.push(sniff);
                         continue;
                     }
@@ -943,6 +956,7 @@ impl WalkState {
                     let mut child_instance = self.start(child, &attrs);
                     child_instance.array = xeibe_geom::parse::is_array_property(&name);
                     child_instance.bounded_by = name.is_gml_named("boundedBy");
+                    child_instance.template = xeibe_geom::parse::is_implicit_template(&name);
                     let location = reader.location();
                     child
                         .first_seen
@@ -978,9 +992,32 @@ impl WalkState {
             }
         }
 
+        let has_content = frame.had_text || frame.had_children;
+        if depth >= 1
+            && !has_content
+            && let Some(href) = instance.href.as_deref()
+            && (node.geometry.is_some() || node.unresolved_references < UNRESOLVED_TRIES)
+        {
+            // A property given only by reference: if it names a geometry of
+            // the feature, it is a geometry property. A link out of the
+            // feature (`adres2 xlink:href="#…"` to another feature) is
+            // counted; after a few of those, a property that never held
+            // geometry is no longer tried, so its links cost no id index.
+            match self.feature.refs.open_geometry(reader, href)? {
+                Some(mut target) => {
+                    let sniff = self.geometry(&mut target, false, instance.template)?;
+                    frame.geometries.push(sniff);
+                }
+                None => node.unresolved_references += 1,
+            }
+        }
         if !frame.geometries.is_empty() {
             let stats = node.geometry.get_or_insert_with(GeometryStats::default);
-            if instance.array {
+            if instance.template {
+                for geometry in &frame.geometries {
+                    stats.observe_local(geometry);
+                }
+            } else if instance.array {
                 stats.observe_parts(self.source, &frame.geometries);
             } else {
                 // A second geometry in an ordinary property is a feature error
@@ -1001,7 +1038,6 @@ impl WalkState {
                 child.first_multi = second;
             }
         }
-        let has_content = frame.had_text || frame.had_children;
         if frame.had_text && frame.had_children {
             node.mixed = true;
         } else if frame.had_text {
@@ -1009,7 +1045,7 @@ impl WalkState {
                 .get_or_insert_with(|| ValueStats::with_capacity(self.limits.distinct_values))
                 .observe(frame.text.trim());
         }
-        match (instance.href, has_content) {
+        match (instance.href.is_some(), has_content) {
             (true, true) => node.href_and_content += 1,
             (true, false) => node.by_reference += 1,
             (false, false) => node.empty += 1,
@@ -1020,14 +1056,22 @@ impl WalkState {
 
     /// A geometry element inside a property: sniff it (without building it).
     /// `feature_bounds`: the envelope of the feature's `boundedBy`.
+    /// `template`: an implicit geometry's template, in local coordinates,
+    /// which inherits no srsName and is not part of the extent.
     fn geometry(
         &mut self,
         reader: &mut GmlReader<'_>,
         feature_bounds: bool,
+        template: bool,
     ) -> crate::Result<xeibe_geom::sniff::GeometrySniff> {
+        let inherited = if template {
+            None
+        } else {
+            self.feature.srs_name.as_deref()
+        };
         let sniff = sniff_geometry_in_feature(
             reader,
-            self.feature.srs_name.as_deref(),
+            inherited,
             self.feature.srs_dimension,
             Some(&self.feature.refs),
         )?;
@@ -1049,6 +1093,8 @@ impl WalkState {
                     self.feature.srs_dimension = sniff.srs_dimension;
                 }
             }
+        } else if template {
+            // Local coordinates: no place in the dataset.
         } else if let Some(p) = sniff.first_position.as_deref().filter(|p| p.len() >= 2) {
             self.feature.extent = union_bbox(self.feature.extent, Some([p[0], p[1], p[0], p[1]]));
         }

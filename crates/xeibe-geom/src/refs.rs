@@ -16,7 +16,7 @@
 use std::cell::OnceCell;
 use std::collections::HashMap;
 
-use xeibe_core::reader::{GmlReader, XmlEvent};
+use xeibe_core::reader::{GmlReader, Skim, XmlEvent};
 use xeibe_core::{NamespaceContext, ns};
 
 /// Bound on references followed inside one another (a reference to a
@@ -86,6 +86,72 @@ impl FeatureRefs {
     }
 }
 
+impl FeatureRefs {
+    /// The geometry a geometry *property* given only by an `xlink:href`
+    /// stands for (CityGML 3.0's `lod0MultiSurface xlink:href="#…"`): a
+    /// reader that has just returned the geometry element's start tag, as
+    /// [`crate::GeometryParser::parse_in_feature`] and
+    /// [`crate::sniff::sniff_geometry_in_feature`] take it. The href may
+    /// name the geometry, or a property with a `gml:id`, whose geometry (or
+    /// whose own href, followed in turn) is taken. `None` when it leads to
+    /// no geometry of the feature: another feature, another document,
+    /// something that isn't geometry, a cycle.
+    pub fn open_geometry<'a>(
+        &self,
+        reader: &GmlReader<'a>,
+        href: &str,
+    ) -> crate::Result<Option<GmlReader<'a>>> {
+        let mut href = href.to_string();
+        let mut followed: Vec<String> = Vec::new();
+        while followed.len() < MAX_REFERENCE_DEPTH {
+            let Some((id, mut target)) = self.open(reader, &href)? else {
+                return Ok(None);
+            };
+            if followed.contains(&id) {
+                return Ok(None);
+            }
+            followed.push(id);
+            let Some((name, attrs)) = target.current_start() else {
+                return Ok(None);
+            };
+            if is_geometry(&name) {
+                return Ok(Some(target));
+            }
+            let own_href = attrs
+                .iter_raw()
+                .find(|(namespace, local, _)| *namespace == Some(ns::XLINK) && *local == "href")
+                .map(|(_, _, value)| value.to_string());
+            drop(attrs);
+            // A property: the geometry inside it, else where its link leads.
+            loop {
+                match target.next_event()? {
+                    XmlEvent::Start { name, .. } => {
+                        return Ok(is_geometry(&name).then_some(target));
+                    }
+                    XmlEvent::Text(_) => {}
+                    XmlEvent::End { .. } | XmlEvent::Eof => break,
+                }
+            }
+            match own_href {
+                Some(next) => href = next,
+                None => return Ok(None),
+            }
+        }
+        Ok(None)
+    }
+}
+
+/// A geometry element: one we read, or one that is a geometry error when
+/// read (`Tin` of control points, splines, grids, GML 3.3's TINs).
+fn is_geometry(name: &xeibe_core::QName) -> bool {
+    if name.is_gml_33() {
+        return crate::parse::is_gml_33_geometry(name);
+    }
+    name.is_gml()
+        && (crate::parse::geom_kind(name) != crate::GeomKind::Unsupported
+            || crate::parse::UNSUPPORTED.contains(&&*name.local))
+}
+
 impl Index {
     /// Every `gml:id` from the feature's start tag to its end tag. Malformed
     /// XML ends the index where it is; the reader of the feature reports it.
@@ -98,41 +164,34 @@ impl Index {
         // The bindings in scope in each open element's content.
         let mut open: Vec<usize> = Vec::new();
         loop {
-            let (id, declarations) = match feature.next_event() {
-                Ok(XmlEvent::Start { attrs, .. }) => {
-                    let id = attrs
-                        .iter_raw()
-                        .find(|(namespace, local, _)| {
-                            *local == "id" && matches!(*namespace, Some(ns::GML | ns::GML_32))
-                        })
-                        .map(|(_, _, value)| Box::<str>::from(value.trim()));
-                    let declarations: Vec<(Option<String>, String)> = attrs
-                        .namespace_declarations()
-                        .map(|(prefix, uri)| (prefix.map(str::to_string), uri.to_string()))
-                        .collect();
-                    (id, declarations)
-                }
-                Ok(XmlEvent::End { .. }) => {
+            let (position, id, declarations) = match feature.skim() {
+                Ok(Skim::Start {
+                    position,
+                    id,
+                    declarations,
+                }) => (position, id, declarations),
+                Ok(Skim::End) => {
                     open.pop();
                     if open.is_empty() {
                         break;
                     }
                     continue;
                 }
-                Ok(XmlEvent::Text(_)) => continue,
-                Ok(XmlEvent::Eof) | Err(_) => break,
+                Ok(Skim::Eof) | Err(_) => break,
             };
             let outer = open.last().copied().unwrap_or(0);
             if let Some(id) = id {
                 // The element's own declarations are read with its start tag.
-                let position = feature.origin_position(feature.last_start_position());
-                index.ids.entry(id).or_insert((position, outer));
+                index
+                    .ids
+                    .entry(Box::from(id.as_ref()))
+                    .or_insert((position, outer));
             }
             let mut inner = outer;
             if !declarations.is_empty() {
                 let mut context = index.contexts[outer].clone();
                 for (prefix, uri) in &declarations {
-                    context.declare(prefix.as_deref(), uri);
+                    context.declare(*prefix, uri);
                 }
                 index.contexts.push(context);
                 inner = index.contexts.len() - 1;

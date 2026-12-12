@@ -9,7 +9,7 @@ use std::collections::HashMap;
 
 use arrow_schema::{DataType, Field, Schema};
 use xeibe_schema::rules::meta;
-use xeibe_schema::{InferenceOptions, bind_schema};
+use xeibe_schema::{InferenceOptions, RouteValue, bind_schema};
 use xeibe_testkit::gml::APP;
 
 use crate::support::layer;
@@ -138,6 +138,35 @@ fn a_path_may_have_one_anchor_only() {
         "name[]/spelling[]/text",
     )]);
     assert!(bind(bad).is_err(), "no lists of lists");
+}
+
+#[test]
+fn a_last_local_name_step_takes_the_elements_name() {
+    let list = |item: DataType| DataType::List(std::sync::Arc::new(Field::new("item", item, true)));
+    let bound = bind(Schema::new(vec![with_path(
+        "boundedBy.local-name()",
+        list(DataType::Utf8View),
+        "boundedBy[]/*/local-name()",
+    )]))
+    .expect("the schema binds");
+    assert_eq!(route(&bound, "boundedBy.local-name()"), ["boundedBy", "*"]);
+    assert_eq!(bound.routes[0].value, RouteValue::LocalName);
+    assert_eq!(bound.routes[0].anchor, Some(0));
+
+    for bad in [
+        "local-name()",
+        "boundedBy/local-name()/x",
+        "boundedBy/@id/local-name()",
+    ] {
+        let schema = Schema::new(vec![with_path("t", DataType::Utf8View, bad)]);
+        assert!(bind(schema).is_err(), "{bad:?}");
+    }
+    let geometry = Schema::new(vec![with_path(
+        "t",
+        DataType::Binary,
+        "boundedBy/*/local-name()",
+    )]);
+    assert!(bind(geometry).is_err(), "a name is text");
 }
 
 #[test]

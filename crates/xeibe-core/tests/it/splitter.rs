@@ -82,6 +82,13 @@ fn splits_a_citygml_city_model() {
 }
 
 #[test]
+fn an_empty_city_model_is_an_empty_collection() {
+    // GUGiK's map sheets without buildings.
+    let chunks = split(&gml::citygml2_city_model(&[]), one_feature_per_chunk());
+    assert!(feature_names(&chunks).is_empty());
+}
+
+#[test]
 fn splits_feature_members() {
     let features = parcels(3);
     let document = gml::gml32_collection(&refs(&features));

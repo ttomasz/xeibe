@@ -15,7 +15,7 @@ use std::collections::HashMap;
 use arrow_schema::{DataType, Field, Schema, TimeUnit};
 use xeibe_core::QName;
 
-use crate::rules::{FieldRoute, RouteValue, meta};
+use crate::rules::{FieldRoute, LOCAL_NAME_STEP, RouteValue, meta};
 use crate::{InferenceOptions, LayerSchema};
 
 /// A parsed path: `idIIP/*/lokalnyId`, `adres[]/numer`, `miejscowosc/@href`.
@@ -26,6 +26,8 @@ pub struct ColumnPath {
     pub steps: Vec<QName>,
     /// A last `@name` step.
     pub attribute: Option<QName>,
+    /// A last `local-name()` step: the last element's local name.
+    pub local_name: bool,
     /// The step marked `[]`: the anchor of a list column.
     pub anchor: Option<usize>,
 }
@@ -40,11 +42,21 @@ impl ColumnPath {
         let mut parsed = ColumnPath {
             steps: Vec::new(),
             attribute: None,
+            local_name: false,
             anchor: None,
         };
         for (index, part) in parts.iter().enumerate() {
             if part.is_empty() {
                 return Err(format!("empty step in {path:?}"));
+            }
+            if *part == LOCAL_NAME_STEP {
+                if index + 1 != parts.len() || parsed.steps.is_empty() {
+                    return Err(format!(
+                        "`{LOCAL_NAME_STEP}` must be the last step of {path:?}, after an element"
+                    ));
+                }
+                parsed.local_name = true;
+                continue;
             }
             if let Some(attribute) = part.strip_prefix('@') {
                 if index + 1 != parts.len() {
@@ -137,8 +149,19 @@ pub fn bind_schema(
             }
             _ => (false, field.as_ref()),
         };
-        let value =
-            route_value(field, item, list).map_err(|message| error(Some(field), message))?;
+        let value = match route_value(field, item, list) {
+            Ok(RouteValue::Text | RouteValue::InnerText) if path.local_name => {
+                RouteValue::LocalName
+            }
+            Ok(_) if path.local_name => {
+                return Err(error(
+                    Some(field),
+                    format!("`{LOCAL_NAME_STEP}` gives text: the column must be a scalar type"),
+                ));
+            }
+            Ok(value) => value,
+            Err(message) => return Err(error(Some(field), message)),
+        };
         let anchor = match (list, path.anchor) {
             (false, Some(_)) => {
                 return Err(error(

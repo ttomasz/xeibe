@@ -1,0 +1,473 @@
+Metadata:
+  DESCRIPTION=FZK-Haus (Forschungszentrum Karlsruhe, now KIT), created by Karl-Heinz
+                Haefele 
+  NAME=AC14-FZK-Haus
+
+Layer name: Building
+Geometry: PolyhedralSurface
+Feature Count: 1
+Layer SRS WKT:
+(unknown)
+Geometry Column = volumeGeometry
+gml_id: String (0.0) NOT NULL
+description: String (95.0)
+name: String (13.0)
+creationDate: Date
+class: Integer (0.0)
+function: Integer (0.0)
+usage: Integer (0.0)
+yearOfConstruction: Integer (0.0)
+roofType: Integer (0.0)
+measuredHeight: Real (0.0)
+measuredHeight_uom: String (1.0)
+storeysAboveGround: Integer (0.0)
+storeysBelowGround: Integer (0.0)
+constructionWeight: String (6.0)
+type: String (11.0)
+value: Real (0.0)
+value_uom: String (2.0)
+thermalZone|ThermalZone|floorArea|FloorArea|type: String (14.0)
+thermalZone|ThermalZone|floorArea|FloorArea|value: Integer (0.0)
+thermalZone|ThermalZone|floorArea|FloorArea|value_uom: String (2.0)
+thermalZone|ThermalZone|volume|VolumeType|type: String (11.0)
+thermalZone|ThermalZone|volume|VolumeType|value: Real (0.0)
+thermalZone|ThermalZone|volume|VolumeType|value_uom: String (2.0)
+isCooled: Integer(Boolean) (0.0)
+isHeated: Integer(Boolean) (0.0)
+usageZone|UsageZone|heatingSchedule|DailyPatternSchedule|name: String (20.0)
+beginPosition: DateTime
+endPosition: DateTime
+dayType: StringList (0.0)
+acquisitionMethod: StringList (0.0)
+interpolationType: StringList (0.0)
+thematicDescription: StringList (0.0)
+usageZone|UsageZone|heatingSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|beginPosition: Time
+usageZone|UsageZone|heatingSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|endPosition: Time
+timeInterval: IntegerList (0.0)
+values: StringList (0.0)
+values_uom: StringList (0.0)
+usageZoneType: String (11.0)
+usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|name: String (21.0)
+usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|beginPosition: DateTime
+usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|endPosition: DateTime
+usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|dayType: StringList (0.0)
+usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|acquisitionMethod: StringList (0.0)
+usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|interpolationType: StringList (0.0)
+usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|thematicDescription: StringList (0.0)
+usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|beginPosition: Time
+usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|endPosition: Time
+usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|timeInterval: IntegerList (0.0)
+usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values: StringList (0.0)
+usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values_uom: StringList (0.0)
+convectiveFraction: Real (0.0)
+convectiveFraction_uom: String (5.0)
+radiantFraction: Real (0.0)
+radiantFraction_uom: String (5.0)
+totalValue: Integer (0.0)
+totalValue_uom: String (1.0)
+numberOfOccupants: Integer (0.0)
+usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|name: String (21.0)
+usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|beginPosition: DateTime
+usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|endPosition: DateTime
+usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|dayType: StringList (0.0)
+usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|acquisitionMethod: StringList (0.0)
+usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|interpolationType: StringList (0.0)
+usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|thematicDescription: StringList (0.0)
+usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|beginPosition: Time
+usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|endPosition: Time
+usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|timeInterval: IntegerList (0.0)
+usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values: StringList (0.0)
+usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values_uom: StringList (0.0)
+usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|name: String (20.0)
+usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|beginPosition: DateTime
+usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|endPosition: DateTime
+usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|dayType: StringList (0.0)
+usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|acquisitionMethod: StringList (0.0)
+usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|interpolationType: StringList (0.0)
+usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|thematicDescription: StringList (0.0)
+usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|beginPosition: Time
+usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|endPosition: Time
+usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|timeInterval: IntegerList (0.0)
+usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values: StringList (0.0)
+usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values_uom: StringList (0.0)
+usageZone|UsageZone|equippedWith|ElectricalAppliances|heatDissipation|HeatExchangeType|convectiveFraction: Real (0.0)
+usageZone|UsageZone|equippedWith|ElectricalAppliances|heatDissipation|HeatExchangeType|convectiveFraction_uom: String (5.0)
+usageZone|UsageZone|equippedWith|ElectricalAppliances|heatDissipation|HeatExchangeType|radiantFraction: Real (0.0)
+usageZone|UsageZone|equippedWith|ElectricalAppliances|heatDissipation|HeatExchangeType|radiantFraction_uom: String (5.0)
+usageZone|UsageZone|equippedWith|ElectricalAppliances|heatDissipation|HeatExchangeType|totalValue: Integer (0.0)
+usageZone|UsageZone|equippedWith|ElectricalAppliances|heatDissipation|HeatExchangeType|totalValue_uom: String (4.0)
+usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|name: String (24.0)
+usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|beginPosition: DateTime
+usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|endPosition: DateTime
+usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|dayType: StringList (0.0)
+usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|acquisitionMethod: StringList (0.0)
+usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|interpolationType: StringList (0.0)
+usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|thematicDescription: StringList (0.0)
+usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|beginPosition: Time
+usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|endPosition: Time
+usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|timeInterval: IntegerList (0.0)
+usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values: StringList (0.0)
+usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values_uom: StringList (0.0)
+usageZone|UsageZone|equippedWith|LightingFacilities|heatDissipation|HeatExchangeType|convectiveFraction: Real (0.0)
+usageZone|UsageZone|equippedWith|LightingFacilities|heatDissipation|HeatExchangeType|convectiveFraction_uom: String (5.0)
+usageZone|UsageZone|equippedWith|LightingFacilities|heatDissipation|HeatExchangeType|radiantFraction: Real (0.0)
+usageZone|UsageZone|equippedWith|LightingFacilities|heatDissipation|HeatExchangeType|radiantFraction_uom: String (5.0)
+usageZone|UsageZone|equippedWith|LightingFacilities|heatDissipation|HeatExchangeType|totalValue: Integer (0.0)
+usageZone|UsageZone|equippedWith|LightingFacilities|heatDissipation|HeatExchangeType|totalValue_uom: String (4.0)
+floorArea|FloorArea|type: String (14.0)
+floorArea|FloorArea|value: Integer (0.0)
+floorArea|FloorArea|value_uom: String (2.0)
+OGRFeature(Building):82
+  gml_id (String) = UUID_d281adfc-4901-0f52-540b-4cc1a9325f82
+  description (String) = FZK-Haus (Forschungszentrum Karlsruhe, now KIT), created by Karl-Heinz
+                Haefele 
+  name (String) = AC14-FZK-Haus
+  creationDate (Date) = 2010/12/01
+  class (Integer) = 1000
+  function (Integer) = 1000
+  usage (Integer) = 1000
+  yearOfConstruction (Integer) = 2020
+  roofType (Integer) = 1030
+  measuredHeight (Real) = 6.51769145362398
+  measuredHeight_uom (String) = m
+  storeysAboveGround (Integer) = 2
+  storeysBelowGround (Integer) = 0
+  constructionWeight (String) = medium
+  type (String) = grossVolume
+  value (Real) = 608.91789367799
+  value_uom (String) = m3
+  thermalZone|ThermalZone|floorArea|FloorArea|type (String) = grossFloorArea
+  thermalZone|ThermalZone|floorArea|FloorArea|value (Integer) = 240
+  thermalZone|ThermalZone|floorArea|FloorArea|value_uom (String) = m2
+  thermalZone|ThermalZone|volume|VolumeType|type (String) = grossVolume
+  thermalZone|ThermalZone|volume|VolumeType|value (Real) = 608.91789367799
+  thermalZone|ThermalZone|volume|VolumeType|value_uom (String) = m3
+  isCooled (Integer(Boolean)) = 0
+  isHeated (Integer(Boolean)) = 1
+  usageZone|UsageZone|heatingSchedule|DailyPatternSchedule|name (String) = KIT-FZK-Haus-Heizung
+  beginPosition (DateTime) = 2022/01/01 00:00:00
+  endPosition (DateTime) = 2022/12/31 00:00:00
+  dayType (StringList) = (2:weekDay,weekEnd)
+  acquisitionMethod (StringList) = (2:estimation,estimation)
+  interpolationType (StringList) = (2:averageInSucceedingInterval,averageInSucceedingInterval)
+  thematicDescription (StringList) = (2:Nominal temperature heating,Nominal temperature heating)
+  usageZone|UsageZone|heatingSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|beginPosition (Time) = 00:00:00
+  usageZone|UsageZone|heatingSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|endPosition (Time) = 00:00:23
+  timeInterval (IntegerList) = (2:1,1)
+  values (StringList) = (2:20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 
+20 20 20 ,20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 
+20 20 20 )
+  values_uom (StringList) = (2:C,C)
+  usageZoneType (String) = residential
+  usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|name (String) = KIT-FZK-Haus-Lueftung
+  usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|beginPosition (DateTime) = 2022/01/01 00:00:00
+  usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|endPosition (DateTime) = 2022/12/31 00:00:00
+  usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|dayType (StringList) = (2:weekDay,weekEnd)
+  usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|acquisitionMethod (StringList) = (2:estimation,estimation)
+  usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|interpolationType (StringList) = (2:averageInSucceedingInterval,averageInSucceedingInterval)
+  usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|thematicDescription (StringList) = (2:Nominal ventilation flow rate,Nominal ventilation flow rate)
+  usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|beginPosition (Time) = 00:00:00
+  usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|endPosition (Time) = 00:00:23
+  usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|timeInterval (IntegerList) = (2:1,1)
+  usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values (StringList) = (2:0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 
+0.8 0.8 0.8 ,0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 
+0.8 0.8 0.8 )
+  usageZone|UsageZone|ventilationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values_uom (StringList) = (2:1/h,1/h)
+  convectiveFraction (Real) = 0.5
+  convectiveFraction_uom (String) = scale
+  radiantFraction (Real) = 0.5
+  radiantFraction_uom (String) = scale
+  totalValue (Integer) = 82
+  totalValue_uom (String) = W
+  numberOfOccupants (Integer) = 2
+  usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|name (String) = KIT-FZK-Haus-Personen
+  usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|beginPosition (DateTime) = 2022/01/01 00:00:00
+  usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|endPosition (DateTime) = 2022/12/31 00:00:00
+  usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|dayType (StringList) = (2:weekDay,weekEnd)
+  usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|acquisitionMethod (StringList) = (2:estimation,estimation)
+  usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|interpolationType (StringList) = (2:averageInSucceedingInterval,averageInSucceedingInterval)
+  usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|thematicDescription (StringList) = (2:Presence of occupants,Presence of occupants)
+  usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|beginPosition (Time) = 00:00:00
+  usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|endPosition (Time) = 00:00:23
+  usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|timeInterval (IntegerList) = (2:1,1)
+  usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values (StringList) = (2:0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 
+0.8 0.8 0.8 ,0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 0.8 
+0.8 0.8 0.8 )
+  usageZone|UsageZone|occupiedBy|Occupants|occupancyRate|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values_uom (StringList) = (2:scale,scale)
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|name (String) = KIT-FZK-Haus-Geraete
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|beginPosition (DateTime) = 2022/01/01 00:00:00
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|endPosition (DateTime) = 2022/12/31 00:00:00
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|dayType (StringList) = (2:weekDay,weekEnd)
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|acquisitionMethod (StringList) = (2:estimation,estimation)
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|interpolationType (StringList) = (2:averageInSucceedingInterval,averageInSucceedingInterval)
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|thematicDescription (StringList) = (2:Facility usage,Facility usage)
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|beginPosition (Time) = 00:00:00
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|endPosition (Time) = 00:00:23
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|timeInterval (IntegerList) = (2:1,1)
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values (StringList) = (2:0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 
+0.5 0.5 0.5 ,0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 
+0.5 0.5 0.5 )
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values_uom (StringList) = (2:scale,scale)
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|heatDissipation|HeatExchangeType|convectiveFraction (Real) = 0.5
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|heatDissipation|HeatExchangeType|convectiveFraction_uom (String) = scale
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|heatDissipation|HeatExchangeType|radiantFraction (Real) = 0.5
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|heatDissipation|HeatExchangeType|radiantFraction_uom (String) = scale
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|heatDissipation|HeatExchangeType|totalValue (Integer) = 5
+  usageZone|UsageZone|equippedWith|ElectricalAppliances|heatDissipation|HeatExchangeType|totalValue_uom (String) = W/m2
+  usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|name (String) = KIT-FZK-Haus-Beleuchtung
+  usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|beginPosition (DateTime) = 2022/01/01 00:00:00
+  usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|period|TimePeriod|endPosition (DateTime) = 2022/12/31 00:00:00
+  usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|dayType (StringList) = (2:weekDay,weekEnd)
+  usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|acquisitionMethod (StringList) = (2:estimation,estimation)
+  usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|interpolationType (StringList) = (2:averageInSucceedingInterval,averageInSucceedingInterval)
+  usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|variableProperties|TimeValuesProperties|thematicDescription (StringList) = (2:Lighting usage,Lighting usage)
+  usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|beginPosition (Time) = 00:00:00
+  usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|temporalExtent|TimePeriod|endPosition (Time) = 00:00:23
+  usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|timeInterval (IntegerList) = (2:1,1)
+  usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values (StringList) = (2:0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 
+0.5 0.5 0.5 ,0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 
+0.5 0.5 0.5 )
+  usageZone|UsageZone|equippedWith|LightingFacilities|operationSchedule|DailyPatternSchedule|periodOfYear|PeriodOfYear|dailySchedule|DailySchedule|schedule|RegularTimeSeries|values_uom (StringList) = (2:scale,scale)
+  usageZone|UsageZone|equippedWith|LightingFacilities|heatDissipation|HeatExchangeType|convectiveFraction (Real) = 0.5
+  usageZone|UsageZone|equippedWith|LightingFacilities|heatDissipation|HeatExchangeType|convectiveFraction_uom (String) = scale
+  usageZone|UsageZone|equippedWith|LightingFacilities|heatDissipation|HeatExchangeType|radiantFraction (Real) = 0.5
+  usageZone|UsageZone|equippedWith|LightingFacilities|heatDissipation|HeatExchangeType|radiantFraction_uom (String) = scale
+  usageZone|UsageZone|equippedWith|LightingFacilities|heatDissipation|HeatExchangeType|totalValue (Integer) = 4
+  usageZone|UsageZone|equippedWith|LightingFacilities|heatDissipation|HeatExchangeType|totalValue_uom (String) = W/m2
+  floorArea|FloorArea|type (String) = grossFloorArea
+  floorArea|FloorArea|value (Integer) = 240
+  floorArea|FloorArea|value_uom (String) = m2
+  POLYHEDRALSURFACE EMPTY
+
+
+Layer name: Construction
+Geometry: None
+Feature Count: 4
+Layer SRS WKT:
+(unknown)
+gml_id: String (0.0) NOT NULL
+description: String (24.0)
+name: String (24.0)
+uValue: Real (0.0)
+uValue_uom: String (6.0)
+areaFraction: RealList (0.0)
+areaFraction_uom: StringList (0.0)
+thickness: RealList (0.0)
+thickness_uom: StringList (0.0)
+fraction: Real (0.0)
+fraction_uom: String (5.0)
+wavelengthRange: String (5.0)
+glazingRatio: Real (0.0)
+glazingRatio_uom: String (5.0)
+OGRFeature(Construction):0
+  gml_id (String) = GML_14ffe1b2-1753-427f-8e59-8b17ce397f5c
+  description (String) = KIT-FZK-Haus-Aussenwand
+  name (String) = KIT-FZK-Haus-Aussenwand
+  uValue (Real) = 0.4
+  uValue_uom (String) = W/K*m2
+  areaFraction (RealList) = (3:1,1,1)
+  areaFraction_uom (StringList) = (3:scale,scale,scale)
+  thickness (RealList) = (3:0.02,0.2,0.015)
+  thickness_uom (StringList) = (3:m,m,m)
+
+OGRFeature(Construction):1
+  gml_id (String) = GML_26c28117-7c13-4522-82fc-6c2564df9f68
+  description (String) = KIT-FZK-Haus-Dach
+  name (String) = KIT-FZK-Haus-Dach
+  uValue (Real) = 0.4
+  uValue_uom (String) = W/K*m2
+  areaFraction (RealList) = (8:1,1,1,0.125,0.875,1,1,1)
+  areaFraction_uom (StringList) = (8:scale,scale,scale,scale,scale,scale,scale,scale)
+  thickness (RealList) = (8:0.02,0.04,0.04,0.08,0.08,0.0005,0.06,0.025)
+  thickness_uom (StringList) = (8:m,m,m,m,m,m,m,m)
+
+OGRFeature(Construction):2
+  gml_id (String) = GML_a9107dd3-d8b2-406f-a69a-3a181cf83a10
+  description (String) = KIT-FZK-Haus-Bodenplatte
+  name (String) = KIT-FZK-Haus-Bodenplatte
+  uValue (Real) = 0.26
+  uValue_uom (String) = W/K*m2
+  areaFraction (RealList) = (6:1,1,1,1,1,1)
+  areaFraction_uom (StringList) = (6:scale,scale,scale,scale,scale,scale)
+  thickness (RealList) = (6:0.12,0.0005,0.1,0.01,0.0002,0.02)
+  thickness_uom (StringList) = (6:m,m,m,m,m,m)
+
+OGRFeature(Construction):3
+  gml_id (String) = GML_d8622004-ac1b-4c96-901d-86c53318207d
+  description (String) = KIT-FZK-Haus-Fenster
+  name (String) = KIT-FZK-Haus-Fenster
+  uValue (Real) = 1.2
+  uValue_uom (String) = W/K*m2
+  fraction (Real) = 0.6
+  fraction_uom (String) = scale
+  wavelengthRange (String) = solar
+  glazingRatio (Real) = 0.7
+  glazingRatio_uom (String) = scale
+
+
+Layer name: SolidMaterial
+Geometry: None
+Feature Count: 12
+Layer SRS WKT:
+(unknown)
+gml_id: String (0.0) NOT NULL
+description: String (25.0)
+name: String (38.0)
+conductivity: Real (0.0)
+conductivity_uom: String (5.0)
+density: Integer (0.0)
+density_uom: String (5.0)
+specificHeat: Real (0.0)
+specificHeat_uom: String (7.0)
+OGRFeature(SolidMaterial):29
+  gml_id (String) = GML_11761b4b-996d-4c3d-b86c-82117e95de29
+  description (String) = Zement-Estrich
+  name (String) = KIT-FZK-Haus-ZementEstrich
+  conductivity (Real) = 1.4
+  conductivity_uom (String) = W/K*m
+  density (Integer) = 2000
+  density_uom (String) = kg/m3
+  specificHeat (Real) = 1
+  specificHeat_uom (String) = kJ/K*kg
+
+OGRFeature(SolidMaterial):30
+  gml_id (String) = GML_1d0b6b38-fa4b-4696-98de-2f9747cabbbf
+  description (String) = Gipskartonplatte
+  name (String) = KIT-FZK-Haus-Gipskarton
+  conductivity (Real) = 0.25
+  conductivity_uom (String) = W/K*m
+  density (Integer) = 900
+  density_uom (String) = kg/m3
+  specificHeat (Real) = 1
+  specificHeat_uom (String) = kJ/K*kg
+
+OGRFeature(SolidMaterial):31
+  gml_id (String) = GML_2a0076e2-26cf-4328-a304-a60ce83db3b3
+  description (String) = Polystyrol-Extruderschaum
+  name (String) = KIT-FZK-Haus-Polystyrol-Extruderschaum
+  conductivity (Real) = 0.035
+  conductivity_uom (String) = W/K*m
+  density (Integer) = 25
+  density_uom (String) = kg/m3
+  specificHeat (Real) = 1.5
+  specificHeat_uom (String) = kJ/K*kg
+
+OGRFeature(SolidMaterial):32
+  gml_id (String) = GML_32b0de14-eb01-4a30-9ce2-b27853f551c8
+  description (String) = Konstruktionsholz Dach
+  name (String) = KIT-FZK-Haus-Holz-Dach
+  conductivity (Real) = 0.13
+  conductivity_uom (String) = W/K*m
+  density (Integer) = 500
+  density_uom (String) = kg/m3
+  specificHeat (Real) = 1.6
+  specificHeat_uom (String) = kJ/K*kg
+
+OGRFeature(SolidMaterial):33
+  gml_id (String) = GML_3a5b5258-f4b4-4301-980a-df3823e15dae
+  description (String) = Putzmörtel (Kalkgips)
+  name (String) = KIT-FZK-Haus-Putz-Innen
+  conductivity (Real) = 0.7
+  conductivity_uom (String) = W/K*m
+  density (Integer) = 1400
+  density_uom (String) = kg/m3
+  specificHeat (Real) = 1
+  specificHeat_uom (String) = kJ/K*kg
+
+OGRFeature(SolidMaterial):34
+  gml_id (String) = GML_61742d8e-50ec-4d64-b16f-c6c2cba3cd7a
+  description (String) = Porenbeton
+  name (String) = KIT-FZK-Haus-Porenbeton
+  conductivity (Real) = 0.13
+  conductivity_uom (String) = W/K*m
+  density (Integer) = 400
+  density_uom (String) = kg/m3
+  specificHeat (Real) = 1
+  specificHeat_uom (String) = kJ/K*kg
+
+OGRFeature(SolidMaterial):35
+  gml_id (String) = GML_6dc2035b-4eed-45d6-923b-e1c87e732d1b
+  description (String) = Beton Bodenplatte
+  name (String) = KIT-FZK-Haus-Beton-Bodenplatte
+  conductivity (Real) = 2
+  conductivity_uom (String) = W/K*m
+  density (Integer) = 2400
+  density_uom (String) = kg/m3
+  specificHeat (Real) = 1
+  specificHeat_uom (String) = kJ/K*kg
+
+OGRFeature(SolidMaterial):36
+  gml_id (String) = GML_7c214fe2-2085-4588-af7a-338cfea31361
+  description (String) = Polyethylenfolie
+  name (String) = KIT-FZK-Haus-Polyethylenfolie
+  conductivity (Real) = 0.33
+  conductivity_uom (String) = W/K*m
+  density (Integer) = 960
+  density_uom (String) = kg/m3
+  specificHeat (Real) = 1.5
+  specificHeat_uom (String) = kJ/K*kg
+
+OGRFeature(SolidMaterial):37
+  gml_id (String) = GML_8e71f5f0-da77-45bf-a367-1f713fa29e7f
+  description (String) = Normalmörtel
+  name (String) = KIT-FZK-Haus-Putz-Aussen
+  conductivity (Real) = 1.2
+  conductivity_uom (String) = W/K*m
+  density (Integer) = 1800
+  density_uom (String) = kg/m3
+  specificHeat (Real) = 1
+  specificHeat_uom (String) = kJ/K*kg
+
+OGRFeature(SolidMaterial):38
+  gml_id (String) = GML_90d29894-8732-43ae-a990-cce0d4d77bd8
+  description (String) = Bitumendachbahn
+  name (String) = KIT-FZK-Haus-Bitumendachbahn
+  conductivity (Real) = 0.17
+  conductivity_uom (String) = W/K*m
+  density (Integer) = 1200
+  density_uom (String) = kg/m3
+  specificHeat (Real) = 1.5
+  specificHeat_uom (String) = kJ/K*kg
+
+OGRFeature(SolidMaterial):39
+  gml_id (String) = GML_b5e20032-b106-4e8c-b0cc-ad3ebae32e9b
+  description (String) = Dachziegel
+  name (String) = KIT-FZK-Haus-Ziegel
+  conductivity (Real) = 1
+  conductivity_uom (String) = W/K*m
+  density (Integer) = 2000
+  density_uom (String) = kg/m3
+  specificHeat (Real) = 0.8
+  specificHeat_uom (String) = kJ/K*kg
+
+OGRFeature(SolidMaterial):40
+  gml_id (String) = GML_e8ade8a9-5aa1-4deb-b4ee-d4b11c2d3191
+  description (String) = Polystyrol-Partikelschaum
+  name (String) = KIT-FZK-Haus-Polystyrol-Partikelschaum
+  conductivity (Real) = 0.04
+  conductivity_uom (String) = W/K*m
+  density (Integer) = 30
+  density_uom (String) = kg/m3
+  specificHeat (Real) = 1.5
+  specificHeat_uom (String) = kJ/K*kg
+
+
+Layer name: Gas
+Geometry: None
+Feature Count: 1
+Layer SRS WKT:
+(unknown)
+gml_id: String (0.0) NOT NULL
+description: String (11.0)
+name: String (24.0)
+isVentilated: Integer(Boolean) (0.0)
+rValue: Real (0.0)
+rValue_uom: String (6.0)
+OGRFeature(Gas):0
+  gml_id (String) = GML_a6ff8d9c-a1c9-4926-86ab-af5a88919d0d
+  description (String) = Luftschicht
+  name (String) = KIT-FZK-Haus-Luftschicht
+  isVentilated (Integer(Boolean)) = 0
+  rValue (Real) = 0.04
+  rValue_uom (String) = K*m2/W
+

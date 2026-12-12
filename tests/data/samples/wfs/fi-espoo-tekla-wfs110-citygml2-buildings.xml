@@ -1,0 +1,864 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs" xmlns:gml="http://www.opengis.net/gml" xmlns:ogc="http://www.opengis.net/ogc" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bldg="http://www.opengis.net/citygml/building/2.0" xmlns:core="http://www.opengis.net/citygml/2.0" xmlns:gen="http://www.opengis.net/citygml/generics/2.0" xmlns:app="http://www.opengis.net/citygml/appearance/2.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xAL="urn:oasis:names:tc:ciq:xsdschema:xAL:2.0" xsi:schemaLocation="http://www.opengis.net/wfs http://schemas.opengis.net/wfs/1.1.0/wfs.xsd http://www.tekla.com/schemas/bldg https://kartat.espoo.fi/teklaogcweb/WFS.ashx?SERVICE=WFS&amp;VERSION=1.1.0&amp;REQUEST=DescribeFeatureType&amp;typeName=bldg:building_lod2 " timeStamp="2026-11-08T11:46:50+02:00" numberOfFeatures="2">
+ <gml:boundedBy>
+  <gml:Envelope srsName="http://www.opengis.net/gml/srs/epsg.xml#3879">
+   <gml:lowerCorner>25482411.822 6665003.652</gml:lowerCorner>
+   <gml:upperCorner>25482488.254 6665125.851</gml:upperCorner>
+  </gml:Envelope>
+ </gml:boundedBy><gml:featureMember>
+  <bldg:Building gml:id="Building_23642852">
+    <core:creationDate>2023-08-21</core:creationDate>
+    <gen:stringAttribute name="rakennustunnus">
+      <gen:value>103245312X</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="kantavarakenne">
+      <gen:value>Puu</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="sijaintikiinteisto">
+      <gen:value>49-449-1-916</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="kerrosluku">
+      <gen:value>1</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="sijainti">
+      <gen:value>6665120.5 25482441.5</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="osoite">
+      <gen:value>Torraisarn 56, 02380 ESPOO</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="valmistumispvm">
+      <gen:value>1975-12-31</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="asunnot">
+      <gen:value>0</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="kayttotarkoitus">
+      <gen:value>Osavuotiseen käyttöön soveltuvat vapaa-ajan asuinrakennukset</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="modelclass">
+      <gen:value>1</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="releasedate">
+      <gen:value>2025-07-23</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="Tasonimi">
+      <gen:value>Rakennus</gen:value>
+    </gen:stringAttribute>
+    <app:appearance>
+      <app:Appearance>
+        <app:surfaceDataMember>
+          <app:X3DMaterial>
+            <app:diffuseColor>0.756863 0.749020 0.749020</app:diffuseColor>
+            <app:target>#FtPrnt_23642852_536_1</app:target>
+            <app:target>#Wall_596957650_201_3</app:target>
+            <app:target>#Wall_20458796_201_4</app:target>
+            <app:target>#Wall_596468943_201_9</app:target>
+            <app:target>#Wall_596468944_201_10</app:target>
+          </app:X3DMaterial>
+        </app:surfaceDataMember>
+        <app:surfaceDataMember>
+          <app:ParameterizedTexture>
+            <app:imageURI>https://kartat.espoo.fi/azcm/data/textures/2024l3/103245312X_596957649_201_21641.jpg</app:imageURI>
+            <app:textureType>specific</app:textureType>
+            <app:wrapMode>none</app:wrapMode>
+            <app:target uri="#Wall_596957649_201_2">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Wall_596957649_201_2_0">0 0 1 0 1 1 0.417 0.999 0 0.998 0 0 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+          </app:ParameterizedTexture>
+        </app:surfaceDataMember>
+        <app:surfaceDataMember>
+          <app:ParameterizedTexture>
+            <app:imageURI>https://kartat.espoo.fi/azcm/data/textures/2024l3/103245312X_20458799_201_21646.jpg</app:imageURI>
+            <app:textureType>specific</app:textureType>
+            <app:wrapMode>none</app:wrapMode>
+            <app:target uri="#Wall_20458799_201_7">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Wall_20458799_201_7_0">0 0 1 0 1 0.945 0.997 0.945 0.592 0.947 0.592 1 0 1 0 0 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+          </app:ParameterizedTexture>
+        </app:surfaceDataMember>
+        <app:surfaceDataMember>
+          <app:ParameterizedTexture>
+            <app:imageURI>https://kartat.espoo.fi/azcm/data/textures/2024l3/103245312X_20458797_201_21644.jpg</app:imageURI>
+            <app:textureType>specific</app:textureType>
+            <app:wrapMode>none</app:wrapMode>
+            <app:target uri="#Wall_20458797_201_5">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Wall_20458797_201_5_0">0 0 1 0 1 0.998 0.098 0.999 0 1 0 0 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+          </app:ParameterizedTexture>
+        </app:surfaceDataMember>
+        <app:surfaceDataMember>
+          <app:ParameterizedTexture>
+            <app:imageURI>https://kartat.espoo.fi/azcm/data/textures/2024l3/103245312X_20458798_201_21645.jpg</app:imageURI>
+            <app:textureType>specific</app:textureType>
+            <app:wrapMode>none</app:wrapMode>
+            <app:target uri="#Wall_20458798_201_6">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Wall_20458798_201_6_0">0 0 1 0 1 0.901 0.405 0.997 0.39 1 0 0.938 0 0 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+          </app:ParameterizedTexture>
+        </app:surfaceDataMember>
+        <app:surfaceDataMember>
+          <app:ParameterizedTexture>
+            <app:imageURI>https://kartat.espoo.fi/azcm/data/textures/2024l3/103245312X_20458800_201_21647.jpg</app:imageURI>
+            <app:textureType>specific</app:textureType>
+            <app:wrapMode>none</app:wrapMode>
+            <app:target uri="#Wall_20458800_201_8">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Wall_20458800_201_8_0">0 0 1 0 1 0.954 0.935 0.959 0.422 1 0.288 0.99 0 0.968 0 0 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+          </app:ParameterizedTexture>
+        </app:surfaceDataMember>
+        <app:surfaceDataMember>
+          <app:ParameterizedTexture>
+            <app:imageURI>https://kartat.espoo.fi/azcm/data/textures/2024l3/Building_23642852.jpg</app:imageURI>
+            <app:textureType>specific</app:textureType>
+            <app:wrapMode>none</app:wrapMode>
+            <app:target uri="#Roof_Solid_590490754_105_11">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Roof_Solid_590490754_105_11_0">0.301 0.203 0.363 0.186 0.589 0.602 0.269 0.689 0.377 0.659 0.366 0.638 0.283 0.472 0.168 0.24 0.301 0.203 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+            <app:target uri="#Roof_Solid_590490754_105_12">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Roof_Solid_590490754_105_12_0">0.632 0.112 0.845 0.54 0.589 0.602 0.363 0.186 0.602 0.12 0.632 0.112 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+            <app:target uri="#Roof_Solid_590490755_105_13">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Roof_Solid_590490755_105_13_0">0.573 0.584 0.707 0.867 0.697 0.87 0.293 0.981 0.28 0.955 0.162 0.718 0.359 0.664 0.377 0.659 0.366 0.638 0.573 0.584 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+            <app:target uri="#Roof_Solid_590490755_105_14">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Roof_Solid_590490755_105_14_0">0.573 0.584 0.833 0.516 0.971 0.793 0.972 0.794 0.707 0.867 0.573 0.584 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+          </app:ParameterizedTexture>
+        </app:surfaceDataMember>
+      </app:Appearance>
+    </app:appearance>
+    <gen:dateAttribute name="LastGeometryChangeDate">
+      <gen:value>2023-09-01</gen:value>
+    </gen:dateAttribute>
+    <bldg:class>1050</bldg:class>
+    <bldg:function>1100</bldg:function>
+    <bldg:usage>1100</bldg:usage>
+    <bldg:yearOfConstruction>1975</bldg:yearOfConstruction>
+    <bldg:measuredHeight uom="urn:adv:uom:m">5.1</bldg:measuredHeight>
+    <bldg:storeysAboveGround>1</bldg:storeysAboveGround>
+    <bldg:lod2Solid>
+      <gml:Solid>
+        <gml:exterior>
+          <gml:CompositeSurface>
+            <gml:surfaceMember xlink:href="FtPrnt_23642852_536_1"/>
+            <gml:surfaceMember xlink:href="Wall_596957649_201_2"/>
+            <gml:surfaceMember xlink:href="Wall_596957650_201_3"/>
+            <gml:surfaceMember xlink:href="Wall_20458796_201_4"/>
+            <gml:surfaceMember xlink:href="Wall_20458797_201_5"/>
+            <gml:surfaceMember xlink:href="Wall_20458798_201_6"/>
+            <gml:surfaceMember xlink:href="Wall_20458799_201_7"/>
+            <gml:surfaceMember xlink:href="Wall_20458800_201_8"/>
+            <gml:surfaceMember xlink:href="Wall_596468943_201_9"/>
+            <gml:surfaceMember xlink:href="Wall_596468944_201_10"/>
+            <gml:surfaceMember xlink:href="Roof_Solid_590490754_105_11"/>
+            <gml:surfaceMember xlink:href="Roof_Solid_590490754_105_12"/>
+            <gml:surfaceMember xlink:href="Roof_Solid_590490755_105_13"/>
+            <gml:surfaceMember xlink:href="Roof_Solid_590490755_105_14"/>
+          </gml:CompositeSurface>
+        </gml:exterior>
+      </gml:Solid>
+    </bldg:lod2Solid>
+    <bldg:lod2TerrainIntersection>
+      <gml:MultiCurve>
+        <gml:curveMember>
+          <gml:LineString>
+            <gml:pos srsDimension="3">25482440.547 6665119.831 4.820</gml:pos>
+            <gml:pos srsDimension="3">25482441.746 6665123.068 4.965</gml:pos>
+            <gml:pos srsDimension="3">25482441.808 6665123.235 4.972</gml:pos>
+            <gml:pos srsDimension="3">25482440.514 6665123.714 4.729</gml:pos>
+            <gml:pos srsDimension="3">25482440.990 6665125.000 4.787</gml:pos>
+            <gml:pos srsDimension="3">25482441.305 6665125.851 4.768</gml:pos>
+            <gml:pos srsDimension="3">25482443.602 6665125.000 5.257</gml:pos>
+            <gml:pos srsDimension="3">25482445.400 6665124.334 5.594</gml:pos>
+            <gml:pos srsDimension="3">25482443.348 6665118.794 5.346</gml:pos>
+            <gml:pos srsDimension="3">25482440.547 6665119.831 4.820</gml:pos>
+          </gml:LineString>
+        </gml:curveMember>
+      </gml:MultiCurve>
+    </bldg:lod2TerrainIntersection>
+    <bldg:boundedBy>
+      <bldg:GroundSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="FtPrnt_23642852_536_1">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="FtPrnt_23642852_536_1_0">
+                    <gml:pos srsDimension="3">25482440.547 6665119.831 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482441.746 6665123.068 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482441.808 6665123.235 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482440.514 6665123.714 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482441.305 6665125.851 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482445.400 6665124.334 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482443.348 6665118.794 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482440.547 6665119.831 4.729</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:GroundSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:WallSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Wall_596957649_201_2">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Wall_596957649_201_2_0">
+                    <gml:pos srsDimension="3">25482441.746 6665123.068 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482440.547 6665119.831 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482440.547 6665119.831 9.643</gml:pos>
+                    <gml:pos srsDimension="3">25482441.246 6665121.719 9.639</gml:pos>
+                    <gml:pos srsDimension="3">25482441.746 6665123.068 9.634</gml:pos>
+                    <gml:pos srsDimension="3">25482441.746 6665123.068 4.729</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:WallSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:WallSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Wall_596957650_201_3">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Wall_596957650_201_3_0">
+                    <gml:pos srsDimension="3">25482441.808 6665123.235 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482441.746 6665123.068 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482441.746 6665123.068 9.309</gml:pos>
+                    <gml:pos srsDimension="3">25482441.808 6665123.235 9.314</gml:pos>
+                    <gml:pos srsDimension="3">25482441.808 6665123.235 4.729</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:WallSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:WallSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Wall_20458796_201_4">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Wall_20458796_201_4_0">
+                    <gml:pos srsDimension="3">25482440.514 6665123.714 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482441.808 6665123.235 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482441.808 6665123.235 9.314</gml:pos>
+                    <gml:pos srsDimension="3">25482441.705 6665123.273 9.294</gml:pos>
+                    <gml:pos srsDimension="3">25482440.514 6665123.714 9.118</gml:pos>
+                    <gml:pos srsDimension="3">25482440.514 6665123.714 4.729</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:WallSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:WallSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Wall_20458797_201_5">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Wall_20458797_201_5_0">
+                    <gml:pos srsDimension="3">25482441.305 6665125.851 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482440.514 6665123.714 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482440.514 6665123.714 9.118</gml:pos>
+                    <gml:pos srsDimension="3">25482441.227 6665125.641 9.122</gml:pos>
+                    <gml:pos srsDimension="3">25482441.305 6665125.851 9.128</gml:pos>
+                    <gml:pos srsDimension="3">25482441.305 6665125.851 4.729</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:WallSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:WallSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Wall_20458798_201_6">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Wall_20458798_201_6_0">
+                    <gml:pos srsDimension="3">25482445.400 6665124.334 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482441.305 6665125.851 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482441.305 6665125.851 9.128</gml:pos>
+                    <gml:pos srsDimension="3">25482443.740 6665124.949 9.593</gml:pos>
+                    <gml:pos srsDimension="3">25482443.804 6665124.925 9.609</gml:pos>
+                    <gml:pos srsDimension="3">25482445.400 6665124.334 9.306</gml:pos>
+                    <gml:pos srsDimension="3">25482445.400 6665124.334 4.729</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:WallSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:WallSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Wall_20458799_201_7">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Wall_20458799_201_7_0">
+                    <gml:pos srsDimension="3">25482443.348 6665118.794 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482445.400 6665124.334 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482445.400 6665124.334 9.306</gml:pos>
+                    <gml:pos srsDimension="3">25482445.394 6665124.320 9.306</gml:pos>
+                    <gml:pos srsDimension="3">25482444.562 6665122.074 9.313</gml:pos>
+                    <gml:pos srsDimension="3">25482444.562 6665122.074 9.570</gml:pos>
+                    <gml:pos srsDimension="3">25482443.348 6665118.794 9.571</gml:pos>
+                    <gml:pos srsDimension="3">25482443.348 6665118.794 4.729</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:WallSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:WallSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Wall_20458800_201_8">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Wall_20458800_201_8_0">
+                    <gml:pos srsDimension="3">25482440.547 6665119.831 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482443.348 6665118.794 4.729</gml:pos>
+                    <gml:pos srsDimension="3">25482443.348 6665118.794 9.571</gml:pos>
+                    <gml:pos srsDimension="3">25482443.167 6665118.861 9.598</gml:pos>
+                    <gml:pos srsDimension="3">25482441.729 6665119.393 9.804</gml:pos>
+                    <gml:pos srsDimension="3">25482441.354 6665119.532 9.754</gml:pos>
+                    <gml:pos srsDimension="3">25482440.547 6665119.831 9.643</gml:pos>
+                    <gml:pos srsDimension="3">25482440.547 6665119.831 4.729</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:WallSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:WallSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Wall_596468943_201_9">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Wall_596468943_201_9_0">
+                    <gml:pos srsDimension="3">25482444.562 6665122.074 9.284</gml:pos>
+                    <gml:pos srsDimension="3">25482442.993 6665122.628 9.609</gml:pos>
+                    <gml:pos srsDimension="3">25482442.993 6665122.628 9.799</gml:pos>
+                    <gml:pos srsDimension="3">25482443.028 6665122.616 9.804</gml:pos>
+                    <gml:pos srsDimension="3">25482443.093 6665122.593 9.795</gml:pos>
+                    <gml:pos srsDimension="3">25482444.562 6665122.074 9.570</gml:pos>
+                    <gml:pos srsDimension="3">25482444.562 6665122.074 9.284</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:WallSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:WallSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Wall_596468944_201_10">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Wall_596468944_201_10_0">
+                    <gml:pos srsDimension="3">25482442.993 6665122.628 9.609</gml:pos>
+                    <gml:pos srsDimension="3">25482441.746 6665123.068 9.309</gml:pos>
+                    <gml:pos srsDimension="3">25482441.746 6665123.068 9.634</gml:pos>
+                    <gml:pos srsDimension="3">25482442.993 6665122.628 9.799</gml:pos>
+                    <gml:pos srsDimension="3">25482442.993 6665122.628 9.609</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:WallSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:RoofSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Roof_Solid_590490754_105_11">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Roof_Solid_590490754_105_11_0">
+                    <gml:pos srsDimension="3">25482441.354 6665119.532 9.754</gml:pos>
+                    <gml:pos srsDimension="3">25482441.729 6665119.393 9.804</gml:pos>
+                    <gml:pos srsDimension="3">25482443.089 6665122.768 9.804</gml:pos>
+                    <gml:pos srsDimension="3">25482441.160 6665123.475 9.547</gml:pos>
+                    <gml:pos srsDimension="3">25482441.808 6665123.235 9.633</gml:pos>
+                    <gml:pos srsDimension="3">25482441.746 6665123.068 9.634</gml:pos>
+                    <gml:pos srsDimension="3">25482441.246 6665121.719 9.639</gml:pos>
+                    <gml:pos srsDimension="3">25482440.547 6665119.831 9.643</gml:pos>
+                    <gml:pos srsDimension="3">25482441.354 6665119.532 9.754</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:RoofSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:RoofSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Roof_Solid_590490754_105_12">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Roof_Solid_590490754_105_12_0">
+                    <gml:pos srsDimension="3">25482443.348 6665118.794 9.571</gml:pos>
+                    <gml:pos srsDimension="3">25482444.635 6665122.269 9.570</gml:pos>
+                    <gml:pos srsDimension="3">25482443.089 6665122.768 9.804</gml:pos>
+                    <gml:pos srsDimension="3">25482441.729 6665119.393 9.804</gml:pos>
+                    <gml:pos srsDimension="3">25482443.167 6665118.861 9.598</gml:pos>
+                    <gml:pos srsDimension="3">25482443.348 6665118.794 9.571</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:RoofSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:RoofSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Roof_Solid_590490755_105_13">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Roof_Solid_590490755_105_13_0">
+                    <gml:pos srsDimension="3">25482442.993 6665122.628 9.609</gml:pos>
+                    <gml:pos srsDimension="3">25482443.804 6665124.925 9.609</gml:pos>
+                    <gml:pos srsDimension="3">25482443.740 6665124.949 9.593</gml:pos>
+                    <gml:pos srsDimension="3">25482441.305 6665125.851 9.128</gml:pos>
+                    <gml:pos srsDimension="3">25482441.227 6665125.641 9.122</gml:pos>
+                    <gml:pos srsDimension="3">25482440.514 6665123.714 9.118</gml:pos>
+                    <gml:pos srsDimension="3">25482441.705 6665123.273 9.294</gml:pos>
+                    <gml:pos srsDimension="3">25482441.808 6665123.235 9.314</gml:pos>
+                    <gml:pos srsDimension="3">25482441.746 6665123.068 9.309</gml:pos>
+                    <gml:pos srsDimension="3">25482442.993 6665122.628 9.609</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:RoofSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:RoofSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Roof_Solid_590490755_105_14">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Roof_Solid_590490755_105_14_0">
+                    <gml:pos srsDimension="3">25482442.993 6665122.628 9.609</gml:pos>
+                    <gml:pos srsDimension="3">25482444.562 6665122.074 9.313</gml:pos>
+                    <gml:pos srsDimension="3">25482445.394 6665124.320 9.306</gml:pos>
+                    <gml:pos srsDimension="3">25482445.400 6665124.334 9.306</gml:pos>
+                    <gml:pos srsDimension="3">25482443.804 6665124.925 9.609</gml:pos>
+                    <gml:pos srsDimension="3">25482442.993 6665122.628 9.609</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:RoofSurface>
+    </bldg:boundedBy>
+    <bldg:address>
+      <core:Address>
+        <core:xalAddress>
+          <xAL:AddressDetails>
+            <xAL:Locality Type="Town">
+              <xAL:LocalityName>ESPOO</xAL:LocalityName>
+              <xAL:Thoroughfare Type="Street">
+                <xAL:ThoroughfareNumber>56</xAL:ThoroughfareNumber>
+                <xAL:ThoroughfareName>Torraisarn</xAL:ThoroughfareName>
+              </xAL:Thoroughfare>
+              <xAL:PostalCode>
+                <xAL:PostalCodeNumber>02380</xAL:PostalCodeNumber>
+              </xAL:PostalCode>
+            </xAL:Locality>
+          </xAL:AddressDetails>
+        </core:xalAddress>
+      </core:Address>
+    </bldg:address>
+  </bldg:Building>
+</gml:featureMember><gml:featureMember>
+  <bldg:Building gml:id="Building_23642855">
+    <core:creationDate>2003-09-01</core:creationDate>
+    <gen:stringAttribute name="rakennustunnus">
+      <gen:value>103245309U</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="kantavarakenne">
+      <gen:value>Puu</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="sijaintikiinteisto">
+      <gen:value>49-449-1-916</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="kerrosluku">
+      <gen:value>1</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="sijainti">
+      <gen:value>6665005.4 25482413.5</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="osoite">
+      <gen:value>Torraisarn 42, 02380 ESPOO</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="valmistumispvm">
+      <gen:value>1975-12-31</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="asunnot">
+      <gen:value>0</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="kayttotarkoitus">
+      <gen:value>Osavuotiseen käyttöön soveltuvat vapaa-ajan asuinrakennukset</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="modelclass">
+      <gen:value>1</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="releasedate">
+      <gen:value>2025-07-23</gen:value>
+    </gen:stringAttribute>
+    <gen:stringAttribute name="Tasonimi">
+      <gen:value>Rakennus</gen:value>
+    </gen:stringAttribute>
+    <app:appearance>
+      <app:Appearance>
+        <app:surfaceDataMember>
+          <app:X3DMaterial>
+            <app:diffuseColor>0.756863 0.749020 0.749020</app:diffuseColor>
+            <app:target>#FtPrnt_23642855_536_15</app:target>
+          </app:X3DMaterial>
+        </app:surfaceDataMember>
+        <app:surfaceDataMember>
+          <app:ParameterizedTexture>
+            <app:imageURI>https://kartat.espoo.fi/azcm/data/textures/2024l3/103245309U_20458740_201_130222.jpg</app:imageURI>
+            <app:textureType>specific</app:textureType>
+            <app:wrapMode>none</app:wrapMode>
+            <app:target uri="#Wall_20458740_201_19">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Wall_20458740_201_19_0">0 0 1 0 1 1 0.006 1 0 1 0 0 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+          </app:ParameterizedTexture>
+        </app:surfaceDataMember>
+        <app:surfaceDataMember>
+          <app:ParameterizedTexture>
+            <app:imageURI>https://kartat.espoo.fi/azcm/data/textures/2024l3/103245309U_20458737_201_130219.jpg</app:imageURI>
+            <app:textureType>specific</app:textureType>
+            <app:wrapMode>none</app:wrapMode>
+            <app:target uri="#Wall_20458737_201_16">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Wall_20458737_201_16_0">0 0 1 0 1 0.785 0.344 1 0 0.889 0 0 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+          </app:ParameterizedTexture>
+        </app:surfaceDataMember>
+        <app:surfaceDataMember>
+          <app:ParameterizedTexture>
+            <app:imageURI>https://kartat.espoo.fi/azcm/data/textures/2024l3/103245309U_20458738_201_130220.jpg</app:imageURI>
+            <app:textureType>specific</app:textureType>
+            <app:wrapMode>none</app:wrapMode>
+            <app:target uri="#Wall_20458738_201_17">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Wall_20458738_201_17_0">0 0 1 0 1 0.997 0.485 0.999 0 1 0 0 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+          </app:ParameterizedTexture>
+        </app:surfaceDataMember>
+        <app:surfaceDataMember>
+          <app:ParameterizedTexture>
+            <app:imageURI>https://kartat.espoo.fi/azcm/data/textures/2024l3/103245309U_20458739_201_130221.jpg</app:imageURI>
+            <app:textureType>specific</app:textureType>
+            <app:wrapMode>none</app:wrapMode>
+            <app:target uri="#Wall_20458739_201_18">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Wall_20458739_201_18_0">0 0 1 0 1 0.891 0.704 0.987 0.664 1 0.624 0.987 0 0.785 0 0 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+          </app:ParameterizedTexture>
+        </app:surfaceDataMember>
+        <app:surfaceDataMember>
+          <app:ParameterizedTexture>
+            <app:imageURI>https://kartat.espoo.fi/azcm/data/textures/2024l3/Building_23642855.jpg</app:imageURI>
+            <app:textureType>specific</app:textureType>
+            <app:wrapMode>none</app:wrapMode>
+            <app:target uri="#Roof_Solid_598379104_103_20">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Roof_Solid_598379104_103_20_0">0.219 0.015 0.945 0.119 0.856 0.525 0.851 0.551 0.122 0.442 0.215 0.015 0.219 0.015 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+            <app:target uri="#Roof_Solid_598379104_103_21">
+              <app:TexCoordList>
+                <app:textureCoordinates ring="Roof_Solid_598379104_103_21_0">0.122 0.442 0.851 0.551 0.845 0.577 0.803 0.77 0.45 0.719 0.073 0.665 0.122 0.442 </app:textureCoordinates>
+              </app:TexCoordList>
+            </app:target>
+          </app:ParameterizedTexture>
+        </app:surfaceDataMember>
+      </app:Appearance>
+    </app:appearance>
+    <gen:dateAttribute name="LastGeometryChangeDate">
+      <gen:value>2023-04-20</gen:value>
+    </gen:dateAttribute>
+    <bldg:class>1050</bldg:class>
+    <bldg:function>1100</bldg:function>
+    <bldg:usage>1100</bldg:usage>
+    <bldg:yearOfConstruction>1975</bldg:yearOfConstruction>
+    <bldg:measuredHeight uom="urn:adv:uom:m">5.3</bldg:measuredHeight>
+    <bldg:storeysAboveGround>1</bldg:storeysAboveGround>
+    <bldg:lod2Solid>
+      <gml:Solid>
+        <gml:exterior>
+          <gml:CompositeSurface>
+            <gml:surfaceMember xlink:href="FtPrnt_23642855_536_15"/>
+            <gml:surfaceMember xlink:href="Wall_20458737_201_16"/>
+            <gml:surfaceMember xlink:href="Wall_20458738_201_17"/>
+            <gml:surfaceMember xlink:href="Wall_20458739_201_18"/>
+            <gml:surfaceMember xlink:href="Wall_20458740_201_19"/>
+            <gml:surfaceMember xlink:href="Roof_Solid_598379104_103_20"/>
+            <gml:surfaceMember xlink:href="Roof_Solid_598379104_103_21"/>
+          </gml:CompositeSurface>
+        </gml:exterior>
+      </gml:Solid>
+    </bldg:lod2Solid>
+    <bldg:lod2TerrainIntersection>
+      <gml:MultiCurve>
+        <gml:curveMember>
+          <gml:LineString>
+            <gml:pos srsDimension="3">25482412.801 6665003.652 2.196</gml:pos>
+            <gml:pos srsDimension="3">25482411.822 6665009.195 1.802</gml:pos>
+            <gml:pos srsDimension="3">25482416.849 6665010.084 2.239</gml:pos>
+            <gml:pos srsDimension="3">25482417.828 6665004.540 2.633</gml:pos>
+            <gml:pos srsDimension="3">25482412.801 6665003.652 2.196</gml:pos>
+          </gml:LineString>
+        </gml:curveMember>
+      </gml:MultiCurve>
+    </bldg:lod2TerrainIntersection>
+    <bldg:boundedBy>
+      <bldg:GroundSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="FtPrnt_23642855_536_15">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="FtPrnt_23642855_536_15_0">
+                    <gml:pos srsDimension="3">25482412.801 6665003.652 1.802</gml:pos>
+                    <gml:pos srsDimension="3">25482411.822 6665009.195 1.802</gml:pos>
+                    <gml:pos srsDimension="3">25482416.849 6665010.084 1.802</gml:pos>
+                    <gml:pos srsDimension="3">25482417.828 6665004.540 1.802</gml:pos>
+                    <gml:pos srsDimension="3">25482412.801 6665003.652 1.802</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:GroundSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:WallSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Wall_20458737_201_16">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Wall_20458737_201_16_0">
+                    <gml:pos srsDimension="3">25482411.822 6665009.195 1.802</gml:pos>
+                    <gml:pos srsDimension="3">25482412.801 6665003.652 1.802</gml:pos>
+                    <gml:pos srsDimension="3">25482412.801 6665003.652 5.989</gml:pos>
+                    <gml:pos srsDimension="3">25482412.158 6665007.290 7.134</gml:pos>
+                    <gml:pos srsDimension="3">25482411.822 6665009.195 6.540</gml:pos>
+                    <gml:pos srsDimension="3">25482411.822 6665009.195 1.802</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:WallSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:WallSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Wall_20458738_201_17">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Wall_20458738_201_17_0">
+                    <gml:pos srsDimension="3">25482416.849 6665010.084 1.802</gml:pos>
+                    <gml:pos srsDimension="3">25482411.822 6665009.195 1.802</gml:pos>
+                    <gml:pos srsDimension="3">25482411.822 6665009.195 6.540</gml:pos>
+                    <gml:pos srsDimension="3">25482414.415 6665009.653 6.546</gml:pos>
+                    <gml:pos srsDimension="3">25482416.849 6665010.084 6.552</gml:pos>
+                    <gml:pos srsDimension="3">25482416.849 6665010.084 1.802</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:WallSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:WallSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Wall_20458739_201_18">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Wall_20458739_201_18_0">
+                    <gml:pos srsDimension="3">25482417.828 6665004.540 1.802</gml:pos>
+                    <gml:pos srsDimension="3">25482416.849 6665010.084 1.802</gml:pos>
+                    <gml:pos srsDimension="3">25482416.849 6665010.084 6.552</gml:pos>
+                    <gml:pos srsDimension="3">25482417.139 6665008.441 7.065</gml:pos>
+                    <gml:pos srsDimension="3">25482417.178 6665008.219 7.134</gml:pos>
+                    <gml:pos srsDimension="3">25482417.217 6665007.998 7.064</gml:pos>
+                    <gml:pos srsDimension="3">25482417.828 6665004.540 5.988</gml:pos>
+                    <gml:pos srsDimension="3">25482417.828 6665004.540 1.802</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:WallSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:WallSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Wall_20458740_201_19">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Wall_20458740_201_19_0">
+                    <gml:pos srsDimension="3">25482412.801 6665003.652 1.802</gml:pos>
+                    <gml:pos srsDimension="3">25482417.828 6665004.540 1.802</gml:pos>
+                    <gml:pos srsDimension="3">25482417.828 6665004.540 5.988</gml:pos>
+                    <gml:pos srsDimension="3">25482412.829 6665003.657 5.989</gml:pos>
+                    <gml:pos srsDimension="3">25482412.801 6665003.652 5.989</gml:pos>
+                    <gml:pos srsDimension="3">25482412.801 6665003.652 1.802</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:WallSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:RoofSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Roof_Solid_598379104_103_20">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Roof_Solid_598379104_103_20_0">
+                    <gml:pos srsDimension="3">25482412.829 6665003.657 5.989</gml:pos>
+                    <gml:pos srsDimension="3">25482417.828 6665004.540 5.988</gml:pos>
+                    <gml:pos srsDimension="3">25482417.217 6665007.998 7.064</gml:pos>
+                    <gml:pos srsDimension="3">25482417.178 6665008.219 7.134</gml:pos>
+                    <gml:pos srsDimension="3">25482412.158 6665007.290 7.134</gml:pos>
+                    <gml:pos srsDimension="3">25482412.801 6665003.652 5.989</gml:pos>
+                    <gml:pos srsDimension="3">25482412.829 6665003.657 5.989</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:RoofSurface>
+    </bldg:boundedBy>
+    <bldg:boundedBy>
+      <bldg:RoofSurface>
+        <bldg:lod2MultiSurface>
+          <gml:MultiSurface>
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="Roof_Solid_598379104_103_21">
+                <gml:exterior>
+                  <gml:LinearRing gml:id="Roof_Solid_598379104_103_21_0">
+                    <gml:pos srsDimension="3">25482412.158 6665007.290 7.134</gml:pos>
+                    <gml:pos srsDimension="3">25482417.178 6665008.219 7.134</gml:pos>
+                    <gml:pos srsDimension="3">25482417.139 6665008.441 7.065</gml:pos>
+                    <gml:pos srsDimension="3">25482416.849 6665010.084 6.552</gml:pos>
+                    <gml:pos srsDimension="3">25482414.415 6665009.653 6.546</gml:pos>
+                    <gml:pos srsDimension="3">25482411.822 6665009.195 6.540</gml:pos>
+                    <gml:pos srsDimension="3">25482412.158 6665007.290 7.134</gml:pos>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </bldg:lod2MultiSurface>
+      </bldg:RoofSurface>
+    </bldg:boundedBy>
+    <bldg:address>
+      <core:Address>
+        <core:xalAddress>
+          <xAL:AddressDetails>
+            <xAL:Locality Type="Town">
+              <xAL:LocalityName>ESPOO</xAL:LocalityName>
+              <xAL:Thoroughfare Type="Street">
+                <xAL:ThoroughfareNumber>42</xAL:ThoroughfareNumber>
+                <xAL:ThoroughfareName>Torraisarn</xAL:ThoroughfareName>
+              </xAL:Thoroughfare>
+              <xAL:PostalCode>
+                <xAL:PostalCodeNumber>02380</xAL:PostalCodeNumber>
+              </xAL:PostalCode>
+            </xAL:Locality>
+          </xAL:AddressDetails>
+        </core:xalAddress>
+      </core:Address>
+    </bldg:address>
+  </bldg:Building>
+</gml:featureMember></wfs:FeatureCollection>

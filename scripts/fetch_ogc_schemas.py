@@ -12,7 +12,8 @@ the docs refer to, at its top level. scripts/schema_coverage.py reads it directl
 scripts/gdal mounts it read-only.
 
 schemas-extra/ is what offline validation (scripts/validate-gml) needs on top:
-  catalog.xml   XML catalog: schemas.opengis.net -> ../ogc_schemas/, W3C schemas -> w3c/
+  catalog.xml   XML catalog: schemas.opengis.net -> ../ogc_schemas/, W3C schemas -> w3c/,
+                OASIS xAL (CityGML 1.0/2.0 addresses) -> ../ogc_schemas/citygml/xAL/
   w3c/          xlink.xsd and xml.xsd from www.w3.org (imported by GML 3.2 / WFS 2.0)
   ogc-xlink/    OGC xlink 1.0.0 (GML 2 / 3.1), shipped only zipped in ogc_schemas/xlink/
 
@@ -48,6 +49,11 @@ PDFS = [
     ("https://docs.ogc.org/bp/07-092r3/07-092r3.pdf", "URN-definitions_07-092r3.pdf"),
     ("https://docs.ogc.org/bp/11-135r2/11-135r2.pdf", "CRS-name-type_11-135r2.pdf"),
     ("https://docs.ogc.org/pol/09-048r7.pdf", "Name-type-def-part1_09-048r7.pdf"),
+    ("https://docs.ogc.org/is/08-007r1/08-007r1.pdf", "CityGML_1.0_08-007r1.pdf"),
+    ("https://docs.ogc.org/is/12-019/12-019.pdf", "CityGML_2.0_12-019.pdf"),
+    ("https://docs.ogc.org/is/20-010/20-010.pdf", "CityGML_3.0_Conceptual-Model_20-010.pdf"),
+    ("https://docs.ogc.org/is/21-006r2/21-006r2.pdf", "CityGML_3.0_GML-Encoding_21-006r2.pdf"),
+    ("https://docs.ogc.org/guides/20-066.pdf", "CityGML_3.0_Users-Guide_20-066.pdf"),
 ]
 # GML 3.1.1 (03-105r1) is only published as a zip with the schemas and the PDF.
 GML31_ZIP = ("https://docs.ogc.org/bp/03-105r1/03-105r1.zip", "GML-3.1.1/GML-3.1.pdf", "GML-3.1.pdf")
@@ -76,6 +82,10 @@ CATALOG = """<?xml version="1.0"?>
   <system systemId="http://www.w3.org/1999/xlink.xsd" uri="w3c/xlink.xsd"/>
   <uri name="http://www.w3.org/2001/xml.xsd" uri="w3c/xml.xsd"/>
   <system systemId="http://www.w3.org/2001/xml.xsd" uri="w3c/xml.xsd"/>
+  <!-- OASIS xAL 2.0, imported by CityGML 1.0/2.0's cityGMLBase.xsd from docs.oasis-open.org;
+       the CityGML bundle in ogc_schemas/ carries the same file -->
+  <uri name="http://docs.oasis-open.org/election/external/xAL.xsd" uri="../ogc_schemas/citygml/xAL/xAL.xsd"/>
+  <system systemId="http://docs.oasis-open.org/election/external/xAL.xsd" uri="../ogc_schemas/citygml/xAL/xAL.xsd"/>
 </catalog>
 """
 

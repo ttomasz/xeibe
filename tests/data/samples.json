@@ -618,7 +618,7 @@
      "stopped scanning once all rules were satisfied (rest of document dropped)",
      "kept 3 of 5181 features scanned"
     ],
-    "original_encoding": null
+    "original_encoding": "UTF-8"
    },
    "provenance": {
     "download_url": "https://geoservices.wallonie.be/geotraitement/spwdatadownload/results/6b1c19ac-1d43-4343-a59f-b9024c34e8fe/SIGEC_LPIS_ECOLOGICAL_FOCUS_AREA__2022_GML_3812.zip",
@@ -1940,7 +1940,7 @@
      "FeatureCollection@numberReturned: 3 -> 2",
      "kept 2 of 2 features scanned"
     ],
-    "original_encoding": null
+    "original_encoding": "UTF-8"
    },
    "provenance": {
     "download_url": "https://data.wien.gv.at/daten/geo?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&SRSNAME=EPSG%3A4326&TYPENAMES=ogdwien%3ASCOOTERABSTELLOGD&COUNT=3",
@@ -2048,7 +2048,7 @@
      "FeatureCollection@numberReturned: 3 -> 2",
      "kept 2 of 2 features scanned"
     ],
-    "original_encoding": null
+    "original_encoding": "UTF-8"
    },
    "provenance": {
     "download_url": "https://data.wien.gv.at/daten/geo?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&SRSNAME=urn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84&TYPENAMES=ogdwien%3ASCOOTERABSTELLOGD&COUNT=3",
@@ -2160,7 +2160,7 @@
      "FeatureCollection@numberReturned: 3 -> 2",
      "kept 2 of 2 features scanned"
     ],
-    "original_encoding": null
+    "original_encoding": "UTF-8"
    },
    "provenance": {
     "download_url": "https://data.aad.gov.au/geoserver/ows?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&SRSNAME=urn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84&TYPENAMES=aadc%3ASCAR_CGA_PLACE_NAMES&COUNT=3",
@@ -2339,6 +2339,1745 @@
    }
   }
  ],
+ "citygml": [
+  {
+   "name": "pl-geopoz-poznan-citygml2-buildings",
+   "group": "citygml",
+   "axis_order": "x/y",
+   "axis_places": [
+    {
+     "layer": "pl_powiaty",
+     "code": "3064",
+     "why": "exported from the City of Poznań's 3D model (sip.poznan.pl/model3d) with a polygon in the city centre (request_summary.txt in the zip)"
+    }
+   ],
+   "file": "samples/pl/geopoz-poznan-citygml2-buildings.gml",
+   "source": "example_data/downloads/dane.gov.pl/sip.poznan.pl/model3d_poznan_centrum_FME_5A451662.zip",
+   "member": "FILECOPY_1/EXPORT/export.gml",
+   "covers": [
+    "CityGML 2.0 (default namespace, no core: prefix), virtualcitySYSTEMS exporter",
+    "bldg:lod2Solid whose surfaceMembers are xlink:href to polygons in bldg:boundedBy (Wall/Roof/GroundSurface)",
+    "bldg:lod1Solid inline",
+    "gen:genericAttributeSet with nested string/int/double/date attributes",
+    "srsName urn:ogc:def:crs:EPSG::2177 (northing first in EPSG) written easting first",
+    "3D posList (srsDimension=3)"
+   ],
+   "publisher": "Zarząd Geodezji i Katastru Miejskiego GEOPOZ w Poznaniu",
+   "dataset": "Model 3D miasta Poznania (System Informacji Przestrzennej Miasta Poznania)",
+   "dataset_url": "https://dane.gov.pl/en/dataset/9156/resource/108875,model-3d-miasta-poznania/table",
+   "licence": "cc-by-4",
+   "licence_evidence": "dane.gov.pl dataset 9156: license_condition_default_cc40 (CC BY 4.0); GEOPOZ re-use terms https://bip.geopoz.poznan.pl/gpb/ponowne-wykorzystywanie/1788,Ponowne-wykorzystywanie-informacji-sektora-publicznego.html: name ZGiKM GEOPOZ in full, give the dates of creation and retrieval, note processing",
+   "attribution": "Zarząd Geodezji i Katastru Miejskiego GEOPOZ w Poznaniu, Model 3D miasta Poznania (data created 2018-10-04 to 2019-01-07, retrieved 2026-11-07 from https://sip.poznan.pl/model3d/), CC BY 4.0; processed: excerpt of 3 buildings",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "layer=Building;contains=lod2Solid;max_bytes=32000;count=2",
+     "layer=Building;contains=lod1Solid;max_bytes=20000;count=1"
+    ],
+    "features_kept": 3,
+    "features_scanned": 13,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 3 of 13 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://sip.poznan.pl/model3d/#/legend",
+    "retrieved": "2026-11-07T22:19:01",
+    "portal": "dane.gov.pl"
+   },
+   "sha256": "e3dd7dac18c63b91c82df604ba5040a86374f02a0489fa2ac1e7f99e9a0691dd",
+   "bytes": 79280,
+   "validation": {
+    "status": "valid",
+    "validator": "xmllint (libxml2)"
+   },
+   "gdal": {
+    "file": "samples/pl/geopoz-poznan-citygml2-buildings.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 1,
+    "feature_counts": [
+     3
+    ],
+    "stderr": []
+   },
+   "axis": {
+    "source_order": "x/y",
+    "first_position_as_written": [
+     6427098.624,
+     5808443.8279
+    ],
+    "expected_first_xy": [
+     6427098.624,
+     5808443.8279
+    ],
+    "gdal_first_xy": [
+     6427098.624,
+     5808443.8279
+    ],
+    "gdal_agrees": true,
+    "evidence": {
+     "axis_order": "x/y",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 103,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:2177",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true
+      },
+      {
+       "check": "place",
+       "detail": "powiat Poznań (pl_powiaty 3064); expected because: exported from the City of Poznań's 3D model (sip.poznan.pl/model3d) with a polygon in the city centre (request_summary.txt in the zip)",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true,
+       "first_position_km_outside": {
+        "recorded": 0.0,
+        "swapped": 858.9
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "pl-geopoz-poznan-citygml2-implicit-trees",
+   "group": "citygml",
+   "axis_order": "x/y",
+   "axis_places": [
+    {
+     "layer": "pl_powiaty",
+     "code": "3064",
+     "why": "exported from the City of Poznań's 3D model (sip.poznan.pl/model3d) with a polygon in the city centre (request_summary.txt in the zip)"
+    }
+   ],
+   "file": "samples/pl/geopoz-poznan-citygml2-implicit-trees.gml",
+   "source": "example_data/downloads/dane.gov.pl/sip.poznan.pl/model3d_poznan_centrum_FME_5A451662.zip",
+   "member": "FILECOPY_1/EXPORT/export.gml",
+   "trim": {
+    "MultiSurface": 6
+   },
+   "covers": [
+    "veg:SolitaryVegetationObject with core:ImplicitGeometry (transformationMatrix, referencePoint)",
+    "relativeGMLGeometry inline in one tree and xlink:href to that template in the other",
+    "the template's MultiSurface trimmed to its first 6 surfaceMembers"
+   ],
+   "publisher": "Zarząd Geodezji i Katastru Miejskiego GEOPOZ w Poznaniu",
+   "dataset": "Model 3D miasta Poznania (System Informacji Przestrzennej Miasta Poznania)",
+   "dataset_url": "https://dane.gov.pl/en/dataset/9156/resource/108875,model-3d-miasta-poznania/table",
+   "licence": "cc-by-4",
+   "licence_evidence": "dane.gov.pl dataset 9156: license_condition_default_cc40 (CC BY 4.0); GEOPOZ re-use terms https://bip.geopoz.poznan.pl/gpb/ponowne-wykorzystywanie/1788,Ponowne-wykorzystywanie-informacji-sektora-publicznego.html: name ZGiKM GEOPOZ in full, give the dates of creation and retrieval, note processing",
+   "attribution": "Zarząd Geodezji i Katastru Miejskiego GEOPOZ w Poznaniu, Model 3D miasta Poznania (retrieved 2026-11-07 from https://sip.poznan.pl/model3d/), CC BY 4.0; processed: excerpt of 2 trees, template geometry shortened",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "layer=SolitaryVegetationObject;count=2"
+    ],
+    "features_kept": 2,
+    "features_scanned": 4,
+    "changes": [
+     "SolitaryVegetationObject ID_44d7fa72-5654-4eea-9395-a818b61352db: kept the first 6 of 384 children of MultiSurface",
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 2 of 4 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://sip.poznan.pl/model3d/#/legend",
+    "retrieved": "2026-11-07T22:19:01",
+    "portal": "dane.gov.pl"
+   },
+   "sha256": "3facc82548987a6f4af7d989add51957eb73c51c56390ed95112922fa906f5a6",
+   "bytes": 11651,
+   "validation": {
+    "status": "valid",
+    "validator": "xmllint (libxml2)"
+   },
+   "gdal": {
+    "file": "samples/pl/geopoz-poznan-citygml2-implicit-trees.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 1,
+    "feature_counts": [
+     2
+    ],
+    "stderr": [
+     "Warning 1: Value '-' of field SolitaryVegetationObject.id_pnia parsed incompletely to integer 0.",
+     "Warning 1: Value '-' of field SolitaryVegetationObject.dokument parsed incompletely to integer 0.",
+     "Warning 1: Value '-' of field SolitaryVegetationObject.k_pieleg parsed incompletely to integer 0.",
+     "Warning 1: Value '-' of field SolitaryVegetationObject.k_siedlisko parsed incompletely to integer 0.",
+     "Warning 1: Value '-' of field SolitaryVegetationObject.id_pnia parsed incompletely to integer 0."
+    ]
+   },
+   "axis": {
+    "source_order": "x/y",
+    "first_position_as_written": [
+     6427315.83999999,
+     5808404.47999969
+    ],
+    "expected_first_xy": [
+     6427315.83999999,
+     5808404.47999969
+    ],
+    "gdal_first_xy": [
+     6427315.83999999,
+     5808404.47999969
+    ],
+    "gdal_agrees": true,
+    "evidence": {
+     "axis_order": "x/y",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 6,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:2177",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true
+      },
+      {
+       "check": "place",
+       "detail": "powiat Poznań (pl_powiaty 3064); expected because: exported from the City of Poznań's 3D model (sip.poznan.pl/model3d) with a polygon in the city centre (request_summary.txt in the zip)",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true,
+       "first_position_km_outside": {
+        "recorded": 0.0,
+        "swapped": 859.0
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "pl-gugik-citygml2-lod2-2017",
+   "group": "citygml",
+   "axis_order": "x/y",
+   "axis_places": [
+    {
+     "layer": "pl_powiaty",
+     "code": "1661",
+     "why": "file Modele_3D/1661_M-33-48-D-c-4-1.gml of GUGiK's LoD2 package for powiat 1661 (Opole)"
+    }
+   ],
+   "file": "samples/pl/gugik-citygml2-lod2-opole.gml",
+   "source": "example_data/downloads/geoportal.gov.pl/opendata.geoportal.gov.pl/gugik-3d_lod2-2017_1661.zip",
+   "member": "Modele_3D/1661_M-33-48-D-c-4-1.gml",
+   "covers": [
+    "CityGML 2.0 with core: prefix, gml:pos per vertex",
+    "bldg:lod2Solid of xlink:href members into bldg:boundedBy surfaces",
+    "compound srsName urn:ogc:def:crs,crs:EPSG::2180,crs:PL-KRON86-NH (non-EPSG height part) written x/y"
+   ],
+   "publisher": "Główny Urząd Geodezji i Kartografii (GUGiK)",
+   "dataset": "Modele 3D budynków LoD2 (2017)",
+   "dataset_url": "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/",
+   "licence": "pzgik",
+   "licence_evidence": "official material, not subject to copyright; the ModeleBudynkow3D WMS GetFeatureInfo answer that lists the file states CC BY 4.0, and the product page says 'dostępne bezpłatnie i możliwe do dowolnego wykorzystania'",
+   "attribution": "Wykorzystano/opracowano na podstawie materiałów państwowego zasobu geodezyjnego i kartograficznego (GUGiK, Modele 3D budynków LoD2)",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "max_bytes=30000;count=2"
+    ],
+    "features_kept": 2,
+    "features_scanned": 2,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 2 of 2 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1661_gml.zip",
+    "retrieved": "2026-11-08T00:44:33",
+    "portal": "geoportal.gov.pl"
+   },
+   "sha256": "e7a559ed7bc0622ee300772df58239f86293a6c7891c0fad5dbb1035340ec3ba",
+   "bytes": 19311,
+   "validation": {
+    "status": "valid",
+    "validator": "xmllint (libxml2)"
+   },
+   "gdal": {
+    "file": "samples/pl/gugik-citygml2-lod2-opole.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 1,
+    "feature_counts": [
+     2
+    ],
+    "stderr": [
+     "ERROR 1: PROJ: internal_proj_create: invalid crs component: crs:PL-KRON86-NH",
+     "ERROR 1: PROJ: internal_proj_create: invalid crs component: crs:PL-KRON86-NH"
+    ]
+   },
+   "axis": {
+    "source_order": "x/y",
+    "first_position_as_written": [
+     418311.79,
+     314471.48
+    ],
+    "expected_first_xy": [
+     418311.79,
+     314471.48
+    ],
+    "gdal_first_xy": [
+     418311.79,
+     314471.48
+    ],
+    "gdal_agrees": true,
+    "evidence": {
+     "axis_order": "x/y",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 107,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:2180",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 1.0,
+       "passes": true,
+       "rejects_swapped": false
+      },
+      {
+       "check": "place",
+       "detail": "powiat Opole (pl_powiaty 1661); expected because: file Modele_3D/1661_M-33-48-D-c-4-1.gml of GUGiK's LoD2 package for powiat 1661 (Opole)",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true,
+       "first_position_km_outside": {
+        "recorded": 0.0,
+        "swapped": 142.0
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "pl-gugik-citygml2-lod1-2024",
+   "group": "citygml",
+   "axis_order": "x/y",
+   "axis_places": [
+    {
+     "layer": "pl_powiaty",
+     "code": "2476",
+     "why": "file 2476_M-34-62-b-b-3-1.gml of GUGiK's LoD1 package for powiat 2476 (Świętochłowice)"
+    }
+   ],
+   "file": "samples/pl/gugik-citygml2-lod1-swietochlowice.gml",
+   "source": "example_data/downloads/geoportal.gov.pl/opendata.geoportal.gov.pl/gugik-3d_lod1-2024_2476.zip",
+   "member": "2476_M-34-62-b-b-3-1.gml",
+   "covers": [
+    "CityGML 2.0 (default core namespace), bldg:lod1Solid inline with srsName on each gml:Solid",
+    "compound srsName urn:ogc:def:crs,crs:EPSG::2180,crs:EPSG::9651 written x/y",
+    "gen:stringAttribute"
+   ],
+   "publisher": "Główny Urząd Geodezji i Kartografii (GUGiK)",
+   "dataset": "Modele 3D budynków LoD1 (2024)",
+   "dataset_url": "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/",
+   "licence": "pzgik",
+   "licence_evidence": "official material, not subject to copyright; the ModeleBudynkow3D WMS GetFeatureInfo answer that lists the file states CC BY 4.0, and the product page says 'dostępne bezpłatnie i możliwe do dowolnego wykorzystania'",
+   "attribution": "Wykorzystano/opracowano na podstawie materiałów państwowego zasobu geodezyjnego i kartograficznego (GUGiK, Modele 3D budynków LoD1)",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "count=2"
+    ],
+    "features_kept": 2,
+    "features_scanned": 2,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 2 of 2 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD1/2024/24/2476.zip",
+    "retrieved": "2026-11-08T00:44:42",
+    "portal": "geoportal.gov.pl"
+   },
+   "sha256": "28943b9cabd4d8cbeb22d0c23421178b74d7fc5743c22bf9e1225e2c319c127a",
+   "bytes": 10822,
+   "validation": {
+    "status": "valid",
+    "validator": "xmllint (libxml2)"
+   },
+   "gdal": {
+    "file": "samples/pl/gugik-citygml2-lod1-swietochlowice.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 1,
+    "feature_counts": [
+     2
+    ],
+    "stderr": []
+   },
+   "axis": {
+    "source_order": "x/y",
+    "first_position_as_written": [
+     493325.0,
+     268277.46
+    ],
+    "expected_first_xy": [
+     493325.0,
+     268277.46
+    ],
+    "gdal_first_xy": [
+     268277.46,
+     493325.0
+    ],
+    "gdal_agrees": false,
+    "evidence": {
+     "axis_order": "x/y",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 83,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:2180",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 1.0,
+       "passes": true,
+       "rejects_swapped": false
+      },
+      {
+       "check": "place",
+       "detail": "powiat Świętochłowice (pl_powiaty 2476); expected because: file 2476_M-34-62-b-b-3-1.gml of GUGiK's LoD1 package for powiat 2476 (Świętochłowice)",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true,
+       "first_position_km_outside": {
+        "recorded": 0.0,
+        "swapped": 314.5
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "pl-gugik-citygml2-trees-2023",
+   "group": "citygml",
+   "axis_order": "x/y",
+   "axis_places": [
+    {
+     "layer": "pl_powiaty",
+     "code": "0664",
+     "why": "file 0664/0664_M-34-47-C-b-4-4-4.gml of GUGiK's tree package for powiat 0664 (Zamość)"
+    }
+   ],
+   "file": "samples/pl/gugik-citygml2-trees-zamosc.gml",
+   "source": "example_data/downloads/geoportal.gov.pl/opendata.geoportal.gov.pl/gugik-3d_trees-2023_0664.zip",
+   "member": "0664/0664_M-34-47-C-b-4-4-4.gml",
+   "covers": [
+    "veg:SolitaryVegetationObject with explicit veg:lod1Geometry (gml:CompositeSurface of ~70 polygons)",
+    "short srsName EPSG:2180 on the geometry, x/y"
+   ],
+   "publisher": "Główny Urząd Geodezji i Kartografii (GUGiK)",
+   "dataset": "Modele 3D drzew LoD1 (2023)",
+   "dataset_url": "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-drzew/",
+   "licence": "pzgik",
+   "licence_evidence": "official material, not subject to copyright; the ModeleDrzew3D WMS GetFeatureInfo answer that lists the file states CC BY 4.0, and the product page says 'do powszechnego wykorzystania'",
+   "attribution": "Wykorzystano/opracowano na podstawie materiałów państwowego zasobu geodezyjnego i kartograficznego (GUGiK, Modele 3D drzew)",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "count=1"
+    ],
+    "features_kept": 1,
+    "features_scanned": 1,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 1 of 1 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://opendata.geoportal.gov.pl/InneDane/Drzewa3D/LOD1/2023/06/0664.zip",
+    "retrieved": "2026-11-08T00:46:22",
+    "portal": "geoportal.gov.pl"
+   },
+   "sha256": "a0c4434e483564450a1601688f624180cb074559f1769fe0a60c83714a0cffc4",
+   "bytes": 9663,
+   "validation": {
+    "status": "valid",
+    "validator": "xmllint (libxml2)"
+   },
+   "gdal": {
+    "file": "samples/pl/gugik-citygml2-trees-zamosc.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 1,
+    "feature_counts": [
+     1
+    ],
+    "stderr": []
+   },
+   "axis": {
+    "source_order": "x/y",
+    "first_position_as_written": [
+     799093.4593344289,
+     328942.9999131579
+    ],
+    "expected_first_xy": [
+     799093.4593344289,
+     328942.9999131579
+    ],
+    "gdal_first_xy": [
+     799093.459334429,
+     328942.999913158
+    ],
+    "gdal_agrees": true,
+    "evidence": {
+     "axis_order": "x/y",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 74,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:2180",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 1.0,
+       "passes": true,
+       "rejects_swapped": false
+      },
+      {
+       "check": "place",
+       "detail": "powiat Zamość (pl_powiaty 0664); expected because: file 0664/0664_M-34-47-C-b-4-4-4.gml of GUGiK's tree package for powiat 0664 (Zamość)",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true,
+       "first_position_km_outside": {
+        "recorded": 0.0,
+        "swapped": 664.7
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "de-nrw-citygml1-lod2-adv",
+   "group": "citygml",
+   "axis_order": "x/y",
+   "axis_places": [
+    {
+     "layer": "countries",
+     "code": "DEU",
+     "why": "tile LoD2_32_449_5720 of the 3D building model of North Rhine-Westphalia (Geobasis NRW)"
+    }
+   ],
+   "file": "samples/de/nrw-citygml1-lod2.gml",
+   "source": "example_data/downloads/opengeodata.nrw.de/www.opengeodata.nrw.de/LoD2_32_449_5720_1_NW.gml",
+   "covers": [
+    "CityGML 1.0, AdV profile (core: prefix, AdV schemas)",
+    "srsName only on the CityModel's envelope: urn:adv:crs:ETRS89_UTM32*DE_DHHN2016_NH (AdV compound name)",
+    "bldg:BuildingPart (consistsOfBuildingPart)",
+    "bldg:lod2TerrainIntersection (MultiCurve)",
+    "core:externalReference",
+    "ClosureSurface"
+   ],
+   "publisher": "Bezirksregierung Köln, Geobasis NRW",
+   "dataset": "3D-Gebäudemodell LoD2 NRW",
+   "dataset_url": "https://data.europa.eu/data/datasets/5d9a8abc-dfd0-4dda-b8fa-165cce4d8065",
+   "licence": "dl-de-zero-2",
+   "licence_evidence": "publisher's GovData record (harvested by data.europa.eu, dataset 5d9a8abc-dfd0-4dda-b8fa-165cce4d8065): every distribution, including https://www.opengeodata.nrw.de/produkte/geobasis/3dg/lod2_gml/lod2_gml/, carries http://dcat-ap.de/def/licenses/dl-zero-de/2.0",
+   "attribution": "Geobasis NRW, 3D-Gebäudemodell LoD2 (dl-de/zero-2-0); excerpt",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "contains=BuildingPart;max_bytes=40000;count=1",
+     "max_bytes=15000;count=1"
+    ],
+    "features_kept": 2,
+    "features_scanned": 12,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 2 of 12 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://www.opengeodata.nrw.de/produkte/geobasis/3dg/lod2_gml/lod2_gml/LoD2_32_449_5720_1_NW.gml",
+    "retrieved": "2026-11-08T10:41:51",
+    "portal": "opengeodata.nrw.de"
+   },
+   "sha256": "21a439255f34a1e9a15e165fa4c6891f06e6a7e32967940413d5f012cf72cec0",
+   "bytes": 28623,
+   "validation": {
+    "status": "valid",
+    "validator": "Xerces (GDAL GMLAS)",
+    "notes": [
+     "xmllint could not decide: error : Unknown IO error"
+    ]
+   },
+   "gdal": {
+    "file": "samples/de/nrw-citygml1-lod2.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 1,
+    "feature_counts": [
+     2
+    ],
+    "stderr": []
+   },
+   "axis": {
+    "source_order": "x/y",
+    "first_position_as_written": [
+     449456.374,
+     5720877.007
+    ],
+    "expected_first_xy": [
+     449456.374,
+     5720877.007
+    ],
+    "gdal_first_xy": [
+     449456.374,
+     5720877.007
+    ],
+    "gdal_agrees": true,
+    "evidence": {
+     "axis_order": "x/y",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 122,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:25832",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true
+      },
+      {
+       "check": "place",
+       "detail": "Germany (countries DEU, tolerance 5000 m); expected because: tile LoD2_32_449_5720 of the 3D building model of North Rhine-Westphalia (Geobasis NRW)",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true,
+       "first_position_km_outside": {
+        "recorded": 0.0,
+        "swapped": 6156.5
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "de-kit-citygml2-energy-ade",
+   "group": "citygml",
+   "axis_order": "x/y",
+   "file": "samples/de/kit-fzk-haus-lod2-energy-ade.gml",
+   "source": "example_data/downloads/citygmlwiki.org/www.citygmlwiki.org/EnergyADE/FZKHouseLoD2-ADE.gml",
+   "covers": [
+    "CityGML 2.0 Energy ADE 1.0: ADE properties inside bldg:Building and ADE features (energy:Construction, energy:SolidMaterial, energy:Gas) as top-level cityObjectMembers",
+    "xlink:href between top-level features",
+    "srsName urn:adv:crs:ETRS89_UTM32 (AdV name without height)"
+   ],
+   "publisher": "Karlsruhe Institute of Technology (KIT), Institute for Automation and Applied Computer Science (IAI)",
+   "dataset": "KIT sample files Energy ADE 1.0 (FZKHouse LoD2)",
+   "dataset_url": "https://www.citygmlwiki.org/index.php?title=KIT_Sample_files_Energy_ADE",
+   "licence": "kit-unrestricted",
+   "licence_evidence": "citygmlwiki.org KIT example pages: 'These examples are made by the Institute for Automation and Applied Computer Science (IAI) at the Karlsruhe Institute of Technology (KIT), and are for unrestricted use. If you use these examples for publications, please provide the following source'",
+   "attribution": "Institute for Automation and Applied Computer Science (IAI) / Karlsruhe Institute of Technology (KIT)",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "per_layer=50"
+    ],
+    "features_kept": 18,
+    "features_scanned": 18,
+    "changes": [
+     "kept 18 of 18 features scanned"
+    ],
+    "original_encoding": "utf-8"
+   },
+   "provenance": {
+    "download_url": "https://www.citygmlwiki.org/upload/EnergyADE%201.0/Sample%20Data%20KIT/FZKHouseLoD2/FZKHouseLoD2-ADE.gml",
+    "retrieved": "2026-11-08T10:40:54",
+    "portal": "citygmlwiki.org"
+   },
+   "sha256": "e13afa019fcb5858ac16cafe57ac0b9031f9d9aa9da1d4504edd00fcb8bbc484",
+   "bytes": 68205,
+   "validation": {
+    "status": "schema unavailable",
+    "messages": [
+     "warning: failed to load external entity \"http://www.citygmlwiki.org/images/a/ac/EnergyADE.xsd\"",
+     "/tmp/tmpi70gsr6j.xsd:3: element import: Schemas parser warning : Element '{http://www.w3.org/2001/XMLSchema}import': Failed to locate a schema at location 'http://www.citygmlwiki.org/images/a/ac/EnergyADE.xsd'. Skipping the import.",
+     "ERROR 1: loadGrammar failed"
+    ]
+   },
+   "gdal": {
+    "file": "samples/de/kit-fzk-haus-lod2-energy-ade.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 4,
+    "feature_counts": [
+     1,
+     4,
+     12,
+     1
+    ],
+    "stderr": []
+   },
+   "axis": {
+    "source_order": "x/y",
+    "first_position_as_written": [
+     458877.0,
+     5438358.0
+    ],
+    "expected_first_xy": [
+     458877.0,
+     5438358.0
+    ],
+    "evidence": {
+     "axis_order": "x/y",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 109,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:25832",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "de-ingolstadt-citygml3-lod3",
+   "group": "citygml",
+   "axis_order": "x/y",
+   "axis_places": [
+    {
+     "layer": "countries",
+     "code": "DEU",
+     "why": "TUM's LoD3 models of the road spaces of Ingolstadt's inner city"
+    }
+   ],
+   "file": "samples/de/ingolstadt-citygml3-lod3-building.gml",
+   "source": "example_data/downloads/github.com/savenow_lod3-road-space-models/lod3_building_models__v3.gml",
+   "covers": [
+    "CityGML 3.0 (core/bldg/con 3.0 namespaces)",
+    "con:WallSurface with con:fillingSurface (con:WindowSurface, con:DoorSurface)",
+    "bldg:BuildingInstallation",
+    "LoD3 MultiSurfaces with interior rings",
+    "srsName EPSG:25832, 3D",
+    "gml:id values that start with a digit (not NCNames: schema-invalid, as published)"
+   ],
+   "publisher": "Technical University of Munich (TUM), Chair of Geoinformatics (lod3-road-space-models)",
+   "dataset": "Semantic 3D road space models of Ingolstadt, LoD3 buildings (CityGML 3.0)",
+   "dataset_url": "https://github.com/savenow/lod3-road-space-models",
+   "licence": "cc-by-sa-4",
+   "licence_evidence": "models/building/lod3/LICENSE in the repository (commit 19478a01c705) is CC BY-SA 4.0; README: 'License: CC BY-SA 4.0' for models/building/lod3",
+   "attribution": "TUM Chair of Geoinformatics, LoD3 road space models of Ingolstadt (https://github.com/savenow/lod3-road-space-models), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); excerpt of one building",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "contains=WindowSurface;max_bytes=80000;count=1"
+    ],
+    "features_kept": 1,
+    "features_scanned": 44,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 1 of 44 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://raw.githubusercontent.com/savenow/lod3-road-space-models/19478a01c705223a8cc27a7f657ffdbd9718cb26/models/building/lod3/combined/citygml/lod3_building_models__v3.gml",
+    "retrieved": "2026-11-08T10:41:51",
+    "portal": "github.com"
+   },
+   "sha256": "db2b1c8b65a3e97f1091c7ed54aceafe3da4ee9046cc90391ff293d5d4db846e",
+   "bytes": 81961,
+   "validation": {
+    "status": "invalid",
+    "validator": "Xerces (GDAL GMLAS)",
+    "messages": [
+     "ERROR 1: Validation errors encountered"
+    ]
+   },
+   "gdal": {
+    "file": "samples/de/ingolstadt-citygml3-lod3-building.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 1,
+    "feature_counts": [
+     1
+    ],
+    "stderr": []
+   },
+   "axis": {
+    "source_order": "x/y",
+    "first_position_as_written": [
+     678148.916,
+     5403919.148
+    ],
+    "expected_first_xy": [
+     678148.916,
+     5403919.148
+    ],
+    "gdal_first_xy": [
+     678165.251,
+     5403923.703
+    ],
+    "gdal_agrees": null,
+    "gdal_other_position": true,
+    "evidence": {
+     "axis_order": "x/y",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 401,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:25832",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true
+      },
+      {
+       "check": "place",
+       "detail": "Germany (countries DEU, tolerance 5000 m); expected because: TUM's LoD3 models of the road spaces of Ingolstadt's inner city",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true,
+       "first_position_km_outside": {
+        "recorded": 0.0,
+        "swapped": 5881.6
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "fi-helsinki-citygml2-drf-urn",
+   "group": "citygml",
+   "axis_order": "x/y",
+   "axis_places": [
+    {
+     "layer": "countries",
+     "code": "FIN",
+     "why": "City of Helsinki 3D city model, Kalasatama district"
+    }
+   ],
+   "file": "samples/fi/helsinki-citygml2-building-bridge.gml",
+   "source": "example_data/downloads/hri.fi/3d.hel.ninja/Helsinki3D_CityGML_Kalasatama_20190326.zip",
+   "member": "Helsinki3D_CityGML_Kalasatama_20190326.gml",
+   "covers": [
+    "srsName urn:ogc:drf:crs:EPSG::3879 – a misspelt URN (drf for def)",
+    "EPSG:3879 is northing first; coordinates written easting first (with the 25 zone prefix)",
+    "brid:Bridge (lod1MultiSurface) next to bldg:Building (lod2Solid)",
+    "xAL address",
+    "CityGML 2.0"
+   ],
+   "publisher": "Helsingin kaupunki (City of Helsinki)",
+   "dataset": "Helsingin 3D-kaupunkimalli (Helsinki 3D city model), CityGML Kalasatama 2019-03-26",
+   "dataset_url": "https://hri.fi/data/en_GB/dataset/helsingin-3d-kaupunkimalli",
+   "licence": "cc-by-4",
+   "licence_evidence": "Helsinki Region Infoshare dataset helsingin-3d-kaupunkimalli: license_id CC-BY-4.0",
+   "attribution": "Source: City of Helsinki, Helsinki 3D city model (Helsinki Region Infoshare), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); excerpt",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "layer=Building;contains=lod2Solid;max_bytes=30000;count=1",
+     "layer=Bridge;max_bytes=40000;count=1"
+    ],
+    "features_kept": 2,
+    "features_scanned": 693,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 2 of 693 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://3d.hel.ninja/data/citygml/Helsinki3D_CityGML_Kalasatama_20190326.zip",
+    "retrieved": "2026-11-08T10:41:53",
+    "portal": "hri.fi"
+   },
+   "sha256": "6740a3635b768d56bfed2da0d0d3c7fb102d6f03058e619abcb1a2548bd8a94f",
+   "bytes": 50962,
+   "validation": {
+    "status": "valid",
+    "validator": "xmllint (libxml2)"
+   },
+   "gdal": {
+    "file": "samples/fi/helsinki-citygml2-building-bridge.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 2,
+    "feature_counts": [
+     1,
+     1
+    ],
+    "stderr": []
+   },
+   "axis": {
+    "source_order": "x/y",
+    "first_position_as_written": [
+     25498426.4831,
+     6676345.2351
+    ],
+    "expected_first_xy": [
+     25498426.4831,
+     6676345.2351
+    ],
+    "gdal_first_xy": [
+     25498430.4712,
+     6676330.4837
+    ],
+    "gdal_agrees": null,
+    "gdal_other_position": true,
+    "evidence": {
+     "axis_order": "x/y",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 251,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:3879",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true
+      },
+      {
+       "check": "place",
+       "detail": "Finland (countries FIN, tolerance 5000 m); expected because: City of Helsinki 3D city model, Kalasatama district",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true,
+       "first_position_km_outside": {
+        "recorded": 0.0,
+        "swapped": null
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "lu-act-citygml2-bridge",
+   "group": "citygml",
+   "axis_order": "x/y",
+   "axis_places": [
+    {
+     "layer": "countries",
+     "code": "LUX",
+     "why": "national bridge models of the Luxembourg cadastre and topography administration (ACT)"
+    },
+    {
+     "layer": "admin1",
+     "code": "LU-D",
+     "why": "file ACT_Erpeldange-sur-Sure_pont_B7_02.gml: a bridge in Erpeldange-sur-Sûre, a commune of the district of Diekirch"
+    }
+   ],
+   "file": "samples/lu/act-citygml2-bridge.gml",
+   "source": "example_data/downloads/data.public.lu/download.data.public.lu/act2019-lod3-bridges-citygml.zip",
+   "member": "citygml/ACT_Erpeldange-sur-Sure_pont_B7_02.gml",
+   "covers": [
+    "brid:Bridge with boundary surfaces",
+    "global app:Appearance (CityModel-level appearanceMember) with app:X3DMaterial targets",
+    "short srsName EPSG:2169 (LUREF)",
+    "CityGML 2.0"
+   ],
+   "publisher": "Administration du cadastre et de la topographie (ACT), Luxembourg",
+   "dataset": "Modèles 3D des ponts",
+   "dataset_url": "https://data.public.lu/en/datasets/modeles-3d-des-ponts/",
+   "licence": "cc0-1",
+   "licence_evidence": "data.public.lu API (https://data.public.lu/api/1/datasets/modeles-3d-des-ponts/): license cc-zero",
+   "attribution": "Administration du cadastre et de la topographie (ACT), Modèles 3D des ponts (CC0 1.0); excerpt",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "count=1"
+    ],
+    "features_kept": 1,
+    "features_scanned": 1,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "global appearances: kept the 4 texture/material targets that point into the kept features, removed 2 others and the surface data and appearances left without targets",
+     "kept 1 of 1 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://download.data.public.lu/resources/modeles-3d-des-ponts/20260716-115610/act2019-lod3-bridges-citygml.zip",
+    "retrieved": "2026-11-08T10:41:55",
+    "portal": "data.public.lu"
+   },
+   "sha256": "dfe929a136b96ff93666ec4bfb3af11ed36d19713e6b4d9fd0bf03d09be1ba2d",
+   "bytes": 17851,
+   "validation": {
+    "status": "valid",
+    "validator": "Xerces (GDAL GMLAS)",
+    "notes": [
+     "xmllint could not decide: /mnt/nvme/git/xeibe/tests/data/samples/lu/act-citygml2-bridge.gml: no xsi:schemaLocation and no --schema given"
+    ]
+   },
+   "gdal": {
+    "file": "samples/lu/act-citygml2-bridge.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 2,
+    "feature_counts": [
+     1,
+     1
+    ],
+    "stderr": []
+   },
+   "axis": {
+    "source_order": "x/y",
+    "first_position_as_written": [
+     76664.449922,
+     102170.795112
+    ],
+    "expected_first_xy": [
+     76664.449922,
+     102170.795112
+    ],
+    "evidence": {
+     "axis_order": "x/y",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 172,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:2169",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 1.0,
+       "passes": true,
+       "rejects_swapped": false
+      },
+      {
+       "check": "place",
+       "detail": "Luxembourg (countries LUX, tolerance 5000 m); expected because: national bridge models of the Luxembourg cadastre and topography administration (ACT)",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 1.0,
+       "passes": true,
+       "rejects_swapped": false,
+       "first_position_km_outside": {
+        "recorded": 0.0,
+        "swapped": 4.4
+       }
+      },
+      {
+       "check": "place",
+       "detail": "Diekirch (admin1 LU-D, tolerance 5000 m); expected because: file ACT_Erpeldange-sur-Sure_pont_B7_02.gml: a bridge in Erpeldange-sur-Sûre, a commune of the district of Diekirch",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true,
+       "first_position_km_outside": {
+        "recorded": 0.0,
+        "swapped": 24.8
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "jp-plateau-citygml2-bldg-iur",
+   "group": "citygml",
+   "axis_order": "y/x",
+   "axis_places": [
+    {
+     "layer": "countries",
+     "code": "JPN",
+     "why": "PLATEAU 3D city model of Nagaoka (長岡市, city code 15202), mesh 56381648"
+    }
+   ],
+   "file": "samples/jp/plateau-nagaoka-bldg.gml",
+   "source": "example_data/downloads/plateau.mlit.go.jp/assets.cms.plateau.reearth.io/15202_nagaoka/56381648_bldg_6697_op.gml",
+   "covers": [
+    "i-UR ADE 3.1 (uro:) properties inside bldg:Building (uro:buildingIDAttribute, uro:buildingDetailAttribute, uro:bldgDisasterRiskAttribute …)",
+    "lod0RoofEdge, lod1Solid and lod2Solid on one building",
+    "srsName http://www.opengis.net/def/crs/EPSG/0/6697 (JGD2011 + height), lat/lon/h",
+    "PLATEAU product specification 4.1, CityGML 2.0"
+   ],
+   "publisher": "国土交通省 Project PLATEAU; 長岡市 (City of Nagaoka)",
+   "dataset": "3D都市モデル（Project PLATEAU）長岡市（2024年度）",
+   "dataset_url": "https://www.mlit.go.jp/plateau/open-data/",
+   "licence": "pdl-1",
+   "licence_evidence": "PLATEAU site policy https://www.mlit.go.jp/plateau/site-policy/ §3: content incl. the 3D city models on G空間情報センター under PDL1.0; '（以下「CC BY」）と互換性があります。…利用者がCC BYに従って利用することを許諾します'; copyright of the city models belongs to the municipalities",
+   "attribution": "出典：3D都市モデル（Project PLATEAU）長岡市（2024年度）（国土交通省, https://www.mlit.go.jp/plateau/open-data/）を加工して作成（建物2棟を抽出）",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "contains=lod2Solid;max_bytes=30000;count=1",
+     "max_bytes=12000;count=1"
+    ],
+    "features_kept": 2,
+    "features_scanned": 5,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 2 of 5 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://assets.cms.plateau.reearth.io/assets/74/5ad8c3-35da-465a-8991-677b05db31a8/15202_nagaoka-shi_city_2024_citygml_1_op/udx/bldg/56381648_bldg_6697_op.gml",
+    "retrieved": "2026-11-08T10:42:02",
+    "portal": "plateau.mlit.go.jp"
+   },
+   "sha256": "78f8fc60a399b937ddbc8ff10c1dc7bc74aca27b1e829bb08ad078e78338f207",
+   "bytes": 38463,
+   "validation": {
+    "status": "schema unavailable",
+    "messages": [
+     "warning: failed to load external entity \"file://tests/data/schemas/iur/uro/3.1/urbanObject.xsd\"",
+     "/tmp/tmp8351n4jb.xsd:4: element import: Schemas parser warning : Element '{http://www.w3.org/2001/XMLSchema}import': Failed to locate a schema at location 'file://tests/data/schemas/iur/uro/3.1/urbanObject.xsd'. Skipping the import.",
+     "ERROR 3: Cannot resolve samples/jp/../../schemas/iur/uro/3.1/urbanObject.xsd"
+    ]
+   },
+   "gdal": {
+    "file": "samples/jp/plateau-nagaoka-bldg.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 1,
+    "feature_counts": [
+     2
+    ],
+    "stderr": []
+   },
+   "axis": {
+    "source_order": "y/x",
+    "first_position_as_written": [
+     37.45044657660035,
+     138.85970981612428
+    ],
+    "expected_first_xy": [
+     138.85970981612428,
+     37.45044657660035
+    ],
+    "gdal_first_xy": [
+     138.859709816124,
+     37.4504465766003
+    ],
+    "gdal_agrees": true,
+    "evidence": {
+     "axis_order": "y/x",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 226,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:6697",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true
+      },
+      {
+       "check": "place",
+       "detail": "Japan (countries JPN, tolerance 5000 m); expected because: PLATEAU 3D city model of Nagaoka (長岡市, city code 15202), mesh 56381648",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true,
+       "first_position_km_outside": {
+        "recorded": 0.0,
+        "swapped": null
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "jp-plateau-citygml2-dem-tin",
+   "group": "citygml",
+   "axis_order": "y/x",
+   "axis_places": [
+    {
+     "layer": "countries",
+     "code": "JPN",
+     "why": "PLATEAU 3D city model of Nagaoka (長岡市, city code 15202), mesh 563806"
+    }
+   ],
+   "file": "samples/jp/plateau-nagaoka-dem-tin.gml",
+   "source": "example_data/downloads/plateau.mlit.go.jp/assets.cms.plateau.reearth.io/15202_nagaoka/563806_dem_6697_00_op.gml",
+   "trim": {
+    "trianglePatches": 12
+   },
+   "covers": [
+    "dem:ReliefFeature/dem:TINRelief with gml:TriangulatedSurface (GML 3.1.1 trianglePatches/Triangle)",
+    "trimmed to the first 12 of 81,661 triangles",
+    "lat/lon/h in EPSG:6697"
+   ],
+   "publisher": "国土交通省 Project PLATEAU; 長岡市 (City of Nagaoka)",
+   "dataset": "3D都市モデル（Project PLATEAU）長岡市（2024年度）",
+   "dataset_url": "https://www.mlit.go.jp/plateau/open-data/",
+   "licence": "pdl-1",
+   "licence_evidence": "PLATEAU site policy https://www.mlit.go.jp/plateau/site-policy/ §3: content incl. the 3D city models on G空間情報センター under PDL1.0; '（以下「CC BY」）と互換性があります。…利用者がCC BYに従って利用することを許諾します'; copyright of the city models belongs to the municipalities",
+   "attribution": "出典：3D都市モデル（Project PLATEAU）長岡市（2024年度）（国土交通省, https://www.mlit.go.jp/plateau/open-data/）を加工して作成（地形の三角形12個を抽出）",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "count=1"
+    ],
+    "features_kept": 1,
+    "features_scanned": 1,
+    "changes": [
+     "ReliefFeature dem_946d2929-53c7-4777-bcf6-eda6399cc981: kept the first 12 of 81661 children of trianglePatches",
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 1 of 1 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://assets.cms.plateau.reearth.io/assets/74/5ad8c3-35da-465a-8991-677b05db31a8/15202_nagaoka-shi_city_2024_citygml_1_op/udx/dem/563806_dem_6697_00_op.gml",
+    "retrieved": "2026-11-08T10:42:11",
+    "portal": "plateau.mlit.go.jp"
+   },
+   "sha256": "c8259158762537251896b8fb41e62705c63e3e03dfa7a283868e3607d97abedf",
+   "bytes": 7537,
+   "validation": {
+    "status": "schema unavailable",
+    "messages": [
+     "warning: failed to load external entity \"file://tests/data/schemas/iur/uro/3.1/urbanObject.xsd\"",
+     "/tmp/tmpql52lddn.xsd:3: element import: Schemas parser warning : Element '{http://www.w3.org/2001/XMLSchema}import': Failed to locate a schema at location 'file://tests/data/schemas/iur/uro/3.1/urbanObject.xsd'. Skipping the import.",
+     "ERROR 3: Cannot resolve samples/jp/../../schemas/iur/uro/3.1/urbanObject.xsd"
+    ]
+   },
+   "gdal": {
+    "file": "samples/jp/plateau-nagaoka-dem-tin.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 1,
+    "feature_counts": [
+     1
+    ],
+    "stderr": []
+   },
+   "axis": {
+    "source_order": "y/x",
+    "first_position_as_written": [
+     37.3668246,
+     138.76325602
+    ],
+    "expected_first_xy": [
+     138.76325602,
+     37.3668246
+    ],
+    "gdal_first_xy": [
+     138.76325602,
+     37.3668246
+    ],
+    "gdal_agrees": true,
+    "evidence": {
+     "axis_order": "y/x",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 50,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:6697",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true
+      },
+      {
+       "check": "place",
+       "detail": "Japan (countries JPN, tolerance 5000 m); expected because: PLATEAU 3D city model of Nagaoka (長岡市, city code 15202), mesh 563806",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true,
+       "first_position_km_outside": {
+        "recorded": 0.0,
+        "swapped": null
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "jp-plateau-citygml2-tran",
+   "group": "citygml",
+   "axis_order": "y/x",
+   "axis_places": [
+    {
+     "layer": "countries",
+     "code": "JPN",
+     "why": "PLATEAU 3D city model of Nagaoka (長岡市, city code 15202), mesh 56381610"
+    }
+   ],
+   "file": "samples/jp/plateau-nagaoka-tran.gml",
+   "source": "example_data/downloads/plateau.mlit.go.jp/assets.cms.plateau.reearth.io/15202_nagaoka/56381610_tran_6697_op.gml",
+   "covers": [
+    "tran:Road with lod1MultiSurface and class/function/usage code values",
+    "uro: ADE data-quality attributes on the road",
+    "lat/lon/h in EPSG:6697"
+   ],
+   "publisher": "国土交通省 Project PLATEAU; 長岡市 (City of Nagaoka)",
+   "dataset": "3D都市モデル（Project PLATEAU）長岡市（2024年度）",
+   "dataset_url": "https://www.mlit.go.jp/plateau/open-data/",
+   "licence": "pdl-1",
+   "licence_evidence": "PLATEAU site policy https://www.mlit.go.jp/plateau/site-policy/ §3: content incl. the 3D city models on G空間情報センター under PDL1.0; '（以下「CC BY」）と互換性があります。…利用者がCC BYに従って利用することを許諾します'; copyright of the city models belongs to the municipalities",
+   "attribution": "出典：3D都市モデル（Project PLATEAU）長岡市（2024年度）（国土交通省, https://www.mlit.go.jp/plateau/open-data/）を加工して作成（道路2件を抽出）",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "max_bytes=10000;count=2"
+    ],
+    "features_kept": 2,
+    "features_scanned": 2,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 2 of 2 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://assets.cms.plateau.reearth.io/assets/74/5ad8c3-35da-465a-8991-677b05db31a8/15202_nagaoka-shi_city_2024_citygml_1_op/udx/tran/56381610_tran_6697_op.gml",
+    "retrieved": "2026-11-08T10:42:13",
+    "portal": "plateau.mlit.go.jp"
+   },
+   "sha256": "f046e462e23f12ba85dc0479e5d801e236209fa01d4d32f1eabaf33e25d14623",
+   "bytes": 10378,
+   "validation": {
+    "status": "schema unavailable",
+    "messages": [
+     "warning: failed to load external entity \"file://tests/data/schemas/iur/uro/3.1/urbanObject.xsd\"",
+     "/tmp/tmp7lfwvsb8.xsd:3: element import: Schemas parser warning : Element '{http://www.w3.org/2001/XMLSchema}import': Failed to locate a schema at location 'file://tests/data/schemas/iur/uro/3.1/urbanObject.xsd'. Skipping the import.",
+     "ERROR 3: Cannot resolve samples/jp/../../schemas/iur/uro/3.1/urbanObject.xsd"
+    ]
+   },
+   "gdal": {
+    "file": "samples/jp/plateau-nagaoka-tran.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 1,
+    "feature_counts": [
+     2
+    ],
+    "stderr": []
+   },
+   "axis": {
+    "source_order": "y/x",
+    "first_position_as_written": [
+     37.42604994714901,
+     138.7551968390259
+    ],
+    "expected_first_xy": [
+     138.7551968390259,
+     37.42604994714901
+    ],
+    "gdal_first_xy": [
+     138.755196839026,
+     37.426049947149
+    ],
+    "gdal_agrees": true,
+    "evidence": {
+     "axis_order": "y/x",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 90,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:6697",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true
+      },
+      {
+       "check": "place",
+       "detail": "Japan (countries JPN, tolerance 5000 m); expected because: PLATEAU 3D city model of Nagaoka (長岡市, city code 15202), mesh 56381610",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true,
+       "first_position_km_outside": {
+        "recorded": 0.0,
+        "swapped": null
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "jp-plateau-citygml2-urf-ade-feature",
+   "group": "citygml",
+   "axis_order": "y/x",
+   "axis_places": [
+    {
+     "layer": "countries",
+     "code": "JPN",
+     "why": "PLATEAU 3D city model of Nagaoka (長岡市, city code 15202), mesh 563806"
+    }
+   ],
+   "file": "samples/jp/plateau-nagaoka-urf.gml",
+   "source": "example_data/downloads/plateau.mlit.go.jp/assets.cms.plateau.reearth.io/15202_nagaoka/563806_urf_6697_07_op.gml",
+   "covers": [
+    "an ADE feature type as cityObjectMember: urf:AreaClassification (i-UR urban function 3.1), not a CityGML class",
+    "lod1MultiSurface",
+    "lat/lon/h in EPSG:6697"
+   ],
+   "publisher": "国土交通省 Project PLATEAU; 長岡市 (City of Nagaoka)",
+   "dataset": "3D都市モデル（Project PLATEAU）長岡市（2024年度）",
+   "dataset_url": "https://www.mlit.go.jp/plateau/open-data/",
+   "licence": "pdl-1",
+   "licence_evidence": "PLATEAU site policy https://www.mlit.go.jp/plateau/site-policy/ §3: content incl. the 3D city models on G空間情報センター under PDL1.0; '（以下「CC BY」）と互換性があります。…利用者がCC BYに従って利用することを許諾します'; copyright of the city models belongs to the municipalities",
+   "attribution": "出典：3D都市モデル（Project PLATEAU）長岡市（2024年度）（国土交通省, https://www.mlit.go.jp/plateau/open-data/）を加工して作成（区域1件を抽出）",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "max_bytes=15000;count=1"
+    ],
+    "features_kept": 1,
+    "features_scanned": 1,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 1 of 1 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://assets.cms.plateau.reearth.io/assets/74/5ad8c3-35da-465a-8991-677b05db31a8/15202_nagaoka-shi_city_2024_citygml_1_op/udx/urf/563806_urf_6697_07_op.gml",
+    "retrieved": "2026-11-08T10:42:19",
+    "portal": "plateau.mlit.go.jp"
+   },
+   "sha256": "6771ab6f51a055187811c4539039b02ba52b4ae1ccc431322b90400df9ca4147",
+   "bytes": 13184,
+   "validation": {
+    "status": "schema unavailable",
+    "messages": [
+     "warning: failed to load external entity \"file://tests/data/schemas/iur/urf/3.1/urbanFunction.xsd\"",
+     "/tmp/tmpmdmg5pr7.xsd:3: element import: Schemas parser warning : Element '{http://www.w3.org/2001/XMLSchema}import': Failed to locate a schema at location 'file://tests/data/schemas/iur/urf/3.1/urbanFunction.xsd'. Skipping the import.",
+     "ERROR 3: Cannot resolve samples/jp/../../schemas/iur/urf/3.1/urbanFunction.xsd"
+    ]
+   },
+   "gdal": {
+    "file": "samples/jp/plateau-nagaoka-urf.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 1,
+    "feature_counts": [
+     1
+    ],
+    "stderr": []
+   },
+   "axis": {
+    "source_order": "y/x",
+    "first_position_as_written": [
+     37.40304899888219,
+     138.82663453885013
+    ],
+    "expected_first_xy": [
+     138.82663453885013,
+     37.40304899888219
+    ],
+    "gdal_first_xy": [
+     138.82663453885,
+     37.4030489988822
+    ],
+    "gdal_agrees": true,
+    "evidence": {
+     "axis_order": "y/x",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 233,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:6697",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true
+      },
+      {
+       "check": "place",
+       "detail": "Japan (countries JPN, tolerance 5000 m); expected because: PLATEAU 3D city model of Nagaoka (長岡市, city code 15202), mesh 563806",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true,
+       "first_position_km_outside": {
+        "recorded": 0.0,
+        "swapped": null
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "ca-montreal-citygml1-textured-no-srs",
+   "group": "citygml",
+   "file": "samples/ca/montreal-citygml1-textured-building.gml",
+   "source": "example_data/downloads/donnees.montreal.ca/donnees.montreal.ca/so072013.zip",
+   "member": "SO07_2013.gml",
+   "covers": [
+    "CityGML 1.0 without any srsName",
+    "global app:Appearance (CityModel-level appearanceMember) with app:ParameterizedTexture, imageURI and TexCoordList (pruned to the kept building; image not included)",
+    "gen:doubleAttribute; xsi:schemaLocation omits the generics schema (fails validation)"
+   ],
+   "publisher": "Ville de Montréal",
+   "dataset": "Maquette numérique – Plateau Mont-Royal – Bâtiments LoD2 avec textures (2013)",
+   "dataset_url": "https://donnees.montreal.ca/dataset/maquette-numerique-plateau-mont-royal-batiments-lod2-avec-textures",
+   "licence": "cc-by-4",
+   "licence_evidence": "donnees.montreal.ca dataset record: license_id cc-by, 'Creative Commons Attribution 4.0 International'",
+   "attribution": "Ville de Montréal, Maquette numérique Plateau Mont-Royal (données ouvertes, https://donnees.montreal.ca/), CC BY 4.0; extrait modifié (un bâtiment, apparences réduites)",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "max_bytes=15000;count=2"
+    ],
+    "features_kept": 1,
+    "features_scanned": 33,
+    "changes": [
+     "global appearances: kept the 11 texture/material targets that point into the kept features, removed 7139 others and the surface data and appearances left without targets",
+     "kept 1 of 33 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://donnees.montreal.ca/dataset/58dd9b17-8242-4013-bf9d-0c8d3d93f081/resource/8d6efe82-2e5a-48a2-93d6-b8cae665f381/download/so072013.zip",
+    "retrieved": "2026-11-08T10:51:43",
+    "portal": "donnees.montreal.ca"
+   },
+   "sha256": "d8274e7d29eaf8587ac1559916c610aff567d3ce168a0b7971195ed65a457323",
+   "bytes": 13633,
+   "validation": {
+    "status": "invalid",
+    "validator": "Xerces (GDAL GMLAS)",
+    "messages": [
+     "ERROR 1: samples/ca/montreal-citygml1-textured-building.gml:81:42 attribute 'name' is not declared for element 'gen:doubleAttribute'",
+     "ERROR 1: samples/ca/montreal-citygml1-textured-building.gml:86:44 attribute 'name' is not declared for element 'gen:doubleAttribute'",
+     "ERROR 1: samples/ca/montreal-citygml1-textured-building.gml:120:30 element 'gen:doubleAttribute' is not allowed for content model '(metaDataProperty*,description?,name*,boundedBy?,location?,creationDate?,terminationDate?,externalReference*,generalizesTo*,_GenericApplicationPropertyOfCityObject*,lod2MultiSurface?,lod3MultiSurface?,lod4MultiSurface?,opening*,_GenericApplicationPropertyOfBoundarySurface*,_GenericApplicationPropertyOfGroundSurface*)'",
+     "ERROR 1: samples/ca/montreal-citygml1-textured-building.gml:124:44 attribute 'name' is not declared for element 'gen:doubleAttribute'"
+    ]
+   },
+   "gdal": {
+    "file": "samples/ca/montreal-citygml1-textured-building.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 2,
+    "feature_counts": [
+     1,
+     1
+    ],
+    "stderr": []
+   },
+   "axis": null
+  },
+  {
+   "name": "ca-montreal-citygml2-tin-wrong-ns",
+   "group": "citygml",
+   "file": "samples/ca/montreal-citygml2-tin.gml",
+   "source": "example_data/downloads/donnees.montreal.ca/donnees.montreal.ca/tin-2015-hampstead.zip",
+   "member": "TIN 2015 - Hampstead.gml",
+   "trim": {
+    "trianglePatches": 12
+   },
+   "covers": [
+    "dem:TINRelief / gml:TriangulatedSurface, trimmed to the first 12 of 179,338 triangles",
+    "RhinoCity output: wrong module namespaces (http://www.opengis.net/citygml/base/2.0, …/textures/2.0) and no srsName"
+   ],
+   "publisher": "Ville de Montréal",
+   "dataset": "Modèle numérique de terrain (MNT) 2015 – TIN, Hampstead",
+   "dataset_url": "https://donnees.montreal.ca/dataset/modele-numerique-de-terrain-mnt",
+   "licence": "cc-by-4",
+   "licence_evidence": "donnees.montreal.ca dataset record: license_id cc-by, 'Creative Commons Attribution 4.0 International'",
+   "attribution": "Ville de Montréal, Modèle numérique de terrain 2015 (données ouvertes, https://donnees.montreal.ca/), CC BY 4.0; extrait modifié (12 triangles)",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "count=1"
+    ],
+    "features_kept": 1,
+    "features_scanned": 1,
+    "changes": [
+     "ReliefFeature d2639b8f-19ce-45e4-84d3-a6781e5f1dc8: kept the first 12 of 179338 children of trianglePatches",
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 1 of 1 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://donnees.montreal.ca/dataset/08a528e3-5bff-4bd8-b28d-85e584d5cc1d/resource/baf7090f-4289-471e-9803-de5542205b6a/download/tin-2015-hampstead.zip",
+    "retrieved": "2026-11-08T10:41:56",
+    "portal": "donnees.montreal.ca"
+   },
+   "sha256": "df1c2073094cea6e7016de56313afc49609d6ecb1a44d781dab9c1ddbcd7f40c",
+   "bytes": 7216,
+   "validation": {
+    "status": "not validated",
+    "messages": [
+     "tests/data/samples/ca/montreal-citygml2-tin.gml: no xsi:schemaLocation and no --schema given",
+     "ERROR 1: samples/ca/montreal-citygml2-tin.gml:2:1002 schemaLocation does not contain namespace-location pairs",
+     "ERROR 1: No schema locations found when analyzing data file: XSD open option must be provided",
+     "ogrinfo failed - unable to open 'GMLAS:samples/ca/montreal-citygml2-tin.gml'."
+    ]
+   },
+   "gdal": {
+    "file": "samples/ca/montreal-citygml2-tin.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 1,
+    "feature_counts": [
+     1
+    ],
+    "stderr": []
+   },
+   "axis": null
+  },
+  {
+   "name": "fi-espoo-tekla-wfs110-citygml2",
+   "group": "citygml",
+   "axis_order": "x/y",
+   "axis_places": [
+    {
+     "layer": "countries",
+     "code": "FIN",
+     "why": "City of Espoo's 3D city model WFS"
+    }
+   ],
+   "file": "samples/wfs/fi-espoo-tekla-wfs110-citygml2-buildings.xml",
+   "source": "example_data/wfs/kartat.espoo.fi/teklaogcweb/wfs.ashx/bldg_building_lod2/getfeature-1.1.0.xml",
+   "covers": [
+    "CityGML 2.0 bldg:Building served by a WFS 1.1.0 (Tekla) in gml:featureMember",
+    "legacy URL srsName epsg.xml#3879 (northing first in EPSG) written easting first",
+    "local appearances with app:ParameterizedTexture (imageURI to the server) and app:X3DMaterial",
+    "lod2Solid of xlink:href into boundary surfaces, lod2TerrainIntersection, xAL address",
+    "xsi:schemaLocation pointing to the server's DescribeFeatureType, whose schema has another target namespace (fails validation)"
+   ],
+   "publisher": "Espoon kaupunki (City of Espoo)",
+   "dataset": "Espoon 3D-kaupunkimalli (Espoo 3D city model)",
+   "dataset_url": "https://hri.fi/data/en_GB/dataset/espoon-3d-kaupunkimalli",
+   "licence": "cc-by-4",
+   "licence_evidence": "Helsinki Region Infoshare / avoindata.suomi.fi dataset espoon-3d-kaupunkimalli: license_id CC-BY-4.0",
+   "attribution": "Source: City of Espoo, Espoo 3D city model (Helsinki Region Infoshare), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); excerpt",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "count=2"
+    ],
+    "features_kept": 2,
+    "features_scanned": 2,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "FeatureCollection@numberOfFeatures: 3 -> 2",
+     "kept 2 of 2 features scanned"
+    ],
+    "original_encoding": "utf-8"
+   },
+   "provenance": {
+    "download_url": "https://kartat.espoo.fi/teklaogcweb/wfs.ashx?SERVICE=WFS&REQUEST=GetFeature&VERSION=1.1.0&TYPENAME=bldg%3Abuilding_lod2&MAXFEATURES=3",
+    "retrieved": "2026-11-08T10:46:51",
+    "portal": "WFS GetFeature"
+   },
+   "sha256": "51aabf138a2a575f88ec14fb065de312043181903d8640e12e1fb77080390542",
+   "bytes": 43182,
+   "validation": {
+    "status": "invalid",
+    "validator": "Xerces (GDAL GMLAS)",
+    "messages": [
+     "ERROR 1: Validation errors encountered"
+    ]
+   },
+   "gdal": {
+    "file": "samples/wfs/fi-espoo-tekla-wfs110-citygml2-buildings.xml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 1,
+    "feature_counts": [
+     2
+    ],
+    "stderr": []
+   },
+   "axis": {
+    "source_order": "x/y",
+    "first_position_as_written": [
+     25482440.547,
+     6665119.831
+    ],
+    "expected_first_xy": [
+     25482440.547,
+     6665119.831
+    ],
+    "gdal_first_xy": [
+     25482442.993,
+     6665122.628
+    ],
+    "gdal_agrees": null,
+    "gdal_other_position": true,
+    "evidence": {
+     "axis_order": "x/y",
+     "status": "confirmed",
+     "scope": "sample",
+     "positions_checked": 159,
+     "checks": [
+      {
+       "check": "crs_area",
+       "detail": "area of use of EPSG:3879",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true
+      },
+      {
+       "check": "place",
+       "detail": "Finland (countries FIN, tolerance 5000 m); expected because: City of Espoo's 3D city model WFS",
+       "recorded_order_inside": 1.0,
+       "swapped_order_inside": 0.0,
+       "passes": true,
+       "rejects_swapped": true,
+       "first_position_km_outside": {
+        "recorded": 0.8,
+        "swapped": null
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
  "static": [
   {
    "name": "gdal-gml-geometry-cases",
@@ -2378,6 +4117,26 @@
   "geonutzv": {
    "name": "Nutzungsbestimmungen für die Bereitstellung von Geodaten des Bundes (GeoNutzV)",
    "url": "https://www.gesetze-im-internet.de/geonutzv/"
+  },
+  "cc-by-sa-4": {
+   "name": "Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) – excerpts stay under this licence",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "cc0-1": {
+   "name": "Creative Commons CC0 1.0 Universal (public domain dedication)",
+   "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "dl-de-zero-2": {
+   "name": "Datenlizenz Deutschland – Zero – Version 2.0 (dl-de/zero-2-0)",
+   "url": "https://www.govdata.de/dl-de/zero-2-0"
+  },
+  "pdl-1": {
+   "name": "公共データ利用規約（第1.0版） Public Data License 1.0 (PDL1.0), which MLIT also grants as CC BY 4.0",
+   "url": "https://www.mlit.go.jp/plateau/site-policy/"
+  },
+  "kit-unrestricted": {
+   "name": "KIT IAI CityGML examples – \"for unrestricted use\", source to be cited in publications",
+   "url": "https://www.citygmlwiki.org/index.php?title=KIT_CityGML_Examples"
   },
   "sitg-open": {
    "name": "SITG – conditions générales d'utilisation des données et produits du SITG en libre accès (version of 19 May 2026; level A open data; source and modifications must be stated, § 5.3)",

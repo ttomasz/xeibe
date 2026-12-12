@@ -1,0 +1,88 @@
+
+Layer name: Building
+Geometry: 3D Multi Polygon
+Feature Count: 1
+Extent: (678165.125000, 5403923.582000) - (678166.551000, 5403925.322000)
+Layer SRS WKT:
+PROJCRS["ETRS89 / UTM zone 32N",
+    BASEGEOGCRS["ETRS89",
+        ENSEMBLE["European Terrestrial Reference System 1989 ensemble",
+            MEMBER["European Terrestrial Reference Frame 1989"],
+            MEMBER["European Terrestrial Reference Frame 1990"],
+            MEMBER["European Terrestrial Reference Frame 1991"],
+            MEMBER["European Terrestrial Reference Frame 1992"],
+            MEMBER["European Terrestrial Reference Frame 1993"],
+            MEMBER["European Terrestrial Reference Frame 1994"],
+            MEMBER["European Terrestrial Reference Frame 1996"],
+            MEMBER["European Terrestrial Reference Frame 1997"],
+            MEMBER["European Terrestrial Reference Frame 2000"],
+            MEMBER["European Terrestrial Reference Frame 2005"],
+            MEMBER["European Terrestrial Reference Frame 2014"],
+            MEMBER["European Terrestrial Reference Frame 2020"],
+            ELLIPSOID["GRS 1980",6378137,298.257222101,
+                LENGTHUNIT["metre",1]],
+            ENSEMBLEACCURACY[0.1]],
+        PRIMEM["Greenwich",0,
+            ANGLEUNIT["degree",0.0174532925199433]],
+        ID["EPSG",4258]],
+    CONVERSION["UTM zone 32N",
+        METHOD["Transverse Mercator",
+            ID["EPSG",9807]],
+        PARAMETER["Latitude of natural origin",0,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8801]],
+        PARAMETER["Longitude of natural origin",9,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8802]],
+        PARAMETER["Scale factor at natural origin",0.9996,
+            SCALEUNIT["unity",1],
+            ID["EPSG",8805]],
+        PARAMETER["False easting",500000,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8806]],
+        PARAMETER["False northing",0,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8807]]],
+    CS[Cartesian,2],
+        AXIS["(E)",east,
+            ORDER[1],
+            LENGTHUNIT["metre",1]],
+        AXIS["(N)",north,
+            ORDER[2],
+            LENGTHUNIT["metre",1]],
+    USAGE[
+        SCOPE["Engineering survey, topographic mapping."],
+        AREA["Europe between 6°E and 12°E: Austria; Denmark - onshore and offshore; Germany - onshore and offshore; Italy - onshore and offshore; Norway including Svalbard - onshore and offshore; Spain - offshore."],
+        BBOX[36.53,6,84.01,12.01]],
+    USAGE[
+        SCOPE["Pan-European conformal mapping at scales larger than 1:500,000."],
+        AREA["Europe between 6°E and 12°E and approximately 36°30'N to 84°N."],
+        BBOX[36.53,6,84.01,12.01]],
+    ID["EPSG",25832]]
+Data axis to CRS axis mapping: 1,2
+Geometry Column = lod3MultiSurface
+gml_id: String (0.0) NOT NULL
+name: String (13.0)
+value: String (10.0)
+highReference: String (15.0)
+lowReference: String (17.0)
+status: String (8.0)
+height|Height|value: Real (0.0)
+value_uom: String (1.0)
+buildingInstallation|BuildingInstallation|genericAttribute|StringAttribute|name: StringList (0.0)
+buildingInstallation|BuildingInstallation|genericAttribute|StringAttribute|value: StringList (0.0)
+relationToConstruction: StringList (0.0)
+OGRFeature(Building):4018259
+  gml_id (String) = 4018259
+  name (String) = dataAvailable
+  value (String) = Sufficient
+  highReference (String) = highestRoofEdge
+  lowReference (String) = lowestGroundPoint
+  status (String) = measured
+  height|Height|value (Real) = 4.642
+  value_uom (String) = m
+  buildingInstallation|BuildingInstallation|genericAttribute|StringAttribute|name (StringList) = (8:klumMaterialClass,klumMaterialIndex,materialUncertainty,_cityeditor_layer,klumMaterialClass,klumMaterialIndex,materialUncertainty,_cityeditor_layer)
+  buildingInstallation|BuildingInstallation|genericAttribute|StringAttribute|value (StringList) = (8:Wood,L104,0.3,Unclassified.LoD3,Limestone,G002,0.3,Unclassified.LoD3)
+  relationToConstruction (StringList) = (2:outside,outside)
+  MULTIPOLYGON Z (((678165.251 5403923.703 369.11323,678165.151 5403924.073 369.11323,678165.125 5403924.169 369.15823,678165.251 5403923.703 369.15823,678165.251 5403923.703 369.11323)),((678166.551 5403923.925 368.99323,678165.284 5403923.582 368.99323,678165.151 5403924.073 368.99323,678165.555 5403925.127 368.99323,678166.276 5403925.322 368.99323,678166.551 5403923.925 368.99323)),((678165.151 5403924.073 369.11323,678165.151 5403924.073 369.01523,678165.251 5403923.703 369.01523,678165.251 5403923.703 369.11323,678165.151 5403924.073 369.11323)),((678166.176 5403925.295 369.01523,678166.176 5403925.295 369.11323,678165.555 5403925.127 369.11323,678165.555 5403925.127 369.01523,678166.176 5403925.295 369.01523)),((678165.151 5403924.073 368.99323,678165.151 5403924.073 369.01523,678165.555 5403925.127 369.01523,678165.555 5403925.127 368.99323,678165.151 5403924.073 368.99323)),((678165.251 5403923.703 369.01523,678165.251 5403923.703 369.11323,678165.284 5403923.582 369.11323,678165.284 5403923.582 369.01523,678165.251 5403923.703 369.01523)),((678166.276 5403925.322 369.11323,678166.276 5403925.322 369.01523,678166.176 5403925.295 369.01523,678166.176 5403925.295 369.11323,678166.276 5403925.322 369.11323)),((678165.555 5403925.127 369.01523,678165.555 5403925.127 369.11323,678165.151 5403924.073 369.11323,678165.151 5403924.073 369.01523,678165.555 5403925.127 369.01523)),((678165.555 5403925.127 369.15823,678165.555 5403925.127 369.11323,678166.176 5403925.295 369.11323,678166.176 5403925.295 369.15823,678165.555 5403925.127 369.15823)),((678165.251 5403923.703 369.01523,678166.176 5403925.295 369.01523,678166.176 5403925.295 369.11323,678166.176 5403925.295 369.15823,678165.251 5403923.703 369.15823,678165.251 5403923.703 369.11323,678165.251 5403923.703 369.01523)),((678165.125 5403924.169 369.15823,678165.251 5403923.703 369.15823,678166.176 5403925.295 369.15823,678165.555 5403925.127 369.15823,678165.125 5403924.169 369.15823)),((678165.284 5403923.582 368.99323,678166.551 5403923.925 368.99323,678166.551 5403923.925 369.11323,678165.284 5403923.582 369.11323,678165.284 5403923.582 369.01523,678165.284 5403923.582 368.99323)),((678165.555 5403925.127 368.99323,678165.555 5403925.127 369.01523,678166.176 5403925.295 369.01523,678166.276 5403925.322 369.01523,678166.276 5403925.322 368.99323,678165.555 5403925.127 368.99323)),((678166.551 5403923.925 368.99323,678166.276 5403925.322 368.99323,678166.276 5403925.322 369.01523,678166.276 5403925.322 369.11323,678166.551 5403923.925 369.11323,678166.551 5403923.925 368.99323)),((678165.284 5403923.582 368.99323,678165.284 5403923.582 369.01523,678165.251 5403923.703 369.01523,678165.151 5403924.073 369.01523,678165.151 5403924.073 368.99323,678165.284 5403923.582 368.99323)),((678165.284 5403923.582 369.11323,678166.551 5403923.925 369.11323,678166.276 5403925.322 369.11323,678166.176 5403925.295 369.11323,678165.555 5403925.127 369.11323,678165.151 5403924.073 369.11323,678165.251 5403923.703 369.11323,678165.284 5403923.582 369.11323)),((678165.151 5403924.073 369.11323,678165.555 5403925.127 369.11323,678165.125 5403924.169 369.15823,678165.151 5403924.073 369.11323)),((678165.555 5403925.127 369.15823,678165.125 5403924.169 369.15823,678165.555 5403925.127 369.11323,678165.555 5403925.127 369.15823)))
+

@@ -59,7 +59,8 @@ fn bbox_fields() -> Fields {
 
 impl GeoColumns {
     /// `primary` is the `primary` geometry option: a column name; else the first
-    /// geometry column is the primary one. `first`: the first batch, which
+    /// geometry column with a CRS (else the first geometry column) is the
+    /// primary one. `first`: the first batch, which
     /// tells `BboxColumn::Auto` whether a WKB column holds points.
     pub(crate) fn new(
         schema: &Schema,
@@ -71,6 +72,8 @@ impl GeoColumns {
         let mut warnings = Vec::new();
         let mut fields = Vec::new();
         let mut classic = Vec::new();
+        // Per geometry column: whether it has a CRS.
+        let mut has_crs = Vec::new();
         let mut names: HashSet<String> = schema
             .fields()
             .iter()
@@ -131,6 +134,7 @@ impl GeoColumns {
                 )));
                 name
             });
+            has_crs.push(crs.crs_value().is_some());
             columns.push(GeoColumn {
                 index,
                 name: field.name().clone(),
@@ -143,7 +147,12 @@ impl GeoColumns {
         let primary = primary
             .filter(|name| columns.iter().any(|column| column.name == *name))
             .map(str::to_string)
-            .or_else(|| columns.first().map(|column| column.name.clone()));
+            .or_else(|| {
+                // The first column with a CRS: one without (an implicit
+                // geometry's template, in local coordinates) can't be placed.
+                let first = has_crs.iter().position(|crs| *crs).unwrap_or(0);
+                columns.get(first).map(|column| column.name.clone())
+            });
         let output = Arc::new(Schema::new_with_metadata(fields, schema.metadata().clone()));
         Ok(GeoColumns {
             columns,

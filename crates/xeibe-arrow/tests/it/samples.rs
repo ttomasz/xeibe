@@ -135,7 +135,11 @@ fn a_gml_2_dialect_outweighs_a_urn_that_says_authority_order() {
     // it GML 2 dialect, and that decides it (`docs/geometry.md`, "`Auto`:
     // evidence-based decision", row 5).
     let sample = sample("fr-sandre-stations-wfs100-urn-lonlat");
-    assert!(!sample.axis.gdal_agrees, "the sample GDAL reads backwards");
+    assert_eq!(
+        sample.axis.gdal_agrees,
+        Some(false),
+        "the sample GDAL reads backwards"
+    );
 
     let geometry = first_geometry_of(&sample, &options(AxisOrderMode::Auto)).expect("a geometry");
     let first = geometry.first_vertex().expect("a vertex");

@@ -41,6 +41,11 @@ pub struct ElementNode {
     pub geometry: Option<GeometryStats>,
     /// Instances that were only `xlink:href`, no content.
     pub by_reference: u64,
+    /// Of those, the ones whose href the scan tried to follow to a geometry
+    /// of the feature and couldn't: a link out of it. A geometry property
+    /// with such links keeps them in a column (`…/@href`).
+    #[serde(default)]
+    pub unresolved_references: u64,
     /// Instances with both `xlink:href` and content.
     pub href_and_content: u64,
     /// Instances with their own `gml:id` (nested object/feature).
@@ -237,6 +242,7 @@ impl Merge for ElementNode {
 
         self.geometry = merge_option(self.geometry.take(), other.geometry);
         self.by_reference += other.by_reference;
+        self.unresolved_references += other.unresolved_references;
         self.href_and_content += other.href_and_content;
         self.has_gml_id += other.has_gml_id;
         self.truncated |= other.truncated;

@@ -93,6 +93,24 @@ impl<'a> Attributes<'a> {
     }
 }
 
+/// One step of [`GmlReader::skim`]: a start or an end tag, with what an
+/// index of a feature's ids needs and nothing more.
+#[derive(Debug)]
+pub enum Skim<'a> {
+    Start {
+        /// Where the start tag begins in the buffer the reader was made for
+        /// ([`GmlReader::origin_position`]).
+        position: usize,
+        /// Its `gml:id` (GML 3.1 or 3.2), trimmed.
+        id: Option<Cow<'a, str>>,
+        /// Its namespace declarations: `(prefix, uri)`, `None` for the
+        /// default namespace.
+        declarations: Vec<(Option<&'a str>, &'a str)>,
+    },
+    End,
+    Eof,
+}
+
 /// Namespace-aware pull reader over a UTF-8 buffer (one chunk or one document).
 ///
 /// DTDs are rejected ([`crate::Error::DtdNotSupported`]) and only the
@@ -312,6 +330,77 @@ impl<'a> GmlReader<'a> {
                 }
                 Event::Eof => {
                     return Err(self.xml_error(start, "unexpected end of input inside an element"));
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// The next start or end tag. Text, comments and the like are passed
+    /// over without being collected or unescaped, element names are not
+    /// resolved, and of the attributes only a `gml:id` and namespace
+    /// declarations are looked at: what indexing the ids of a feature
+    /// (`xeibe_geom::refs`) needs, which reads every tag of it. Don't mix it
+    /// with [`Self::next_event`] on one reader.
+    pub fn skim(&mut self) -> crate::Result<Skim<'a>> {
+        loop {
+            let (event, start) = self.read_raw()?;
+            match event {
+                Event::Start(tag) => {
+                    let mut id = None;
+                    let mut declarations = Vec::new();
+                    // From the buffer, not the event, so that values outlive it.
+                    let name_len = tag.name().as_ref().len();
+                    let mut attributes = quick_xml::events::attributes::Attributes::new(
+                        self.tag_text(start),
+                        name_len,
+                    );
+                    attributes.with_checks(false);
+                    for attribute in attributes.flatten() {
+                        if let Some(binding) = attribute.key.as_namespace_binding() {
+                            let prefix = match binding {
+                                PrefixDeclaration::Default => None,
+                                PrefixDeclaration::Named(prefix) => Some(prefix),
+                            };
+                            if let Cow::Borrowed(uri) = attribute.value {
+                                declarations.push((prefix, uri));
+                            }
+                            continue;
+                        }
+                        if attribute.key.local_name().as_ref() != "id" {
+                            continue;
+                        }
+                        let (resolved, _) = self.inner.resolver().resolve_attribute(attribute.key);
+                        let gml = matches!(
+                            resolved,
+                            ResolveResult::Bound(Namespace(uri))
+                                if uri == crate::ns::GML || uri == crate::ns::GML_32
+                        );
+                        if gml {
+                            let value = match attribute.value {
+                                Cow::Borrowed(value) => Cow::Borrowed(value.trim()),
+                                Cow::Owned(value) => Cow::Owned(value.trim().to_string()),
+                            };
+                            id = Some(if value.contains('&') {
+                                match quick_xml::escape::unescape(&value) {
+                                    Ok(unescaped) => Cow::Owned(unescaped.into_owned()),
+                                    Err(_) => value,
+                                }
+                            } else {
+                                value
+                            });
+                        }
+                    }
+                    return Ok(Skim::Start {
+                        position: self.origin_offset + start as usize,
+                        id,
+                        declarations,
+                    });
+                }
+                Event::End(_) => return Ok(Skim::End),
+                Event::Eof => return Ok(Skim::Eof),
+                Event::DocType(_) => {
+                    return Err(crate::Error::DtdNotSupported(self.location_at(start)));
                 }
                 _ => {}
             }

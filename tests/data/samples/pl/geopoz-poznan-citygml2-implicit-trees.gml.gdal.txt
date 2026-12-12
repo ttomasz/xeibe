@@ -1,0 +1,73 @@
+
+Layer name: SolitaryVegetationObject
+Geometry: 3D Point
+Feature Count: 2
+Extent: (6427315.840000, 5808404.480000) - (6427427.170426, 5808518.634231)
+Layer SRS WKT:
+(unknown)
+Geometry Column = referencePoint
+gml_id: String (0.0) NOT NULL
+creationDate: Date
+objectid: Integer (0.0)
+id_drzewa: Integer (0.0)
+id_pnia: Integer (0.0)
+gatunek: String (20.0)
+gatunek_l: String (19.0)
+gatunek_regexp: String (4.0)
+wysokosc: Real (0.0)
+status: String (25.0)
+pomiar: String (13.0)
+data_pomiar: Date
+data_zmiana: Date
+dokument: Integer (0.0)
+k_pieleg: Integer (0.0)
+k_siedlisko: Integer (0.0)
+pieleg: String (3.0)
+pomnik: String (3.0)
+rotation: Real (0.0)
+transformationMatrix: String (108.0)
+OGRFeature(SolitaryVegetationObject):2
+  gml_id (String) = ID_465edcf1-92ee-413e-b1be-1745894abae2
+  creationDate (Date) = 2025/08/01
+  objectid (Integer) = 4986930
+  id_drzewa (Integer) = 4986930
+  id_pnia (Integer) = 0
+  gatunek (String) = nieokreślony
+  gatunek_l (String) = nieokreślony
+  gatunek_regexp (String) = inne
+  wysokosc (Real) = 4
+  status (String) = istniejący nieokreślony
+  pomiar (String) = Fotogrametria
+  data_pomiar (Date) = 2024/08/14
+  data_zmiana (Date) = 2024/08/14
+  dokument (Integer) = 0
+  k_pieleg (Integer) = 0
+  k_siedlisko (Integer) = 0
+  pieleg (String) = nie
+  pomnik (String) = nie
+  rotation (Real) = 0.6
+  transformationMatrix (String) = 2.4979869258023624 0.0 0.0 0.0 0.0 2.4979869258023624 0.0 0.0 0.0 0.0 2.0000000000000004 0.0 0.0 0.0 0.0 1.0
+  POINT Z (6427315.83999999 5808404.47999969 57.6)
+
+OGRFeature(SolitaryVegetationObject):3
+  gml_id (String) = ID_44d7fa72-5654-4eea-9395-a818b61352db
+  creationDate (Date) = 2025/08/01
+  objectid (Integer) = 3856970
+  id_drzewa (Integer) = 3856970
+  id_pnia (Integer) = 0
+  gatunek (String) = grusza "Chanticleer"
+  gatunek_l (String) = Pyrus 'Chanticleer'
+  gatunek_regexp (String) = inne
+  wysokosc (Real) = 4.7
+  status (String) = istniejący
+  pomiar (String) = Fotogrametria
+  data_pomiar (Date) = 2017/01/17
+  dokument (Integer) = 0
+  k_pieleg (Integer) = 0
+  k_siedlisko (Integer) = 0
+  pieleg (String) = nie
+  pomnik (String) = nie
+  rotation (Real) = 0.8
+  transformationMatrix (String) = 6.244967314505906 0.0 0.0 0.0 0.0 6.244967314505906 0.0 0.0 0.0 0.0 5.000000000000001 0.0 0.0 0.0 0.0 1.0
+  POINT Z (6427427.17042569 5808518.63423105 59.03)
+

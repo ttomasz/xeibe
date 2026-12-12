@@ -60,7 +60,7 @@ encoding ends up as the column's type. Everything else is fixed behaviour:
 | Dimensions | From the column's type (`geometry(Point)` = XY, `geometry(Point, XYZ)`). A Z value in an XY column is a feature error. WKB columns keep what is written |
 | Coordinates of native columns | Always separated (struct), as GeoParquet's native encoding requires |
 | One column's srsNames resolve to more than one CRS | Feature error ([CRS metadata](#crs-metadata)); with `target_crs` they all convert ([Reprojection](#reprojection)) |
-| Unsupported geometry (solids, splines, …) | Geometry error, handled by `OnFeatureError` ([Unsupported geometry](#unsupported-geometry)) |
+| Unsupported geometry (splines, grids, …) | Geometry error, handled by `OnFeatureError` ([Unsupported geometry](#unsupported-geometry)) |
 | Unclosed ring | Closed, with a warning |
 | Too few positions (LineString < 2, LinearRing < 4) | Feature error |
 | Gap between segments | Fixed tolerance of 1e-9 × the geometry's extent ([Joining](#joining-segments-and-members)) |
@@ -103,6 +103,7 @@ Measures (`m`) are not part of GML simple geometry.
 | `Surface` with one `PolygonPatch` | Polygon / CurvePolygon | |
 | `Surface` with several patches | MultiPolygon / MultiSurface | The patches of one surface are "connected" (§10.5.10). They are kept as separate parts, not dissolved |
 | `Triangle`, `Rectangle` patches | Polygon | Ring of 4 and 5 positions respectively (§10.5.12.5–6) |
+| `PolyhedralSurface`, `TriangulatedSurface`, `Tin` | MultiPolygon / MultiSurface | Every patch a polygon, even one. **[GDAL]** PolyhedralSurface, TIN. See [polyhedral and triangulated surfaces](#polyhedral-and-triangulated-surfaces) |
 | A patch (`PolygonPatch`, `Triangle`, `Rectangle`) outside a `Surface` | Polygon | Not schema-valid: a patch is not a geometry. **[GDAL]** Read as a polygon (GDAL makes a `Triangle` a `TRIANGLE`, which we don't have) |
 | `OrientableCurve` (`baseCurve`, `orientation`) | curve, reversed if `orientation="-"` | May nest (§10.4.6). A `baseCurve` given by `xlink:href` is read from the feature when it points into it ([references](#geometry-by-reference)) |
 | `OrientableSurface` (`baseSurface`, `orientation`) | surface with reversed rings if `"-"` | May nest (§10.5.11) |
@@ -148,6 +149,21 @@ Faces without `srsDimension` follow the [dimension rule](#dimension) like any
 other geometry, so they are 2D unless the CRS says otherwise; GDAL reads a
 solid's coordinates as 3D. An empty `Solid` is an empty MultiPolygon.
 
+### Polyhedral and triangulated surfaces
+
+`PolyhedralSurface`, `TriangulatedSurface` and `Tin` are surfaces whose
+patches are polygons and triangles (§10.5.11–12; `polygonPatches` and
+`trianglePatches` in GML 3.1, `patches` in 3.2). They are read like a
+solid's faces, for the same reasons: always a MultiPolygon (a MultiSurface if
+a polygon patch has arcs), even with one patch, where GDAL makes a
+PolyhedralSurface or a TIN. This is how CityGML's relief (`dem:TINRelief`'s
+`tin`) and PLATEAU's DEM tiles are read. Empty patches are left out, and a
+surface without patches is empty, as a `Surface` without them is (GDAL
+rejects it). A `Tin`'s `stopLines`, `breakLines` and `maxLength` say how its
+triangles were made and are left out; a `Tin` given only by its
+`controlPoint`s would need a triangulation, and is a geometry error. GML 3.3's
+`gmltin:TIN` is a different encoding (`tinElement`s), and unsupported.
+
 ### Geometry by reference
 
 A member property inside a geometry (`surfaceMember`, `curveMember`,
@@ -180,11 +196,70 @@ feature** when its href names an element of the same top-level feature:
 The scan follows references the same way, so a solid made only of references
 counts with its faces' kind and dimension, not as a geometry by reference.
 
-Not followed: a geometry *property* given only by `xlink:href`
-(`<bldg:lod0MultiSurface xlink:href="#…"/>`), which holds no geometry element
-and stays an `@href` text column ([type-mapping.md](type-mapping.md)), and
-anything outside the feature: there is no document-wide index and nothing is
-fetched.
+A geometry **property** given only by `xlink:href` is followed the same way.
+CityGML 3.0 does this for geometry it reuses: a building's footprint
+`<lod0MultiSurface xlink:href="#…ground…multisurface"/>` is its ground
+surface's MultiSurface, and a surface's `lod3MultiSurface` may be its LoD2
+one. The href may name the geometry element, or a property with a `gml:id`,
+whose geometry (or its own href, in turn) is taken. The scan follows it too,
+so a property that is never inline but always a link to a geometry of the
+feature is a geometry column, not text.
+
+Where such a link leads out of the feature, a property can't be read whole
+without it, unlike a solid's face:
+
+- The geometry is null there, and the property's links are kept in a text
+  column (`<property>/@href`, without the `#`): it holds every link of the
+  property, followed or not, so nothing is lost. The scan adds that column
+  when it saw a link it couldn't follow; an implicit geometry's template,
+  given by reference in every tree but the one that holds it, is the common
+  case ([implicit geometry](#implicit-geometry)).
+- With a schema that has no such column (the scan saw no link out of the
+  feature), one is a feature error, as any value the schema can't hold.
+- A property that never holds geometry, such as PRG's `adres2` links to
+  other features, stays a text column. After 16 links of a property that
+  lead out of the feature, the scan stops following that property's links,
+  unless it has seen geometry there: following builds the feature's id
+  index, which a file of a million such links shouldn't pay for.
+
+Nothing outside the feature is followed: there is no document-wide index and
+nothing is fetched.
+
+### Implicit geometry
+
+CityGML places repeated objects (trees, street furniture, wind turbines) with
+an `ImplicitGeometry`: a **template** geometry in local coordinates
+(`relativeGMLGeometry` in CityGML 1.0 and 2.0, `relativeGeometry` in 3.0),
+a 4×4 `transformationMatrix` (16 numbers, row by row) and a
+`referencePoint` in the dataset's CRS. The real position of a template
+coordinate is M·(x, y, z, 1) + referencePoint (12-019 §8.3). One template is
+usually written inline in one feature and given by `xlink:href` in every
+other feature that uses it, often a feature further on in the file.
+
+The template is read as it is written, unplaced:
+
+- Its geometry inherits **no srsName** (only the srsDimension) from the
+  collection or the feature, is **never swapped** by an axis decision and is
+  **not reprojected** with `target_crs`: local coordinates have none of
+  these. Its column has no CRS in its GeoArrow metadata, and is never
+  GeoParquet's primary column while another geometry column has a CRS
+  ([several geometry columns](#several-geometry-columns)).
+- Its positions are no axis-order evidence for the dataset's CRS and no part
+  of the layer's extent.
+- Its `gml:id` is a column (`<property>/*/@id`, e.g.
+  `relativeGMLGeometry.@id`), whatever `geometry_id` says, and the
+  `xlink:href` of the features that refer to it in another feature is one
+  too (e.g. `@href`, without its `#`), as for any
+  [geometry property by reference](#geometry-by-reference) that leads out of
+  the feature. The two join in SQL.
+- `referencePoint` is an ordinary Point column, and `transformationMatrix`
+  is text: in DuckDB, `string_split(trim(transformationMatrix), ' ')::DOUBLE[]`.
+
+Placing the template during the read is not done. A template given by
+reference to another feature would need the template table across features,
+and with a CRS written northing first it is not settled whether a template's
+local x is added to the reference point's first written coordinate or to its
+easting; no sample with rotated templates in such a CRS can tell.
 
 ### Joining segments and members
 
@@ -523,8 +598,8 @@ evidence wins:
 |---|---|---|---|
 | 1 | User override matching the key | final | |
 | 2 | `axisLabels` on the geometry, e.g. `axisLabels="Lat Long"` or `"x y"` (07-036 §10.1.3.3) | decisive | Declares the order explicitly. Label table: `Lat`/`φ`/`N`/`Northing`/`y` first → y/x |
-| 3 | **Coordinate range check** against the CRS's valid area (from the EPSG area of use, projected into the CRS) | decisive only if *exactly one* of {as written, swapped} fits the sampled extent | Clear-cut for projected CRSs with a small area of use (EPSG:2180 → Poland). **Inconclusive** for projected CRSs whose easting and northing ranges overlap, and for EPSG:4326, whose area of use is the whole world: it then only rejects an ordinate above 90 |
-| 4 | Known producer quirks (fingerprint of the root element's namespaces) | strong | Two so far: FME (the root declares the FME namespace) → authority order for the short form (**[GDAL]**), and MapServer WFS 1.1 (`mapserver.gis.umn.edu` namespace) → authority order for the short form (see [below](#observed-in-real-services)). Other producers (ArcGIS, specific GeoServer versions) are not fingerprinted yet |
+| 3 | **Coordinate range check** against the CRS's valid area (from the EPSG area of use, projected into the CRS) | decisive only if *exactly one* of {as written, swapped} fits the sampled extent | Clear-cut where the easting and northing ranges are far apart, as in the PL-2000 zones (EPSG:2177: eastings 6.39–6.61 million, northings 5.47–6.20 million) and UTM zones in Europe. **Inconclusive** for projected CRSs whose easting and northing ranges overlap (EPSG:2180), and for EPSG:4326, whose area of use is the whole world: it then only rejects an ordinate above 90. A projected CRS's area is EPSG's box in degrees put through the CRS's projection when the check first asks for it (`CrsTable::area_of_use`, by `xeibe-reproject`, on the CRS's own ellipsoid); the check abstains where that can't be done: a box across the antimeridian, and axes other than easting and northing (south-orientated Transverse Mercator, Krovak's southing and westing) |
+| 4 | Known producer quirks (fingerprint of the root element's namespaces) | strong | Three so far: FME (the root declares the FME namespace) → authority order for the short form (**[GDAL]**); MapServer WFS 1.1 (`mapserver.gis.umn.edu` namespace) → authority order for the short form (see [below](#observed-in-real-services)); and GUGiK's 3D models (a CityGML root with the compound URN `urn:ogc:def:crs,crs:EPSG::2180,crs:…`) → x/y. Other producers (ArcGIS, specific GeoServer versions) are not fingerprinted yet |
 | 5 | **GML 2 dialect** (the detection table above), whatever the srsName says | strong | GML 2 predates the authority-order policy: 02-069 has no axis-order concept and every GML 2 producer writes x/y. This is the `GmlVersion { gml2: XY, … }` rule used as evidence. It needs nothing but the geometry, so it is the only strong evidence available for a plain file |
 | 6 | WFS context: version, the response's srsName form and the form *we requested* | strong | 1.0 → x/y; 1.1 and 2.0 with a legacy URL in the response → x/y (GeoServer writes that form exactly when its coordinates are x/y, see [below](#observed-in-real-services)); 1.1 with a URN in the response → authority, otherwise by the form we requested (`EPSG:` → x/y, URN → authority); 2.0 → authority. Known on a live WFS read, which begins with `GetCapabilities` ([wfs.md](wfs.md#flow)). When a saved response is read as a file, take the version from `xsi:schemaLocation` (`…/wfs/1.0.0/…`, or the `VERSION=` of the `DescribeFeatureType` URL) — the WFS 1.0 and 1.1 namespaces are identical and neither response carries a `version` attribute |
 | 7 | Envelope consistency: the collection/feature `boundedBy` and the `BBOX` we sent must match the geometry under the chosen order | supporting | Only used to break ties and to raise warnings |
@@ -571,6 +646,9 @@ the same feature type requested in each WFS version):
 | GUGiK INSPIRE services (`wss/service/wfs*/guest`) | 2.0.0 | `http://www.opengis.net/def/crs/EPSG/0/4258` | lat/lon (authority order) | yes |
 | GUGiK INSPIRE `wfsBU` | 2.0.0 | **`http://www.opengis.net/gml/srs/epsg.xml#4258`** (legacy URL) | **lat/lon (authority order)** | **no** |
 | PRG file download (`example_data/PRG-*`) | — | `EPSG:2180` | x/y | yes |
+| GUGiK 3D building models, CityGML 2.0 (`example_data/downloads/geoportal.gov.pl/…/gugik-3d_*`, checked 2026-12-12: LoD2 2017 of 10 powiaty, LoD1 2019, 2021, 2022, 2024) | — | **`urn:ogc:def:crs,crs:EPSG::2180,crs:PL-KRON86-NH`** (LoD2, LoD1 2019), **`…,crs:PL-EVRF2007-NH`** (LoD1 2021, 2022), **`…,crs:EPSG::9651`** (LoD1 2024) | **x/y** | **no** |
+| GUGiK 3D tree models, CityGML 2.0 (2023) | — | `EPSG:2180` | x/y | yes |
+| GEOPOZ, Poznań's 3D model, CityGML 2.0 exported by FME (`sip.poznan.pl/model3d`, 2026) | — | **`urn:ogc:def:crs:EPSG::2177`** | **x/y** | **no**; the range check settles it (PL-2000 zone 6's eastings and northings don't overlap) |
 
 **Wider survey** (`scripts/corpus/axis_survey.py` → `example_data/wfs/axis_survey.txt`,
 ~900 responses from 212 European WFS endpoints). Only CRSs whose authority order is
@@ -620,6 +698,15 @@ reading when the CRS area of use is small relative to the gap between the two re
 Producer fingerprints must be exact: ArcGIS endpoint paths contain `/MapServer/WFSServer`,
 which a naive "mapserver" substring match confuses with MapServer.
 
+GUGiK's 3D building models have no producer namespace of their own (the LoD1
+editions share citygml4j's long namespace list with other producers), so their
+fingerprint is the srsName: a compound URN of EPSG:2180 and a height system, in
+a document with a CityGML root. Nothing else in the corpus writes such an
+srsName (`PL-KRON86-NH` and `PL-EVRF2007-NH`, the names of Polish height systems
+in the national regulation, occur elsewhere only as attribute values, in GUGiK's
+LiDAR indexes and in price registers). The range check would not catch it:
+EPSG:2180's eastings and northings overlap, so both readings fall inside Poland.
+
 What this means for `Auto`:
 - **WFS 1.1 + short form is ambiguous.** MapServer uses authority order, while the
   GDAL-style convention says x/y. The producer quirks (row 4) have a MapServer entry,
@@ -656,8 +743,9 @@ What this means for `Auto`:
 first axis (the CRS's "authority" axis order).
 - A compact **built-in table** in `xeibe-crs`, generated from the EPSG Dataset by
   `scripts/gen_crs_tables.py` and committed, with, for each code: first-axis
-  direction, dimension, units and the area of use (for the range check). There is
-  no PROJ dependency. See [open question 3](#open-questions-srsname--crs).
+  direction, dimension, units and the area of use (for the range check: EPSG's
+  box in degrees, which `xeibe-geom` projects into a projected CRS's units
+  itself, with `xeibe-reproject`). There is no PROJ dependency. See [open question 3](#open-questions-srsname--crs).
   Northing first means what PROJ swaps for `always_xy`: northing then easting,
   latitude then longitude, and of the polar CRSs whose axes both point along
   meridians only UPS North and South (N,E) and RSPS2000. EPSG:3031's "E" points
@@ -710,9 +798,13 @@ fallback when no PROJJSON is available (a code EPSG doesn't have).
   `EPSG:25832+7837`. If a known part has no PROJJSON, the whole CRS falls back to
   `authority_code` in that spelling. A part that names no known CRS is left
   out, so `EPSG:2180+PL-XYZ` is written as EPSG:2180 ([CRS names](#crs-names)).
-- The CRS comes from the data, not the schema: the srsName of the first geometry
-  in the column (inherited as described above), seen before the first batch.
-- `crs_override` replaces the detected CRS.
+- The CRS comes from the schema when it names one (a settings file column's
+  `crs`, which the scan writes; the GeoArrow metadata of a given Arrow
+  schema), else from the data: the most common srsName of the geometries of a
+  sample of it (inherited as described above), seen before the first batch.
+  Only that second way needs the sample, so a read with the scan's settings
+  takes none.
+- `crs_override` replaces either.
 - If one column's srsNames resolve to more than one CRS, the feature that brings
   the second CRS is a feature error. A column has one CRS, and there is no extra
   per-row CRS column (it would have no path in the schema). In the corpus, only 2
@@ -881,7 +973,9 @@ geometries had one, at the path `<property>/*/@id` (`<property>/*/@gid`),
 named `<property>.@id` when the feature's `@id` is a column too. Below a
 repeated property it is a `text[]` aligned with the `geometry[]`; a geometry
 without an id is null. An array property (`pointArrayProperty`, …) has no id
-column: its geometries make one value.
+column: its geometries make one value. An implicit geometry's template always
+gets its id column: other features refer to it by that id
+([implicit geometry](#implicit-geometry)).
 
 The reader takes any attribute of a geometry element that a column's path
 names, so a settings file can also ask for, say, `geom/*/@srsName` as text.
@@ -936,7 +1030,7 @@ names, so a settings file can also ask for, say, `geom/*/@srsName` as text.
 
 ### Unsupported geometry
 
-Triangulated/polyhedral surfaces (GML 3.3's `gmltin:TIN` too), splines,
+A `Tin` given only by control points, GML 3.3's `gmltin:TIN`, splines,
 clothoids, geodesics, implicit geometry (grids, GML 3.3's referenceable grids too),
 `xlink:href` geometry references that don't point into the same feature
 ([references](#geometry-by-reference)) and polygons with no exterior are
@@ -1041,7 +1135,9 @@ more than one geometry property:
 GeoParquet marks one column as `primary_column`. It is the column named by the
 read option `geometry.primary` (a column name, e.g. `"primary": "position"` in the
 settings file's `options.geometry`), or the first geometry column in
-schema order when it isn't set.
+schema order that has a CRS when it isn't set (else simply the first one). A
+column without a CRS, such as an implicit geometry's template in local
+coordinates ([implicit geometry](#implicit-geometry)), can't be placed on a map.
 
 ### Curves
 

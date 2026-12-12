@@ -211,3 +211,43 @@ fn locations_count_from_the_base_offset_of_the_chunk() {
     );
     assert!(later.byte_offset < 1_000 + fragment.len() as u64 + 1);
 }
+
+#[test]
+fn skim_gives_the_tags_with_their_gml_ids_only() {
+    // What a feature's id index needs: every start tag's position, its
+    // gml:id (3.1 or 3.2, not an `id` of another namespace or none) and its
+    // namespace declarations; text is passed over.
+    let fragment = concat!(
+        r#"<app:Building gml:id=" b1 "><app:name id="x">A &amp; B</app:name>"#,
+        r#"<app:geom xmlns:g31="http://www.opengis.net/gml">"#,
+        r#"<g31:Polygon g31:id="p&amp;1"><g31:pos>1 2</g31:pos></g31:Polygon>"#,
+        r#"</app:geom></app:Building>"#
+    );
+    let mut reader = reader(fragment.as_bytes(), &app_context(ns::GML_32));
+    let mut starts = Vec::new();
+    let mut ends = 0;
+    loop {
+        match reader.skim().expect("well-formed XML") {
+            xeibe_core::reader::Skim::Start {
+                position,
+                id,
+                declarations,
+            } => starts.push((position, id.map(|id| id.into_owned()), declarations.len())),
+            xeibe_core::reader::Skim::End => ends += 1,
+            xeibe_core::reader::Skim::Eof => break,
+        }
+    }
+    let ids: Vec<Option<&str>> = starts.iter().map(|(_, id, _)| id.as_deref()).collect();
+    assert_eq!(ids, [Some("b1"), None, None, Some("p&1"), None]);
+    assert_eq!(ends, 5);
+    // Positions are where the start tags begin.
+    for (position, _, _) in &starts {
+        assert_eq!(fragment.as_bytes()[*position], b'<');
+    }
+    assert_eq!(
+        fragment[starts[3].0..].split('>').next(),
+        Some(r#"<g31:Polygon g31:id="p&amp;1""#)
+    );
+    let declarations: Vec<usize> = starts.iter().map(|(_, _, n)| *n).collect();
+    assert_eq!(declarations, [0, 0, 1, 0, 0]);
+}

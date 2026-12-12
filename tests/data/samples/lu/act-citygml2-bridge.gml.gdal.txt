@@ -1,0 +1,27 @@
+
+Layer name: Bridge
+Geometry: None
+Feature Count: 1
+Layer SRS WKT:
+(unknown)
+gml_id: String (0.0) NOT NULL
+OGRFeature(Bridge):2
+  gml_id (String) = Erpeldange-sur-Sure_pont_B7_02
+
+
+Layer name: Appearance
+Geometry: None
+Feature Count: 1
+Layer SRS WKT:
+(unknown)
+gml_id: String (0.0) NOT NULL
+theme: String (8.0)
+isFront: IntegerList(Boolean) (0.0)
+diffuseColor: StringList (0.0)
+target: StringList (0.0)
+OGRFeature(Appearance):0
+  theme (String) = FMETheme
+  isFront (IntegerList(Boolean)) = (2:1,0)
+  diffuseColor (StringList) = (2:0.7411764705882353 0.7098039215686275 0.7019607843137254,0.7411764705882353 0.7098039215686275 0.7019607843137254)
+  target (StringList) = (4:#fme-gen-a30388d5-9b1f-4ddd-81e1-86ec5ad270dd,#fme-gen-b561b2aa-8500-4288-b167-cc801e4ad61c,#fme-gen-a30388d5-9b1f-4ddd-81e1-86ec5ad270dd,#fme-gen-b561b2aa-8500-4288-b167-cc801e4ad61c)
+

@@ -78,6 +78,45 @@ fn areas_of_use_are_in_the_authority_axis_order() {
 }
 
 #[test]
+fn a_projected_crss_area_of_use_goes_through_its_projection() {
+    let table = CrsTable::builtin();
+    assert_eq!(
+        table.get("EPSG", "2177").and_then(|info| info.area_of_use),
+        None,
+        "the table itself has degrees only"
+    );
+    // PL-2000 zone 6: northing first, 16.5–19.5°E of Poland and its sea.
+    let area = table.area_of_use("EPSG", "2177").expect("an area of use");
+    let [min_n, min_e, max_n, max_e] = area;
+    assert!(
+        min_n > 5_400_000.0 && max_n < 6_250_000.0,
+        "northings first: {area:?}"
+    );
+    assert!(
+        min_e > 6_380_000.0 && max_e < 6_620_000.0,
+        "then eastings: {area:?}"
+    );
+    // Easting first.
+    let [min_e, _, max_e, _] = table.area_of_use("EPSG", "32633").expect("UTM 33N");
+    assert!(min_e > 0.0 && max_e < 1_000_000.0);
+    // Westing and southing (South African Lo zones) can't be placed.
+    assert_eq!(table.area_of_use("EPSG", "2046"), None);
+    // A user entry's area is taken as given, even none.
+    let table = table.with_user_entries(vec![(
+        "EPSG".into(),
+        "2177".into(),
+        CrsInfo {
+            first_axis: FirstAxis::NorthOrLat,
+            dimension: 2,
+            geographic: false,
+            area_of_use: None,
+            linear_unit_m: Some(1.0),
+        },
+    )]);
+    assert_eq!(table.area_of_use("EPSG", "2177"), None);
+}
+
+#[test]
 fn an_unknown_code_is_absent_rather_than_guessed() {
     assert_eq!(CrsTable::builtin().get("EPSG", "98765"), None);
     assert_eq!(CrsTable::builtin().get("NOSUCH", "1"), None);

@@ -268,3 +268,31 @@ fn view_types_are_written_as_classic_ones() {
     assert_eq!(entries.column(1).as_string::<i32>().value(0), "Polna");
     assert!(map.is_null(1));
 }
+
+#[test]
+fn the_primary_column_is_the_first_with_a_crs() {
+    // Poznań's trees: the implicit geometry's template (local coordinates,
+    // no CRS) comes before the reference point that places it.
+    let read = ReadOptions {
+        geometry: xeibe_geom::GeometryOptions {
+            axis: xeibe_geom::AxisOrderOptions {
+                mode: xeibe_geom::AxisOrderMode::XY,
+                ..xeibe_geom::AxisOrderOptions::default()
+            },
+            ..xeibe_geom::GeometryOptions::default()
+        },
+        ..ReadOptions::default()
+    };
+    let file = write(
+        "pl/geopoz-poznan-citygml2-implicit-trees.gml",
+        "SolitaryVegetationObject",
+        &read,
+        ParquetOptions::default(),
+    )
+    .unwrap();
+    let geo = geo(&metadata(&file));
+    assert_eq!(geo["primary_column"], "referencePoint", "{geo}");
+    assert_eq!(geo["columns"]["referencePoint"]["crs"]["id"]["code"], 2177);
+    let template = &geo["columns"]["relativeGMLGeometry"];
+    assert!(template["crs"].is_null(), "{template}");
+}

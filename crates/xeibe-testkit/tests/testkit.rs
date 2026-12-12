@@ -333,7 +333,7 @@ fn gdal_first_position_agrees_with_the_manifest() {
         // The manifest and GDAL disagree for exactly the samples flagged in it.
         let agrees = tol.matches(vertex[0], s.axis.expected_first_xy[0])
             && tol.matches(vertex[1], s.axis.expected_first_xy[1]);
-        assert_eq!(agrees, s.axis.gdal_agrees, "{}: gdal_agrees", s.name);
+        assert_eq!(Some(agrees), s.axis.gdal_agrees, "{}: gdal_agrees", s.name);
     }
 }
 

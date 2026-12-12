@@ -53,7 +53,40 @@ impl GeometryStats {
         self.count -= parts.len().saturating_sub(1) as u64;
     }
 
+    /// Record one sniffed geometry in local coordinates (an implicit
+    /// geometry's template): it counts like any other, but is no axis-order
+    /// evidence for a CRS.
+    pub fn observe_local(&mut self, sniff: &GeometrySniff) {
+        self.record(sniff);
+    }
+
     pub fn observe(&mut self, source: u32, sniff: &GeometrySniff) {
+        self.record(sniff);
+        let position = sniff.first_position.as_deref().filter(|p| p.len() >= 2);
+        let key = ColumnAxisKey {
+            source,
+            srs_name: sniff.srs_name.clone(),
+            dialect: sniff.dialect.unwrap_or(Dialect::Gml3),
+        };
+        let evidence = self.axis_evidence.entry(key).or_default();
+        if let Some(labels) = &sniff.axis_labels
+            && !evidence.axis_labels.contains(labels)
+        {
+            evidence.axis_labels.push(labels.clone());
+        }
+        if let Some(p) = position {
+            let point = Some([p[0], p[1], p[0], p[1]]);
+            if is_envelope(sniff) {
+                evidence.envelope_bbox = union_bbox(evidence.envelope_bbox, point);
+            } else {
+                evidence.sampled_bbox = union_bbox(evidence.sampled_bbox, point);
+                evidence.samples += 1;
+            }
+        }
+    }
+
+    /// What every geometry counts for: kinds, dimensions, srsNames, ids.
+    fn record(&mut self, sniff: &GeometrySniff) {
         self.count += 1;
         // The outermost element is the geometry's kind; nested kinds (a
         // Surface's patches, a Curve's segments) are not the column's.
@@ -82,27 +115,6 @@ impl GeometryStats {
         }
         if let Some(srs) = &sniff.srs_name {
             *self.srs.entry(srs.clone()).or_default() += 1;
-        }
-
-        let key = ColumnAxisKey {
-            source,
-            srs_name: sniff.srs_name.clone(),
-            dialect: sniff.dialect.unwrap_or(Dialect::Gml3),
-        };
-        let evidence = self.axis_evidence.entry(key).or_default();
-        if let Some(labels) = &sniff.axis_labels
-            && !evidence.axis_labels.contains(labels)
-        {
-            evidence.axis_labels.push(labels.clone());
-        }
-        if let Some(p) = position {
-            let point = Some([p[0], p[1], p[0], p[1]]);
-            if is_envelope(sniff) {
-                evidence.envelope_bbox = union_bbox(evidence.envelope_bbox, point);
-            } else {
-                evidence.sampled_bbox = union_bbox(evidence.sampled_bbox, point);
-                evidence.samples += 1;
-            }
         }
     }
 

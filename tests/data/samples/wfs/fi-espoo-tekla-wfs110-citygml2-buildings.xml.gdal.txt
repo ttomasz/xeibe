@@ -1,0 +1,116 @@
+
+Layer name: Building
+Geometry: 3D Multi Polygon
+Feature Count: 2
+Extent: (25482411.822000, 6665007.290000) - (25482445.400000, 6665124.925000)
+Layer SRS WKT:
+PROJCRS["EUREF-FIN / GK25FIN",
+    BASEGEOGCRS["EUREF-FIN",
+        DATUM["EUREF-FIN",
+            ELLIPSOID["GRS 1980",6378137,298.257222101,
+                LENGTHUNIT["metre",1]],
+            ANCHOREPOCH[1997]],
+        PRIMEM["Greenwich",0,
+            ANGLEUNIT["degree",0.0174532925199433]],
+        ID["EPSG",10690]],
+    CONVERSION["Finland Gauss-Kruger zone 25",
+        METHOD["Transverse Mercator",
+            ID["EPSG",9807]],
+        PARAMETER["Latitude of natural origin",0,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8801]],
+        PARAMETER["Longitude of natural origin",25,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8802]],
+        PARAMETER["Scale factor at natural origin",1,
+            SCALEUNIT["unity",1],
+            ID["EPSG",8805]],
+        PARAMETER["False easting",25500000,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8806]],
+        PARAMETER["False northing",0,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8807]]],
+    CS[Cartesian,2],
+        AXIS["northing (N)",north,
+            ORDER[1],
+            LENGTHUNIT["metre",1]],
+        AXIS["easting (E)",east,
+            ORDER[2],
+            LENGTHUNIT["metre",1]],
+    USAGE[
+        SCOPE["Cadastre, engineering survey, topographic mapping (large scale)."],
+        AREA["Finland - nominally onshore between 24°30'E and 25°30'E but may be used in adjacent areas if a municipality chooses to use one zone over its whole extent."],
+        BBOX[59.94,24.5,68.9,25.5]],
+    ID["EPSG",3879]]
+Data axis to CRS axis mapping: 2,1
+Geometry Column = lod2MultiSurface
+gml_id: String (0.0) NOT NULL
+creationDate: Date
+value: StringList (0.0)
+diffuseColor: String (26.0)
+target: StringList (0.0)
+imageURI: StringList (0.0)
+textureType: StringList (0.0)
+wrapMode: StringList (0.0)
+textureCoordinates: StringList (0.0)
+dateAttribute|value: Date
+class: Integer (0.0)
+function: Integer (0.0)
+usage: Integer (0.0)
+yearOfConstruction: Integer (0.0)
+measuredHeight: Real (0.0)
+measuredHeight_uom: String (13.0)
+storeysAboveGround: Integer (0.0)
+LocalityName: String (5.0)
+ThoroughfareNumber: Integer (0.0)
+ThoroughfareName: String (10.0)
+PostalCodeNumber: String (5.0)
+OGRFeature(Building):23642852
+  gml_id (String) = Building_23642852
+  creationDate (Date) = 2023/08/21
+  value (StringList) = (12:103245312X,Puu,49-449-1-916,1,6665120.5 25482441.5,Torraisarn 56, 02380 ESPOO,1975-12-31,0,Osavuotiseen käyttöön soveltuvat vapaa-ajan asuinrakennukset,1,2025-07-23,Rakennus)
+  diffuseColor (String) = 0.756863 0.749020 0.749020
+  target (StringList) = (5:#FtPrnt_23642852_536_1,#Wall_596957650_201_3,#Wall_20458796_201_4,#Wall_596468943_201_9,#Wall_596468944_201_10)
+  imageURI (StringList) = (6:https://kartat.espoo.fi/azcm/data/textures/2024l3/103245312X_596957649_201_21641.jpg,https://kartat.espoo.fi/azcm/data/textures/2024l3/103245312X_20458799_201_21646.jpg,https://kartat.espoo.fi/azcm/data/textures/2024l3/103245312X_20458797_201_21644.jpg,https://kartat.espoo.fi/azcm/data/textures/2024l3/103245312X_20458798_201_21645.jpg,https://kartat.espoo.fi/azcm/data/textures/2024l3/103245312X_20458800_201_21647.jpg,https://kartat.espoo.fi/azcm/data/textures/2024l3/Building_23642852.jpg)
+  textureType (StringList) = (6:specific,specific,specific,specific,specific,specific)
+  wrapMode (StringList) = (6:none,none,none,none,none,none)
+  textureCoordinates (StringList) = (9:0 0 1 0 1 1 0.417 0.999 0 0.998 0 0 ,0 0 1 0 1 0.945 0.997 0.945 0.592 0.947 0.592 1 0 1 0 0 ,0 0 1 0 1 0.998 0.098 0.999 0 1 0 0 ,0 0 1 0 1 0.901 0.405 0.997 0.39 1 0 0.938 0 0 ,0 0 1 0 1 0.954 0.935 0.959 0.422 1 0.288 0.99 0 0.968 0 0 ,0.301 0.203 0.363 0.186 0.589 0.602 0.269 0.689 0.377 0.659 0.366 0.638 0.283 0.472 0.168 0.24 0.301 0.203 ,0.632 0.112 0.845 0.54 0.589 0.602 0.363 0.186 0.602 0.12 0.632 0.112 ,0.573 0.584 0.707 0.867 0.697 0.87 0.293 0.981 0.28 0.955 0.162 0.718 0.359 0.664 0.377 0.659 0.366 0.638 0.573 0.584 ,0.573 0.584 0.833 0.516 0.971 0.793 0.972 0.794 0.707 0.867 0.573 0.584 )
+  dateAttribute|value (Date) = 2023/09/01
+  class (Integer) = 1050
+  function (Integer) = 1100
+  usage (Integer) = 1100
+  yearOfConstruction (Integer) = 1975
+  measuredHeight (Real) = 5.1
+  measuredHeight_uom (String) = urn:adv:uom:m
+  storeysAboveGround (Integer) = 1
+  LocalityName (String) = ESPOO
+  ThoroughfareNumber (Integer) = 56
+  ThoroughfareName (String) = Torraisarn
+  PostalCodeNumber (String) = 02380
+  MULTIPOLYGON Z (((25482442.993 6665122.628 9.609,25482444.562 6665122.074 9.313,25482445.394 6665124.32 9.306,25482445.4 6665124.334 9.306,25482443.804 6665124.925 9.609,25482442.993 6665122.628 9.609)))
+
+OGRFeature(Building):23642855
+  gml_id (String) = Building_23642855
+  creationDate (Date) = 2003/09/01
+  value (StringList) = (12:103245309U,Puu,49-449-1-916,1,6665005.4 25482413.5,Torraisarn 42, 02380 ESPOO,1975-12-31,0,Osavuotiseen käyttöön soveltuvat vapaa-ajan asuinrakennukset,1,2025-07-23,Rakennus)
+  diffuseColor (String) = 0.756863 0.749020 0.749020
+  target (StringList) = (1:#FtPrnt_23642855_536_15)
+  imageURI (StringList) = (5:https://kartat.espoo.fi/azcm/data/textures/2024l3/103245309U_20458740_201_130222.jpg,https://kartat.espoo.fi/azcm/data/textures/2024l3/103245309U_20458737_201_130219.jpg,https://kartat.espoo.fi/azcm/data/textures/2024l3/103245309U_20458738_201_130220.jpg,https://kartat.espoo.fi/azcm/data/textures/2024l3/103245309U_20458739_201_130221.jpg,https://kartat.espoo.fi/azcm/data/textures/2024l3/Building_23642855.jpg)
+  textureType (StringList) = (5:specific,specific,specific,specific,specific)
+  wrapMode (StringList) = (5:none,none,none,none,none)
+  textureCoordinates (StringList) = (6:0 0 1 0 1 1 0.006 1 0 1 0 0 ,0 0 1 0 1 0.785 0.344 1 0 0.889 0 0 ,0 0 1 0 1 0.997 0.485 0.999 0 1 0 0 ,0 0 1 0 1 0.891 0.704 0.987 0.664 1 0.624 0.987 0 0.785 0 0 ,0.219 0.015 0.945 0.119 0.856 0.525 0.851 0.551 0.122 0.442 0.215 0.015 0.219 0.015 ,0.122 0.442 0.851 0.551 0.845 0.577 0.803 0.77 0.45 0.719 0.073 0.665 0.122 0.442 )
+  dateAttribute|value (Date) = 2023/04/20
+  class (Integer) = 1050
+  function (Integer) = 1100
+  usage (Integer) = 1100
+  yearOfConstruction (Integer) = 1975
+  measuredHeight (Real) = 5.3
+  measuredHeight_uom (String) = urn:adv:uom:m
+  storeysAboveGround (Integer) = 1
+  LocalityName (String) = ESPOO
+  ThoroughfareNumber (Integer) = 42
+  ThoroughfareName (String) = Torraisarn
+  PostalCodeNumber (String) = 02380
+  MULTIPOLYGON Z (((25482412.158 6665007.29 7.134,25482417.178 6665008.219 7.134,25482417.139 6665008.441 7.065,25482416.849 6665010.084 6.552,25482414.415 6665009.653 6.546,25482411.822 6665009.195 6.54,25482412.158 6665007.29 7.134)))
+

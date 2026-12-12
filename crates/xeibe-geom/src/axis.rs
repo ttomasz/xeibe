@@ -520,7 +520,7 @@ impl Decider<'_> {
             return None;
         };
         let info = self.table.get(authority, code)?;
-        let area = info.area_of_use?;
+        let area = self.table.area_of_use(authority, code)?;
         // The area is in authority axis order: [min first, min second, max first, max second].
         let fits = |first: (f64, f64), second: (f64, f64)| {
             within(first, area[0], area[2]) && within(second, area[1], area[3])
@@ -545,6 +545,9 @@ impl Decider<'_> {
 
     fn quirk_vote(&self) -> Option<Vote> {
         let srs = self.srs?;
+        if let Some(vote) = self.gugik_3d_vote(srs) {
+            return Some(vote);
+        }
         if srs.form != SrsNameForm::Short {
             return None;
         }
@@ -569,6 +572,40 @@ impl Decider<'_> {
             reason: format!(
                 "the file comes from {producer}, which writes a short srsName like {:?} in its CRS's axis order, and {}",
                 srs.raw, vote.reason
+            ),
+        })
+    }
+
+    /// GUGiK's 3D building models (LoD1 2019–2024, LoD2 2017) are CityGML
+    /// whose srsName is a compound URN of EPSG:2180 and a height system
+    /// (`urn:ogc:def:crs,crs:EPSG::2180,crs:PL-KRON86-NH`, `…,crs:PL-EVRF2007-NH`,
+    /// `…,crs:EPSG::9651`), with coordinates easting first although the URN
+    /// means EPSG:2180's northing-first order. Nothing else in the corpus
+    /// writes such an srsName, and EPSG:2180's eastings and northings overlap,
+    /// so the range check can't tell the readings apart.
+    fn gugik_3d_vote(&self, srs: &SrsName) -> Option<Vote> {
+        if srs.form != SrsNameForm::CompoundUrn {
+            return None;
+        }
+        let CrsRef::Code { authority, code } = srs.crs.as_ref()?.horizontal() else {
+            return None;
+        };
+        if authority != "EPSG" || code != "2180" {
+            return None;
+        }
+        let producer = self.context.producer.as_deref()?;
+        let citygml = producer
+            .split_ascii_whitespace()
+            .any(|uri| xeibe_core::ns::CITYGML_CORE.contains(&uri));
+        if !citygml {
+            return None;
+        }
+        Some(Vote {
+            swap: false,
+            reason: format!(
+                "the file is one of GUGiK's 3D models (CityGML with the compound srsName {:?}), which are {} although the URN says EPSG:2180's order",
+                srs.raw,
+                self.order(false)
             ),
         })
     }

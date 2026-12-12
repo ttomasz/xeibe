@@ -1,0 +1,129 @@
+
+Layer name: Building
+Geometry: 3D PolyhedralSurface
+Feature Count: 2
+Extent: (138.859607, 37.450333) - (138.859710, 37.450448)
+Layer SRS WKT:
+GEOGCRS["JGD2011",
+    DATUM["Japanese Geodetic Datum 2011",
+        ELLIPSOID["GRS 1980",6378137,298.257222101,
+            LENGTHUNIT["metre",1]]],
+    PRIMEM["Greenwich",0,
+        ANGLEUNIT["degree",0.0174532925199433]],
+    CS[ellipsoidal,2],
+        AXIS["geodetic latitude (Lat)",north,
+            ORDER[1],
+            ANGLEUNIT["degree",0.0174532925199433]],
+        AXIS["geodetic longitude (Lon)",east,
+            ORDER[2],
+            ANGLEUNIT["degree",0.0174532925199433]],
+    ID["EPSG",6668]]
+Data axis to CRS axis mapping: 2,1
+gml_id: String (0.0) NOT NULL
+creationDate: Date
+class: Integer (0.0)
+usage: Integer (0.0)
+measuredHeight: Real (0.0)
+measuredHeight_uom: String (1.0)
+storeysAboveGround: Integer (0.0)
+geometrySrcDescLod0: String (3.0)
+geometrySrcDescLod1: String (3.0)
+geometrySrcDescLod2: String (3.0)
+thematicSrcDesc: StringList (0.0)
+appearanceSrcDescLod1: Integer (0.0)
+appearanceSrcDescLod2: Integer (0.0)
+lod1HeightType: Integer (0.0)
+srcScaleLod0: Integer (0.0)
+srcScaleLod1: Integer (0.0)
+publicSurveySrcDescLod0: String (3.0)
+publicSurveySrcDescLod1: String (3.0)
+description: IntegerList (0.0)
+rank: IntegerList (0.0)
+depth: RealList (0.0)
+depth_uom: StringList (0.0)
+adminType: IntegerList (0.0)
+scale: IntegerList (0.0)
+duration: Integer (0.0)
+duration_uom: String (4.0)
+buildingHeight: Real (0.0)
+buildingHeight_uom: String (1.0)
+surveyYear: Integer (0.0)
+buildingID: String (16.0)
+prefecture: Integer (0.0)
+city: Integer (0.0)
+lodType: Real (0.0)
+srcScaleLod2: Integer (0.0)
+publicSurveySrcDescLod2: String (3.0)
+OGRFeature(Building):0
+  gml_id (String) = bldg_ed730b2e-c5b6-4a90-bc33-e6cac18aebdc
+  creationDate (Date) = 2024/03/22
+  class (Integer) = 3001
+  usage (Integer) = 402
+  measuredHeight (Real) = 8.3
+  measuredHeight_uom (String) = m
+  storeysAboveGround (Integer) = 1
+  geometrySrcDescLod0 (String) = 000
+  geometrySrcDescLod1 (String) = 000
+  geometrySrcDescLod2 (String) = 999
+  thematicSrcDesc (StringList) = (4:400,000,023,201)
+  appearanceSrcDescLod1 (Integer) = 99
+  appearanceSrcDescLod2 (Integer) = 99
+  lod1HeightType (Integer) = 2
+  srcScaleLod0 (Integer) = 1
+  srcScaleLod1 (Integer) = 1
+  publicSurveySrcDescLod0 (String) = 023
+  publicSurveySrcDescLod1 (String) = 023
+  description (IntegerList) = (2:2,2)
+  rank (IntegerList) = (2:2,3)
+  depth (RealList) = (2:1.42,3.887)
+  depth_uom (StringList) = (2:m,m)
+  adminType (IntegerList) = (2:1,1)
+  scale (IntegerList) = (2:1,2)
+  duration (Integer) = 35
+  duration_uom (String) = hour
+  buildingHeight (Real) = 6
+  buildingHeight_uom (String) = m
+  surveyYear (Integer) = 2022
+  buildingID (String) = 15202-bldg-63576
+  prefecture (Integer) = 15
+  city (Integer) = 15202
+  POLYHEDRALSURFACE Z (((138.859709816124 37.4504465766003 21.1,138.859634222445 37.450332817611 21.1,138.859606532889 37.4503331721957 21.1,138.859611944199 37.4504483162017 21.1,138.859709816124 37.4504465766003 21.1)),((138.859709816124 37.4504465766003 21.1,138.859611944199 37.4504483162017 21.1,138.859611944199 37.4504483162017 27.191,138.859709816124 37.4504465766003 27.191,138.859709816124 37.4504465766003 21.1)),((138.859611944199 37.4504483162017 21.1,138.859606532889 37.4503331721957 21.1,138.859606532889 37.4503331721957 27.191,138.859611944199 37.4504483162017 27.191,138.859611944199 37.4504483162017 21.1)),((138.859606532889 37.4503331721957 21.1,138.859634222445 37.450332817611 21.1,138.859634222445 37.450332817611 27.191,138.859606532889 37.4503331721957 27.191,138.859606532889 37.4503331721957 21.1)),((138.859634222445 37.450332817611 21.1,138.859709816124 37.4504465766003 21.1,138.859709816124 37.4504465766003 27.191,138.859634222445 37.450332817611 27.191,138.859634222445 37.450332817611 21.1)),((138.859709816124 37.4504465766003 27.191,138.859611944199 37.4504483162017 27.191,138.859606532889 37.4503331721957 27.191,138.859634222445 37.450332817611 27.191,138.859709816124 37.4504465766003 27.191)))
+
+OGRFeature(Building):1
+  gml_id (String) = bldg_89f381c1-f084-4018-a314-7da61c524bc7
+  creationDate (Date) = 2024/03/22
+  class (Integer) = 3001
+  usage (Integer) = 411
+  measuredHeight (Real) = 8
+  measuredHeight_uom (String) = m
+  storeysAboveGround (Integer) = 2
+  geometrySrcDescLod0 (String) = 000
+  geometrySrcDescLod1 (String) = 000
+  geometrySrcDescLod2 (String) = 000
+  thematicSrcDesc (StringList) = (4:400,000,023,201)
+  appearanceSrcDescLod1 (Integer) = 99
+  appearanceSrcDescLod2 (Integer) = 1
+  lod1HeightType (Integer) = 2
+  srcScaleLod0 (Integer) = 2
+  srcScaleLod1 (Integer) = 2
+  publicSurveySrcDescLod0 (String) = 003
+  publicSurveySrcDescLod1 (String) = 003
+  description (IntegerList) = (2:2,2)
+  rank (IntegerList) = (2:2,3)
+  depth (RealList) = (2:0.78,3.527)
+  depth_uom (StringList) = (2:m,m)
+  adminType (IntegerList) = (2:1,1)
+  scale (IntegerList) = (2:1,2)
+  duration (Integer) = 33
+  duration_uom (String) = hour
+  buildingHeight (Real) = 6.5
+  buildingHeight_uom (String) = m
+  surveyYear (Integer) = 2022
+  buildingID (String) = 15202-bldg-68868
+  prefecture (Integer) = 15
+  city (Integer) = 15202
+  lodType (Real) = 2
+  srcScaleLod2 (Integer) = 2
+  publicSurveySrcDescLod2 (String) = 003
+  POLYHEDRALSURFACE Z EMPTY
+

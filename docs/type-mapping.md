@@ -95,11 +95,12 @@ alignment in [Lists and alignment](schema-inference.md#lists-and-alignment).
 | property given only as `xlink:href` | `text` (path `<property>/@href`) |
 | repeated href-only property | `text[]` (path `<property>[]/@href`) |
 | INSPIRE type wrapper | `*` in the path, left out of the name |
+| Several type wrappers under one property (CityGML's `WallSurface`, `RoofSurface`, … in `boundedBy`) | merged under `*`, plus a `text` column with the element's local name, path `…/*/local-name()` |
 | mixed content (text + elements) | `text` containing the raw XML fragment |
 | subtree beyond `Limits` / dynamic element names | one `map` column, `Map(Utf8View → Utf8View)` (relative path → text) |
 | geometry property | GeoArrow extension type (see [geometry.md](geometry.md)). Below a repeated element: `geometry[]`, a list of WKB |
-| geometry property with attributes of its own (`<gml:priorityLocation priority="high">`) | the geometry column and `@priority` (path `priorityLocation/@priority`), by the rules above; `xlink:*` and `nilReason` are left out |
-| `gml:id` of a geometry (`GmlOptions::geometry_id = Column`) | `text` (path `<property>/*/@id`; GML 2's `gid`: `<property>/*/@gid`), named `<property>.@id`; `text[]` below a repeated element. Dropped by default |
+| geometry property with attributes of its own (`<gml:priorityLocation priority="high">`) | the geometry column and `@priority` (path `priorityLocation/@priority`), by the rules above; `xlink:*` and `nilReason` are left out, except `xlink:href` when some of the property's links lead out of the feature (an implicit geometry's template shared between trees): `text` (path `<property>/@href`), with every link of the property ([geometry.md](geometry.md#geometry-by-reference)) |
+| `gml:id` of a geometry (`GmlOptions::geometry_id = Column`) | `text` (path `<property>/*/@id`; GML 2's `gid`: `<property>/*/@gid`), named `<property>.@id`; `text[]` below a repeated element. Dropped by default, except for an implicit geometry's template ([geometry.md](geometry.md#implicit-geometry)) |
 | `gml:boundedBy` (`BoundedBy::BoxStruct`) | `geoarrow.box`: `Struct("xmin": Float64, "ymin": Float64, "xmax": Float64, "ymax": Float64)` (+ `zmin/zmax`) |
 
 The only `Struct`s in a schema are inside GeoArrow types (native coordinates,

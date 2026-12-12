@@ -109,6 +109,183 @@ fn a_full_scan_makes_the_solid_a_native_3d_multipolygon_column() {
 }
 
 #[test]
+fn each_boundary_surface_keeps_its_type() {
+    // `boundedBy[]/*` merges WallSurface and RoofSurface; the element's name
+    // says which each surface is, aligned with its geometry.
+    let read = read_document(&city_model(), "Building");
+    let types = read.string_lists("boundedBy.local-name()");
+    let surfaces = read.geometry_lists("lod2MultiSurface");
+    let wall_roof = Some(vec![
+        Some("WallSurface".to_string()),
+        Some("RoofSurface".to_string()),
+    ]);
+    assert_eq!(types, [wall_roof.clone(), wall_roof]);
+    for row in &surfaces {
+        assert_eq!(row.as_ref().map(Vec::len), Some(2));
+    }
+    assert_wkt(
+        surfaces[0].as_ref().expect("surfaces")[1]
+            .as_ref()
+            .expect("the roof"),
+        &format!("MULTIPOLYGON Z ({ROOF_WKT})"),
+    );
+}
+
+#[test]
+fn a_settings_file_may_ask_for_an_elements_name_anywhere() {
+    use std::collections::HashMap;
+    use std::sync::Arc;
+
+    use arrow_schema::{DataType, Field};
+    let column = |name: &str, path: &str| {
+        Field::new(
+            name,
+            DataType::List(Arc::new(Field::new("item", DataType::Utf8View, true))),
+            true,
+        )
+        .with_metadata(HashMap::from([(
+            xeibe_schema::rules::meta::PATH.to_string(),
+            path.to_string(),
+        )]))
+    };
+    let schema = crate::support::schema_of(vec![
+        column("surface", "boundedBy[]/local-name()"),
+        column("type", "boundedBy[]/*/local-name()"),
+    ]);
+    let read = read_with(
+        &city_model(),
+        "Building",
+        Some(schema),
+        &ReadOptions::default(),
+    );
+    assert_eq!(
+        read.string_lists("surface")[0],
+        Some(vec![Some("boundedBy".to_string()); 2])
+    );
+    assert_eq!(
+        read.string_lists("type")[1],
+        Some(vec![
+            Some("WallSurface".to_string()),
+            Some("RoofSurface".to_string())
+        ])
+    );
+}
+
+#[test]
+fn a_scan_decides_once_per_srs_name_not_per_geometry_column() {
+    // `lod2Solid` and `lod2MultiSurface` share the key (source, srsName,
+    // dialect): one decision, from the evidence of both.
+    let scan = crate::support::scan_document(&city_model());
+    let decisions = scan.axis_decisions();
+    assert_eq!(decisions.len(), 1, "{decisions:?}");
+    assert_eq!(decisions[0].1.srs_name.as_deref(), Some("EPSG:2180"));
+}
+
+/// A ground surface whose MultiSurface has the id `{id}`.
+fn ground(id: &str) -> String {
+    format!(
+        "<bldg:boundedBy><bldg:GroundSurface><bldg:lod2MultiSurface>\
+         <gml:MultiSurface gml:id=\"{id}\" srsName=\"EPSG:2180\"><gml:surfaceMember>{}</gml:surfaceMember>\
+         </gml:MultiSurface></bldg:lod2MultiSurface></bldg:GroundSurface></bldg:boundedBy>",
+        polygon(&format!("{id}-polygon"), WALL)
+    )
+}
+
+fn footprint_by_reference(href: &str) -> String {
+    format!("<bldg:lod0FootPrint xlink:href=\"{href}\"/>")
+}
+
+#[test]
+fn a_geometry_property_given_by_reference_is_read_from_the_feature() {
+    // CityGML 3.0's `lod0MultiSurface xlink:href` (SamplyCity): the footprint
+    // is the ground surface's geometry. The link may also name a property
+    // with an id, whose geometry is taken.
+    let document = gml::citygml2_city_model(&[
+        &building(
+            "b1",
+            &(footprint_by_reference("#b1-ground") + &ground("b1-ground")),
+        ),
+        &building(
+            "b2",
+            &(footprint_by_reference("#b2-edge")
+                + &format!(
+                    "<bldg:lod0RoofEdge gml:id=\"b2-edge\"><gml:MultiSurface srsName=\"EPSG:2180\">\
+                     <gml:surfaceMember>{}</gml:surfaceMember></gml:MultiSurface></bldg:lod0RoofEdge>",
+                    polygon("b2-edge-polygon", ROOF)
+                )),
+        ),
+    ]);
+    let read = read_document(&document, "Building");
+    assert!(
+        !read
+            .column_names()
+            .iter()
+            .any(|name| name.ends_with("@href")),
+        "every link was followed: {:?}",
+        read.column_names()
+    );
+    let footprints = read.geometries("lod0FootPrint");
+    assert_wkt(
+        footprints[0].as_ref().expect("b1's footprint"),
+        &format!("MULTIPOLYGON Z ({WALL_WKT})"),
+    );
+    assert_wkt(
+        footprints[1].as_ref().expect("b2's footprint"),
+        &format!("MULTIPOLYGON Z ({ROOF_WKT})"),
+    );
+}
+
+#[test]
+fn a_link_out_of_the_feature_is_kept_in_a_column() {
+    // b2's footprint is b1's ground surface: another feature, not followed.
+    let document = gml::citygml2_city_model(&[
+        &building(
+            "b1",
+            &(footprint_by_reference("#b1-ground") + &ground("b1-ground")),
+        ),
+        &building("b2", &footprint_by_reference("#b1-ground")),
+    ]);
+    let read = read_document(&document, "Building");
+    // The column holds every link of the property, followed or not.
+    assert_eq!(
+        read.strings("@href"),
+        [Some("b1-ground".to_string()), Some("b1-ground".to_string())]
+    );
+    let footprints = read.geometries("lod0FootPrint");
+    assert!(footprints[0].is_some());
+    assert!(
+        footprints[1].is_none(),
+        "the geometry is null where the link is"
+    );
+}
+
+#[test]
+fn a_link_out_of_the_feature_without_a_column_for_it_is_a_feature_error() {
+    // The schema (from a scan that saw no such link) can't hold it.
+    use std::collections::HashMap;
+
+    use arrow_schema::{DataType, Field};
+    let document =
+        gml::citygml2_city_model(&[&building("b2", &footprint_by_reference("#elsewhere"))]);
+    let schema = crate::support::schema_of(vec![
+        Field::new("lod0FootPrint", DataType::Binary, true).with_metadata(HashMap::from([(
+            "ARROW:extension:name".to_string(),
+            "geoarrow.wkb".to_string(),
+        )])),
+    ]);
+    let failed = match read(
+        sources(&document),
+        "Building",
+        Some(schema),
+        &ReadOptions::default(),
+    ) {
+        Err(_) => true,
+        Ok(reader) => reader.into_iter().any(|batch| batch.is_err()),
+    };
+    assert!(failed, "a link the schema has no column for");
+}
+
+#[test]
 fn a_reference_into_another_building_is_a_geometry_error() {
     // References are followed within the feature only (OGC's shared walls
     // point into the neighbour).
@@ -183,4 +360,156 @@ fn building_parts_resolve_their_own_references() {
             &format!("MULTIPOLYGON Z ({WALL_WKT})"),
         );
     }
+}
+
+// ---- implicit geometry ------------------------------------------------------
+
+/// A tree placed by an implicit geometry: the template inline (with its
+/// `gml:id`) or by reference, a matrix and a reference point in EPSG:2177,
+/// which the feature's `boundedBy` gives.
+fn tree(id: &str, template: &str) -> String {
+    format!(
+        "<veg:SolitaryVegetationObject gml:id=\"{id}\">\
+         <gml:boundedBy><gml:Envelope srsName=\"urn:ogc:def:crs:EPSG::2177\" srsDimension=\"3\">\
+         <gml:lowerCorner>5808400 6427300 50</gml:lowerCorner>\
+         <gml:upperCorner>5808500 6427400 60</gml:upperCorner></gml:Envelope></gml:boundedBy>\
+         <veg:lod2ImplicitRepresentation><core:ImplicitGeometry>\
+         <core:transformationMatrix>2 0 0 0 0 2 0 0 0 0 2 0 0 0 0 1</core:transformationMatrix>\
+         {template}\
+         <core:referencePoint><gml:Point><gml:pos srsDimension=\"3\">5808404.5 6427315.8 57.6</gml:pos>\
+         </gml:Point></core:referencePoint>\
+         </core:ImplicitGeometry></veg:lod2ImplicitRepresentation></veg:SolitaryVegetationObject>"
+    )
+}
+
+const CROWN: &str = "<core:relativeGMLGeometry><gml:MultiSurface gml:id=\"crown\">\
+     <gml:surfaceMember><gml:Polygon><gml:exterior><gml:LinearRing>\
+     <gml:posList srsDimension=\"3\">0 0 0 1 0 0 1 2 0 0 0 0</gml:posList>\
+     </gml:LinearRing></gml:exterior></gml:Polygon></gml:surfaceMember>\
+     </gml:MultiSurface></core:relativeGMLGeometry>";
+const CROWN_WKT: &str = "MULTIPOLYGON Z (((0 0 0,1 0 0,1 2 0,0 0 0)))";
+
+/// The second tree reuses the first one's template.
+fn trees() -> String {
+    gml::citygml2_city_model(&[
+        &tree("t1", CROWN),
+        &tree("t2", "<core:relativeGMLGeometry xlink:href=\"#crown\"/>"),
+    ])
+}
+
+fn layer_of_trees(options: &ReadOptions) -> crate::support::Read {
+    read_with(&trees(), "SolitaryVegetationObject", None, options)
+}
+
+#[test]
+fn a_template_is_read_in_its_local_coordinates() {
+    // EPSG:2177 is northing first and the URN promises it, so the reference
+    // point is swapped; the template inherits no srsName and is never swapped.
+    let read = layer_of_trees(&ReadOptions::default());
+    let templates = read.geometries("relativeGMLGeometry");
+    assert_wkt(templates[0].as_ref().expect("the template"), CROWN_WKT);
+    assert!(templates[1].is_none(), "the second tree has only the link");
+    let points = read.geometries("referencePoint");
+    assert_wkt(
+        points[0].as_ref().expect("a point"),
+        "POINT Z (6427315.8 5808404.5 57.6)",
+    );
+}
+
+#[test]
+fn a_template_has_no_crs_and_is_not_reprojected() {
+    let read = layer_of_trees(&ReadOptions::default());
+    let crs = |column: &str| {
+        read.field(column)
+            .metadata()
+            .get("ARROW:extension:metadata")
+            .cloned()
+            .unwrap_or_default()
+    };
+    assert!(
+        !crs("relativeGMLGeometry").contains("crs"),
+        "{}",
+        crs("relativeGMLGeometry")
+    );
+    assert!(
+        crs("referencePoint").contains("2177"),
+        "{}",
+        crs("referencePoint")
+    );
+
+    let mut converting = ReadOptions::default();
+    converting.geometry.target_crs = Some("EPSG:4326".into());
+    let read = layer_of_trees(&converting);
+    assert_wkt(
+        read.geometries("relativeGMLGeometry")[0]
+            .as_ref()
+            .expect("the template"),
+        CROWN_WKT,
+    );
+    let point = read.geometries("referencePoint")[0]
+        .clone()
+        .expect("a point");
+    let lon = point.first_vertex().expect("a vertex")[0];
+    assert!(
+        (16.0..18.0).contains(&lon),
+        "the point is converted: {point}"
+    );
+}
+
+#[test]
+fn a_shared_template_is_joined_by_its_id() {
+    // The tree that reuses a template keeps the link, without its `#`; the
+    // tree that holds it gives the template's id.
+    let read = layer_of_trees(&ReadOptions::default());
+    assert_eq!(read.strings("@href"), [None, Some("crown".to_string())]);
+    assert_eq!(
+        read.strings("relativeGMLGeometry.@id"),
+        [Some("crown".to_string()), None]
+    );
+}
+
+#[test]
+fn a_template_is_no_part_of_the_extent() {
+    let scan = xeibe_arrow::scan(sources(&trees()), ScanExtent::Full, &ReadOptions::default())
+        .expect("a scan");
+    let layer = &scan.layers()[0];
+    let [min_x, min_y, _, _] = layer.extent.expect("an extent");
+    assert!(min_x > 1e6 && min_y > 1e6, "{:?}", layer.extent);
+}
+
+#[test]
+fn the_settings_give_the_reference_point_a_crs_and_the_template_none() {
+    // A read with them needs no sample of the data: the template's CRS is
+    // none by design, not unknown.
+    let scan = xeibe_arrow::scan(sources(&trees()), ScanExtent::Full, &ReadOptions::default())
+        .expect("a scan");
+    let settings = scan.to_settings().expect("settings");
+    let layer = settings.layers.values().next().expect("a layer");
+    let crs = |column: &str| match &layer[column] {
+        xeibe_arrow::ColumnSpec::Detailed { crs, .. } => crs.clone(),
+        xeibe_arrow::ColumnSpec::Type(_) => None,
+    };
+    assert_eq!(
+        crs("referencePoint").as_deref(),
+        Some("urn:ogc:def:crs:EPSG::2177")
+    );
+    assert_eq!(crs("relativeGMLGeometry"), None);
+
+    let schema = settings
+        .schema("SolitaryVegetationObject")
+        .expect("a schema");
+    let read = read_with(
+        &trees(),
+        "SolitaryVegetationObject",
+        Some(schema),
+        &ReadOptions::default(),
+    );
+    let has_crs = |column: &str| {
+        read.field(column)
+            .metadata()
+            .get("ARROW:extension:metadata")
+            .is_some_and(|metadata| metadata.contains("\"crs\""))
+    };
+    assert!(has_crs("referencePoint"));
+    assert!(!has_crs("relativeGMLGeometry"));
 }

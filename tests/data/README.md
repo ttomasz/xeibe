@@ -10,6 +10,14 @@ Small samples committed to the repository.
 - **`samples.toml`** – the curated list (source, selection rules, what each sample
   covers, reviewed licence, axis order and the evidence for it). Edit this, then rebuild.
 - **`samples.json`** – machine-readable manifest, generated together with `BOM.md`.
+  Samples with `group = "citygml"` in `samples.toml` are listed under `"citygml"`
+  instead of `"samples"`: the CityGML excerpts (Polish GUGiK/GEOPOZ, NRW, KIT,
+  Ingolstadt, Helsinki, Espoo, Luxembourg, PLATEAU, Montréal) are not read by the
+  crates yet, so the suites that run over every sample don't see them. Two of them
+  (Montréal) have no srsName and therefore no `axis_order`. Extraction can `trim`
+  long child lists (a TIN's `trianglePatches`), and CityModel-level appearances are
+  pruned to the texture targets inside the kept features; both are recorded as
+  modifications in the BOM.
 - `samples/**` – the extracted samples; `*.gdal.txt` next to each is GDAL 3.13's
   `ogrinfo -al` output (GDAL's *interpretation*, not ground truth — see the axis-order
   check in the BOM).

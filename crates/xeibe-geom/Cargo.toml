@@ -13,6 +13,7 @@ publish.workspace = true
 [dependencies]
 xeibe-core.workspace = true
 xeibe-crs.workspace = true
+xeibe-reproject.workspace = true
 geo-traits.workspace = true
 fast-float2.workspace = true
 serde.workspace = true

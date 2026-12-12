@@ -99,3 +99,23 @@ fn every_synthetic_layer_is_found_by_a_scan() {
         [(LAYER.to_string(), 20), (OTHER_LAYER.to_string(), 5)]
     );
 }
+
+#[test]
+fn a_solid_by_reference_reads_as_the_faces_it_points_at() {
+    let synth = Synth::new(
+        3,
+        Shape::SolidByReference {
+            faces: 4,
+            vertices: 5,
+        },
+    );
+    let read = read_document(&synth.document(), LAYER);
+    let solids = read.geometries("geometry");
+    let faces = read.geometries("faces");
+    for (solid, faces) in solids.iter().zip(&faces) {
+        let solid = solid.as_ref().expect("a solid, every reference followed");
+        let faces = faces.as_ref().expect("the faces");
+        assert_eq!(solid.to_string(), faces.to_string(), "the same polygons");
+        assert!(solid.to_string().starts_with("MULTIPOLYGON"));
+    }
+}

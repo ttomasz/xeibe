@@ -1,0 +1,96 @@
+Metadata:
+  NAME=LoD2_32_449_5720_1_NW
+
+Layer name: Building
+Geometry: 3D Multi Line String
+Feature Count: 2
+Extent: (449456.374000, 5720793.410000) - (449507.611000, 5720877.007000)
+Layer SRS WKT:
+PROJCRS["ETRS89 / UTM zone 32N",
+    BASEGEOGCRS["ETRS89",
+        DATUM["European Terrestrial Reference System 1989",
+            ELLIPSOID["GRS 1980",6378137,298.257222101,
+                LENGTHUNIT["metre",1]]],
+        PRIMEM["Greenwich",0,
+            ANGLEUNIT["degree",0.0174532925199433]],
+        ID["EPSG",4258]],
+    CONVERSION["UTM zone 32N",
+        METHOD["Transverse Mercator",
+            ID["EPSG",9807]],
+        PARAMETER["Latitude of natural origin",0,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8801]],
+        PARAMETER["Longitude of natural origin",9,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8802]],
+        PARAMETER["Scale factor at natural origin",0.9996,
+            SCALEUNIT["unity",1],
+            ID["EPSG",8805]],
+        PARAMETER["False easting",500000,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8806]],
+        PARAMETER["False northing",0,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8807]]],
+    CS[Cartesian,2],
+        AXIS["easting",east,
+            ORDER[1],
+            LENGTHUNIT["metre",1]],
+        AXIS["northing",north,
+            ORDER[2],
+            LENGTHUNIT["metre",1]],
+    ID["EPSG",25832]]
+Data axis to CRS axis mapping: 1,2
+gml_id: String (0.0) NOT NULL
+creationDate: Date
+informationSystem: String (66.0)
+name: String (16.0)
+Gemeindeschluessel: String (8.0)
+DatenquelleDachhoehe: IntegerList (0.0)
+Geometrietyp2DReferenz: Integer (0.0)
+DatenquelleLage: IntegerList (0.0)
+DatenquelleBodenhoehe: IntegerList (0.0)
+Grundrissaktualitaet: Date
+function: String (10.0)
+roofType: Integer (0.0)
+measuredHeight: Real (0.0)
+measuredHeight_uom: String (13.0)
+consistsOfBuildingPart|BuildingPart|creationDate: Date
+consistsOfBuildingPart|BuildingPart|roofType: IntegerList (0.0)
+consistsOfBuildingPart|BuildingPart|measuredHeight: RealList (0.0)
+consistsOfBuildingPart|BuildingPart|measuredHeight_uom: StringList (0.0)
+OGRFeature(Building):0
+  gml_id (String) = DENW11AL0000702g
+  creationDate (Date) = 2026/02/17
+  informationSystem (String) = http://repository.gdi-de.org/schemas/adv/citygml/fdv/art.htm#_9100
+  name (String) = DENW11AL0000702g
+  Gemeindeschluessel (String) = 05974016
+  DatenquelleDachhoehe (IntegerList) = (1:1000)
+  Geometrietyp2DReferenz (Integer) = 3000
+  DatenquelleLage (IntegerList) = (1:1000)
+  DatenquelleBodenhoehe (IntegerList) = (1:1100)
+  Grundrissaktualitaet (Date) = 2025/07/01
+  function (String) = 31001_2460
+  roofType (Integer) = 1000
+  measuredHeight (Real) = 2.38
+  measuredHeight_uom (String) = urn:adv:uom:m
+  MULTILINESTRING Z ((449456.374 5720877.007 89.769,449458.154 5720871.756 90.406,449462.063 5720873.084 89.841,449460.944 5720876.375 89.702,449456.374 5720877.007 89.769))
+
+OGRFeature(Building):1
+  gml_id (String) = DENW11AL0000701V
+  creationDate (Date) = 2026/02/17
+  informationSystem (String) = http://repository.gdi-de.org/schemas/adv/citygml/fdv/art.htm#_9100
+  name (String) = DENW11AL0000701V
+  Gemeindeschluessel (String) = 05974016
+  DatenquelleDachhoehe (IntegerList) = (2:1000,1000)
+  Geometrietyp2DReferenz (Integer) = 3000
+  DatenquelleLage (IntegerList) = (2:1000,1000)
+  DatenquelleBodenhoehe (IntegerList) = (2:1100,1100)
+  Grundrissaktualitaet (Date) = 2025/07/01
+  function (String) = 31001_2460
+  consistsOfBuildingPart|BuildingPart|creationDate (Date) = 2026/02/17
+  consistsOfBuildingPart|BuildingPart|roofType (IntegerList) = (2:1000,1000)
+  consistsOfBuildingPart|BuildingPart|measuredHeight (RealList) = (2:2.574,2.487)
+  consistsOfBuildingPart|BuildingPart|measuredHeight_uom (StringList) = (2:urn:adv:uom:m,urn:adv:uom:m)
+  MULTILINESTRING Z ((449506.803 5720796.436 90.618,449504.447 5720795.563 90.59,449505.253 5720793.41 90.647,449507.611 5720794.294 90.597,449506.803 5720796.436 90.618))
+

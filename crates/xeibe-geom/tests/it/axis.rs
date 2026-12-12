@@ -279,6 +279,31 @@ fn auto_uses_the_range_check_when_it_is_decisive() {
 }
 
 #[test]
+fn auto_uses_the_range_check_for_a_projected_crs() {
+    // Poznań's 3D model: `urn:ogc:def:crs:EPSG::2177` (PL-2000 zone 6,
+    // northing first) written easting first. Zone 6's eastings start with
+    // 6 500 000 ± 110 km and its northings run 5.4–6.2 million, so only the
+    // reading as written fits the area of use, through the CRS's projection.
+    let evidence = AxisEvidence {
+        sampled_bbox: Some([6_418_000.0, 5_806_000.0, 6_431_000.0, 5_814_000.0]),
+        samples: 50,
+        ..AxisEvidence::default()
+    };
+    let decision = decide(
+        &key("urn:ogc:def:crs:EPSG::2177", Dialect::Gml3),
+        &evidence,
+        &AxisContext::default(),
+        &options(AxisOrderMode::Auto),
+    );
+    assert!(!decision.swap, "{}", decision.reason);
+    assert!(decision.reason.contains("EPSG:2177"), "{}", decision.reason);
+    assert!(
+        !decision.conflicts.is_empty(),
+        "the URN's order disagreed, which must be reported"
+    );
+}
+
+#[test]
 fn auto_falls_back_when_the_range_check_cannot_decide() {
     // EPSG:2180 eastings and northings overlap, so both readings fall inside
     // Poland; the fallback (CrsHeuristic) decides.
@@ -322,6 +347,62 @@ fn auto_knows_the_fme_quirk() {
             &options(AxisOrderMode::Auto),
         )
         .swap
+    );
+}
+
+#[test]
+fn auto_knows_the_gugik_3d_quirk() {
+    // GUGiK's CityGML building models write x/y under a compound URN of
+    // EPSG:2180 and a height system. Both readings of Polish data usually
+    // fall inside Poland, so only the fingerprint can tell.
+    let citygml = AxisContext {
+        producer: Some(
+            "http://www.opengis.net/citygml/2.0 http://www.opengis.net/citygml/building/2.0 \
+             http://www.opengis.net/gml"
+                .into(),
+        ),
+        ..AxisContext::default()
+    };
+    let opole = AxisEvidence {
+        sampled_bbox: Some([418269.34, 314460.51, 418315.71, 314485.3]),
+        samples: 20,
+        ..AxisEvidence::default()
+    };
+    for srs in [
+        "urn:ogc:def:crs,crs:EPSG::2180,crs:PL-KRON86-NH",
+        "urn:ogc:def:crs,crs:EPSG::2180,crs:PL-EVRF2007-NH",
+        "urn:ogc:def:crs,crs:EPSG::2180,crs:EPSG::9651",
+    ] {
+        let decision = decide(
+            &key(srs, Dialect::Gml3),
+            &opole,
+            &citygml,
+            &options(AxisOrderMode::Auto),
+        );
+        assert!(!decision.swap, "{srs}: {}", decision.reason);
+        assert!(decision.reason.contains("GUGiK"), "{}", decision.reason);
+    }
+
+    // Not CityGML, or another CRS: the URN keeps its authority order.
+    let srs = "urn:ogc:def:crs,crs:EPSG::2180,crs:EPSG::9651";
+    assert!(
+        decide(
+            &key(srs, Dialect::Gml3),
+            &opole,
+            &AxisContext::default(),
+            &options(AxisOrderMode::Auto),
+        )
+        .swap
+    );
+    assert!(
+        decide(
+            &key("urn:ogc:def:crs:EPSG::2180", Dialect::Gml3),
+            &opole,
+            &citygml,
+            &options(AxisOrderMode::Auto),
+        )
+        .swap,
+        "a plain URN is not the fingerprint"
     );
 }
 

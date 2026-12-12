@@ -57,8 +57,11 @@ collection of `features` features of the layer `app:Building`, each with:
 
 The geometry's `Shape` is a point, a line string of `vertices` positions, a
 polygon of `vertices` positions with `holes` rings of 8, a multi-surface of
-`parts` such polygons, or a circle in one `gml:ArcString` (a
-`CurvePolygon`). Coordinates are EPSG:2180 metres with two decimals, as in
+`parts` such polygons, a circle in one `gml:ArcString` (a
+`CurvePolygon`), or a `gml:Solid` whose `faces` faces are
+`surfaceMember xlink:href`s to polygons of `vertices` written in another
+property of the feature (`app:faces`), as CityGML's building solids point at
+their wall and roof surfaces. Coordinates are EPSG:2180 metres with two decimals, as in
 PRG and BDOT10k, and the srsName is `urn:ogc:def:crs:EPSG::2180`, so every
 position is swapped from northing–easting. With `other_layer_every`, a short
 `app:Road` follows every so many buildings, which a read of `Building`
@@ -81,6 +84,7 @@ the benchmarks measure a correct read.
 | `xeibe-arrow` | `scan` | A full scan of 12.5 MB (10,000 polygons of 32 vertices, a road after every tenth) on one thread and on all | bytes |
 | | `read` | Reads of the same: a sampled schema, a given one, WKB, only the geometry column (projection), converted to EPSG:4258 | bytes |
 | | `read_points` | 25,000 points with ten extra properties, 19 MB: attribute-heavy | bytes |
+| | `read_solids` | 5,000 solids of 15 faces given by reference, 28 MB, read with what the scan saved (as `xeibe gml convert --settings`: no sample first); the solids alone; the scan, which follows the same references | bytes |
 | `xeibe-export` | `parquet` | `ParquetWriter` on 20,000 polygons, native and WKB, with and without the bbox column | bytes in memory |
 | | `ipc` | `IpcWriter` on the same | bytes in memory |
 | `xeibe-reproject` | `convert_xy` | 10,000 points: TM and its inverse, Web Mercator, LAEA, LCC, PL-1992 to UTM 34N across datums, WGS 84 to ETRS89 with the operation chosen for each point | points |

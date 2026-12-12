@@ -30,6 +30,29 @@ url = "https://www.govdata.de/dl-de/by-2-0"
 name = "Nutzungsbestimmungen für die Bereitstellung von Geodaten des Bundes (GeoNutzV)"
 url = "https://www.gesetze-im-internet.de/geonutzv/"
 
+[licences.cc-by-sa-4]
+name = "Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) – excerpts stay under this licence"
+url = "https://creativecommons.org/licenses/by-sa/4.0/"
+
+[licences.cc0-1]
+name = "Creative Commons CC0 1.0 Universal (public domain dedication)"
+url = "https://creativecommons.org/publicdomain/zero/1.0/"
+
+[licences.dl-de-zero-2]
+name = "Datenlizenz Deutschland – Zero – Version 2.0 (dl-de/zero-2-0)"
+url = "https://www.govdata.de/dl-de/zero-2-0"
+
+# Japan's Public Data License: MLIT's PLATEAU site policy states that content under it may
+# also be used under CC BY 4.0 (and ODC-BY/ODbL); copyright of the 3D city models is the
+# municipality's. Source must be cited and processing stated.
+[licences.pdl-1]
+name = "公共データ利用規約（第1.0版） Public Data License 1.0 (PDL1.0), which MLIT also grants as CC BY 4.0"
+url = "https://www.mlit.go.jp/plateau/site-policy/"
+
+[licences.kit-unrestricted]
+name = "KIT IAI CityGML examples – \"for unrestricted use\", source to be cited in publications"
+url = "https://www.citygmlwiki.org/index.php?title=KIT_CityGML_Examples"
+
 [licences.sitg-open]
 name = "SITG – conditions générales d'utilisation des données et produits du SITG en libre accès (version of 19 May 2026; level A open data; source and modifications must be stated, § 5.3)"
 url = "https://opendata.swiss/en/terms-of-use#terms_open"
@@ -167,7 +190,317 @@ licence = "dl-de-by-2"
 licence_evidence = "data.europa.eu distribution licence: http://dcat-ap.de/def/licenses/dl-by-de/2.0"
 attribution = "Landesstraßenbaubehörde Sachsen-Anhalt (LSBB); Datenlizenz Deutschland – Namensnennung – Version 2.0 (https://www.govdata.de/dl-de/by-2-0); Datensatz INSPIRE ST Statistical Units Road Construction Administration (https://data.europa.eu/data/datasets/ae62d669-6cb7-425a-88ae-8f244dd3db71); Daten geändert (Auszug)"
 
+# ---------------------------------------------------------------- CityGML (scripts/corpus/fetch_gugik_3d.py, fetch_citygml.py)
+[[sample]]
+name = "pl-geopoz-poznan-citygml2-buildings"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "x/y"  # verified by scripts/corpus/axis_evidence.py
+axis_places = [{ layer = "pl_powiaty", code = "3064", why = "exported from the City of Poznań's 3D model (sip.poznan.pl/model3d) with a polygon in the city centre (request_summary.txt in the zip)" }]
+file = "samples/pl/geopoz-poznan-citygml2-buildings.gml"
+source = "example_data/downloads/dane.gov.pl/sip.poznan.pl/model3d_poznan_centrum_FME_5A451662.zip"
+member = "FILECOPY_1/EXPORT/export.gml"
+rules = ["layer=Building;contains=lod2Solid;max_bytes=32000;count=2", "layer=Building;contains=lod1Solid;max_bytes=20000;count=1"]
+covers = ["CityGML 2.0 (default namespace, no core: prefix), virtualcitySYSTEMS exporter",
+          "bldg:lod2Solid whose surfaceMembers are xlink:href to polygons in bldg:boundedBy (Wall/Roof/GroundSurface)",
+          "bldg:lod1Solid inline", "gen:genericAttributeSet with nested string/int/double/date attributes",
+          "srsName urn:ogc:def:crs:EPSG::2177 (northing first in EPSG) written easting first", "3D posList (srsDimension=3)"]
+publisher = "Zarząd Geodezji i Katastru Miejskiego GEOPOZ w Poznaniu"
+dataset = "Model 3D miasta Poznania (System Informacji Przestrzennej Miasta Poznania)"
+dataset_url = "https://dane.gov.pl/en/dataset/9156/resource/108875,model-3d-miasta-poznania/table"
+licence = "cc-by-4"
+licence_evidence = "dane.gov.pl dataset 9156: license_condition_default_cc40 (CC BY 4.0); GEOPOZ re-use terms https://bip.geopoz.poznan.pl/gpb/ponowne-wykorzystywanie/1788,Ponowne-wykorzystywanie-informacji-sektora-publicznego.html: name ZGiKM GEOPOZ in full, give the dates of creation and retrieval, note processing"
+attribution = "Zarząd Geodezji i Katastru Miejskiego GEOPOZ w Poznaniu, Model 3D miasta Poznania (data created 2018-10-04 to 2019-01-07, retrieved 2026-11-07 from https://sip.poznan.pl/model3d/), CC BY 4.0; processed: excerpt of 3 buildings"
+
+[[sample]]
+name = "pl-geopoz-poznan-citygml2-implicit-trees"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "x/y"  # verified by scripts/corpus/axis_evidence.py
+axis_places = [{ layer = "pl_powiaty", code = "3064", why = "exported from the City of Poznań's 3D model (sip.poznan.pl/model3d) with a polygon in the city centre (request_summary.txt in the zip)" }]
+file = "samples/pl/geopoz-poznan-citygml2-implicit-trees.gml"
+source = "example_data/downloads/dane.gov.pl/sip.poznan.pl/model3d_poznan_centrum_FME_5A451662.zip"
+member = "FILECOPY_1/EXPORT/export.gml"
+rules = ["layer=SolitaryVegetationObject;count=2"]
+trim = { MultiSurface = 6 }
+covers = ["veg:SolitaryVegetationObject with core:ImplicitGeometry (transformationMatrix, referencePoint)",
+          "relativeGMLGeometry inline in one tree and xlink:href to that template in the other",
+          "the template's MultiSurface trimmed to its first 6 surfaceMembers"]
+publisher = "Zarząd Geodezji i Katastru Miejskiego GEOPOZ w Poznaniu"
+dataset = "Model 3D miasta Poznania (System Informacji Przestrzennej Miasta Poznania)"
+dataset_url = "https://dane.gov.pl/en/dataset/9156/resource/108875,model-3d-miasta-poznania/table"
+licence = "cc-by-4"
+licence_evidence = "dane.gov.pl dataset 9156: license_condition_default_cc40 (CC BY 4.0); GEOPOZ re-use terms https://bip.geopoz.poznan.pl/gpb/ponowne-wykorzystywanie/1788,Ponowne-wykorzystywanie-informacji-sektora-publicznego.html: name ZGiKM GEOPOZ in full, give the dates of creation and retrieval, note processing"
+attribution = "Zarząd Geodezji i Katastru Miejskiego GEOPOZ w Poznaniu, Model 3D miasta Poznania (retrieved 2026-11-07 from https://sip.poznan.pl/model3d/), CC BY 4.0; processed: excerpt of 2 trees, template geometry shortened"
+
+[[sample]]
+name = "pl-gugik-citygml2-lod2-2017"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "x/y"  # verified by scripts/corpus/axis_evidence.py
+axis_places = [{ layer = "pl_powiaty", code = "1661", why = "file Modele_3D/1661_M-33-48-D-c-4-1.gml of GUGiK's LoD2 package for powiat 1661 (Opole)" }]
+file = "samples/pl/gugik-citygml2-lod2-opole.gml"
+source = "example_data/downloads/geoportal.gov.pl/opendata.geoportal.gov.pl/gugik-3d_lod2-2017_1661.zip"
+member = "Modele_3D/1661_M-33-48-D-c-4-1.gml"
+rules = ["max_bytes=30000;count=2"]
+covers = ["CityGML 2.0 with core: prefix, gml:pos per vertex",
+          "bldg:lod2Solid of xlink:href members into bldg:boundedBy surfaces",
+          "compound srsName urn:ogc:def:crs,crs:EPSG::2180,crs:PL-KRON86-NH (non-EPSG height part) written x/y"]
+publisher = "Główny Urząd Geodezji i Kartografii (GUGiK)"
+dataset = "Modele 3D budynków LoD2 (2017)"
+dataset_url = "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/"
+licence = "pzgik"
+licence_evidence = "official material, not subject to copyright; the ModeleBudynkow3D WMS GetFeatureInfo answer that lists the file states CC BY 4.0, and the product page says 'dostępne bezpłatnie i możliwe do dowolnego wykorzystania'"
+attribution = "Wykorzystano/opracowano na podstawie materiałów państwowego zasobu geodezyjnego i kartograficznego (GUGiK, Modele 3D budynków LoD2)"
+
+[[sample]]
+name = "pl-gugik-citygml2-lod1-2024"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "x/y"  # verified by scripts/corpus/axis_evidence.py
+axis_places = [{ layer = "pl_powiaty", code = "2476", why = "file 2476_M-34-62-b-b-3-1.gml of GUGiK's LoD1 package for powiat 2476 (Świętochłowice)" }]
+file = "samples/pl/gugik-citygml2-lod1-swietochlowice.gml"
+source = "example_data/downloads/geoportal.gov.pl/opendata.geoportal.gov.pl/gugik-3d_lod1-2024_2476.zip"
+member = "2476_M-34-62-b-b-3-1.gml"
+rules = ["count=2"]
+covers = ["CityGML 2.0 (default core namespace), bldg:lod1Solid inline with srsName on each gml:Solid",
+          "compound srsName urn:ogc:def:crs,crs:EPSG::2180,crs:EPSG::9651 written x/y", "gen:stringAttribute"]
+publisher = "Główny Urząd Geodezji i Kartografii (GUGiK)"
+dataset = "Modele 3D budynków LoD1 (2024)"
+dataset_url = "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/"
+licence = "pzgik"
+licence_evidence = "official material, not subject to copyright; the ModeleBudynkow3D WMS GetFeatureInfo answer that lists the file states CC BY 4.0, and the product page says 'dostępne bezpłatnie i możliwe do dowolnego wykorzystania'"
+attribution = "Wykorzystano/opracowano na podstawie materiałów państwowego zasobu geodezyjnego i kartograficznego (GUGiK, Modele 3D budynków LoD1)"
+
+[[sample]]
+name = "pl-gugik-citygml2-trees-2023"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "x/y"  # verified by scripts/corpus/axis_evidence.py
+axis_places = [{ layer = "pl_powiaty", code = "0664", why = "file 0664/0664_M-34-47-C-b-4-4-4.gml of GUGiK's tree package for powiat 0664 (Zamość)" }]
+file = "samples/pl/gugik-citygml2-trees-zamosc.gml"
+source = "example_data/downloads/geoportal.gov.pl/opendata.geoportal.gov.pl/gugik-3d_trees-2023_0664.zip"
+member = "0664/0664_M-34-47-C-b-4-4-4.gml"
+rules = ["count=1"]
+covers = ["veg:SolitaryVegetationObject with explicit veg:lod1Geometry (gml:CompositeSurface of ~70 polygons)",
+          "short srsName EPSG:2180 on the geometry, x/y"]
+publisher = "Główny Urząd Geodezji i Kartografii (GUGiK)"
+dataset = "Modele 3D drzew LoD1 (2023)"
+dataset_url = "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-drzew/"
+licence = "pzgik"
+licence_evidence = "official material, not subject to copyright; the ModeleDrzew3D WMS GetFeatureInfo answer that lists the file states CC BY 4.0, and the product page says 'do powszechnego wykorzystania'"
+attribution = "Wykorzystano/opracowano na podstawie materiałów państwowego zasobu geodezyjnego i kartograficznego (GUGiK, Modele 3D drzew)"
+
+[[sample]]
+name = "de-nrw-citygml1-lod2-adv"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "x/y"  # verified by scripts/corpus/axis_evidence.py
+axis_places = [{ layer = "countries", code = "DEU", why = "tile LoD2_32_449_5720 of the 3D building model of North Rhine-Westphalia (Geobasis NRW)" }]
+file = "samples/de/nrw-citygml1-lod2.gml"
+source = "example_data/downloads/opengeodata.nrw.de/www.opengeodata.nrw.de/LoD2_32_449_5720_1_NW.gml"
+rules = ["contains=BuildingPart;max_bytes=40000;count=1", "max_bytes=15000;count=1"]
+covers = ["CityGML 1.0, AdV profile (core: prefix, AdV schemas)",
+          "srsName only on the CityModel's envelope: urn:adv:crs:ETRS89_UTM32*DE_DHHN2016_NH (AdV compound name)",
+          "bldg:BuildingPart (consistsOfBuildingPart)", "bldg:lod2TerrainIntersection (MultiCurve)",
+          "core:externalReference", "ClosureSurface"]
+publisher = "Bezirksregierung Köln, Geobasis NRW"
+dataset = "3D-Gebäudemodell LoD2 NRW"
+dataset_url = "https://data.europa.eu/data/datasets/5d9a8abc-dfd0-4dda-b8fa-165cce4d8065"
+licence = "dl-de-zero-2"
+licence_evidence = "publisher's GovData record (harvested by data.europa.eu, dataset 5d9a8abc-dfd0-4dda-b8fa-165cce4d8065): every distribution, including https://www.opengeodata.nrw.de/produkte/geobasis/3dg/lod2_gml/lod2_gml/, carries http://dcat-ap.de/def/licenses/dl-zero-de/2.0"
+attribution = "Geobasis NRW, 3D-Gebäudemodell LoD2 (dl-de/zero-2-0); excerpt"
+
+[[sample]]
+name = "de-kit-citygml2-energy-ade"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "x/y"  # verified by scripts/corpus/axis_evidence.py (CRS area of use)
+file = "samples/de/kit-fzk-haus-lod2-energy-ade.gml"
+source = "example_data/downloads/citygmlwiki.org/www.citygmlwiki.org/EnergyADE/FZKHouseLoD2-ADE.gml"
+rules = ["per_layer=50"]
+covers = ["CityGML 2.0 Energy ADE 1.0: ADE properties inside bldg:Building and ADE features (energy:Construction, energy:SolidMaterial, energy:Gas) as top-level cityObjectMembers",
+          "xlink:href between top-level features", "srsName urn:adv:crs:ETRS89_UTM32 (AdV name without height)"]
+publisher = "Karlsruhe Institute of Technology (KIT), Institute for Automation and Applied Computer Science (IAI)"
+dataset = "KIT sample files Energy ADE 1.0 (FZKHouse LoD2)"
+dataset_url = "https://www.citygmlwiki.org/index.php?title=KIT_Sample_files_Energy_ADE"
+licence = "kit-unrestricted"
+licence_evidence = "citygmlwiki.org KIT example pages: 'These examples are made by the Institute for Automation and Applied Computer Science (IAI) at the Karlsruhe Institute of Technology (KIT), and are for unrestricted use. If you use these examples for publications, please provide the following source'"
+attribution = "Institute for Automation and Applied Computer Science (IAI) / Karlsruhe Institute of Technology (KIT)"
+
+[[sample]]
+name = "de-ingolstadt-citygml3-lod3"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "x/y"  # verified by scripts/corpus/axis_evidence.py
+axis_places = [{ layer = "countries", code = "DEU", why = "TUM's LoD3 models of the road spaces of Ingolstadt's inner city" }]
+file = "samples/de/ingolstadt-citygml3-lod3-building.gml"
+source = "example_data/downloads/github.com/savenow_lod3-road-space-models/lod3_building_models__v3.gml"
+rules = ["contains=WindowSurface;max_bytes=80000;count=1"]
+covers = ["CityGML 3.0 (core/bldg/con 3.0 namespaces)", "con:WallSurface with con:fillingSurface (con:WindowSurface, con:DoorSurface)",
+          "bldg:BuildingInstallation", "LoD3 MultiSurfaces with interior rings", "srsName EPSG:25832, 3D",
+          "gml:id values that start with a digit (not NCNames: schema-invalid, as published)"]
+publisher = "Technical University of Munich (TUM), Chair of Geoinformatics (lod3-road-space-models)"
+dataset = "Semantic 3D road space models of Ingolstadt, LoD3 buildings (CityGML 3.0)"
+dataset_url = "https://github.com/savenow/lod3-road-space-models"
+licence = "cc-by-sa-4"
+licence_evidence = "models/building/lod3/LICENSE in the repository (commit 19478a01c705) is CC BY-SA 4.0; README: 'License: CC BY-SA 4.0' for models/building/lod3"
+attribution = "TUM Chair of Geoinformatics, LoD3 road space models of Ingolstadt (https://github.com/savenow/lod3-road-space-models), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); excerpt of one building"
+
+[[sample]]
+name = "fi-helsinki-citygml2-drf-urn"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "x/y"  # verified by scripts/corpus/axis_evidence.py
+axis_places = [{ layer = "countries", code = "FIN", why = "City of Helsinki 3D city model, Kalasatama district" }]
+file = "samples/fi/helsinki-citygml2-building-bridge.gml"
+source = "example_data/downloads/hri.fi/3d.hel.ninja/Helsinki3D_CityGML_Kalasatama_20190326.zip"
+member = "Helsinki3D_CityGML_Kalasatama_20190326.gml"
+rules = ["layer=Building;contains=lod2Solid;max_bytes=30000;count=1", "layer=Bridge;max_bytes=40000;count=1"]
+covers = ["srsName urn:ogc:drf:crs:EPSG::3879 – a misspelt URN (drf for def)",
+          "EPSG:3879 is northing first; coordinates written easting first (with the 25 zone prefix)",
+          "brid:Bridge (lod1MultiSurface) next to bldg:Building (lod2Solid)", "xAL address", "CityGML 2.0"]
+publisher = "Helsingin kaupunki (City of Helsinki)"
+dataset = "Helsingin 3D-kaupunkimalli (Helsinki 3D city model), CityGML Kalasatama 2019-03-26"
+dataset_url = "https://hri.fi/data/en_GB/dataset/helsingin-3d-kaupunkimalli"
+licence = "cc-by-4"
+licence_evidence = "Helsinki Region Infoshare dataset helsingin-3d-kaupunkimalli: license_id CC-BY-4.0"
+attribution = "Source: City of Helsinki, Helsinki 3D city model (Helsinki Region Infoshare), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); excerpt"
+
+[[sample]]
+name = "lu-act-citygml2-bridge"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "x/y"  # verified by scripts/corpus/axis_evidence.py
+axis_places = [{ layer = "countries", code = "LUX", why = "national bridge models of the Luxembourg cadastre and topography administration (ACT)" },
+               # Luxembourg alone can't tell the readings apart (LUREF's false origin is near its centre).
+               { layer = "admin1", code = "LU-D", why = "file ACT_Erpeldange-sur-Sure_pont_B7_02.gml: a bridge in Erpeldange-sur-Sûre, a commune of the district of Diekirch" }]
+file = "samples/lu/act-citygml2-bridge.gml"
+source = "example_data/downloads/data.public.lu/download.data.public.lu/act2019-lod3-bridges-citygml.zip"
+member = "citygml/ACT_Erpeldange-sur-Sure_pont_B7_02.gml"
+rules = ["count=1"]
+covers = ["brid:Bridge with boundary surfaces", "global app:Appearance (CityModel-level appearanceMember) with app:X3DMaterial targets", "short srsName EPSG:2169 (LUREF)", "CityGML 2.0"]
+publisher = "Administration du cadastre et de la topographie (ACT), Luxembourg"
+dataset = "Modèles 3D des ponts"
+dataset_url = "https://data.public.lu/en/datasets/modeles-3d-des-ponts/"
+licence = "cc0-1"
+licence_evidence = "data.public.lu API (https://data.public.lu/api/1/datasets/modeles-3d-des-ponts/): license cc-zero"
+attribution = "Administration du cadastre et de la topographie (ACT), Modèles 3D des ponts (CC0 1.0); excerpt"
+
+[[sample]]
+name = "jp-plateau-citygml2-bldg-iur"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "y/x"  # verified by scripts/corpus/axis_evidence.py
+axis_places = [{ layer = "countries", code = "JPN", why = "PLATEAU 3D city model of Nagaoka (長岡市, city code 15202), mesh 56381648" }]
+file = "samples/jp/plateau-nagaoka-bldg.gml"
+source = "example_data/downloads/plateau.mlit.go.jp/assets.cms.plateau.reearth.io/15202_nagaoka/56381648_bldg_6697_op.gml"
+rules = ["contains=lod2Solid;max_bytes=30000;count=1", "max_bytes=12000;count=1"]
+covers = ["i-UR ADE 3.1 (uro:) properties inside bldg:Building (uro:buildingIDAttribute, uro:buildingDetailAttribute, uro:bldgDisasterRiskAttribute …)",
+          "lod0RoofEdge, lod1Solid and lod2Solid on one building", "srsName http://www.opengis.net/def/crs/EPSG/0/6697 (JGD2011 + height), lat/lon/h",
+          "PLATEAU product specification 4.1, CityGML 2.0"]
+publisher = "国土交通省 Project PLATEAU; 長岡市 (City of Nagaoka)"
+dataset = "3D都市モデル（Project PLATEAU）長岡市（2024年度）"
+dataset_url = "https://www.mlit.go.jp/plateau/open-data/"
+licence = "pdl-1"
+licence_evidence = "PLATEAU site policy https://www.mlit.go.jp/plateau/site-policy/ §3: content incl. the 3D city models on G空間情報センター under PDL1.0; '（以下「CC BY」）と互換性があります。…利用者がCC BYに従って利用することを許諾します'; copyright of the city models belongs to the municipalities"
+attribution = "出典：3D都市モデル（Project PLATEAU）長岡市（2024年度）（国土交通省, https://www.mlit.go.jp/plateau/open-data/）を加工して作成（建物2棟を抽出）"
+
+[[sample]]
+name = "jp-plateau-citygml2-dem-tin"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "y/x"  # verified by scripts/corpus/axis_evidence.py
+axis_places = [{ layer = "countries", code = "JPN", why = "PLATEAU 3D city model of Nagaoka (長岡市, city code 15202), mesh 563806" }]
+file = "samples/jp/plateau-nagaoka-dem-tin.gml"
+source = "example_data/downloads/plateau.mlit.go.jp/assets.cms.plateau.reearth.io/15202_nagaoka/563806_dem_6697_00_op.gml"
+rules = ["count=1"]
+trim = { trianglePatches = 12 }
+covers = ["dem:ReliefFeature/dem:TINRelief with gml:TriangulatedSurface (GML 3.1.1 trianglePatches/Triangle)",
+          "trimmed to the first 12 of 81,661 triangles", "lat/lon/h in EPSG:6697"]
+publisher = "国土交通省 Project PLATEAU; 長岡市 (City of Nagaoka)"
+dataset = "3D都市モデル（Project PLATEAU）長岡市（2024年度）"
+dataset_url = "https://www.mlit.go.jp/plateau/open-data/"
+licence = "pdl-1"
+licence_evidence = "PLATEAU site policy https://www.mlit.go.jp/plateau/site-policy/ §3: content incl. the 3D city models on G空間情報センター under PDL1.0; '（以下「CC BY」）と互換性があります。…利用者がCC BYに従って利用することを許諾します'; copyright of the city models belongs to the municipalities"
+attribution = "出典：3D都市モデル（Project PLATEAU）長岡市（2024年度）（国土交通省, https://www.mlit.go.jp/plateau/open-data/）を加工して作成（地形の三角形12個を抽出）"
+
+[[sample]]
+name = "jp-plateau-citygml2-tran"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "y/x"  # verified by scripts/corpus/axis_evidence.py
+axis_places = [{ layer = "countries", code = "JPN", why = "PLATEAU 3D city model of Nagaoka (長岡市, city code 15202), mesh 56381610" }]
+file = "samples/jp/plateau-nagaoka-tran.gml"
+source = "example_data/downloads/plateau.mlit.go.jp/assets.cms.plateau.reearth.io/15202_nagaoka/56381610_tran_6697_op.gml"
+rules = ["max_bytes=10000;count=2"]
+covers = ["tran:Road with lod1MultiSurface and class/function/usage code values", "uro: ADE data-quality attributes on the road", "lat/lon/h in EPSG:6697"]
+publisher = "国土交通省 Project PLATEAU; 長岡市 (City of Nagaoka)"
+dataset = "3D都市モデル（Project PLATEAU）長岡市（2024年度）"
+dataset_url = "https://www.mlit.go.jp/plateau/open-data/"
+licence = "pdl-1"
+licence_evidence = "PLATEAU site policy https://www.mlit.go.jp/plateau/site-policy/ §3: content incl. the 3D city models on G空間情報センター under PDL1.0; '（以下「CC BY」）と互換性があります。…利用者がCC BYに従って利用することを許諾します'; copyright of the city models belongs to the municipalities"
+attribution = "出典：3D都市モデル（Project PLATEAU）長岡市（2024年度）（国土交通省, https://www.mlit.go.jp/plateau/open-data/）を加工して作成（道路2件を抽出）"
+
+[[sample]]
+name = "jp-plateau-citygml2-urf-ade-feature"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "y/x"  # verified by scripts/corpus/axis_evidence.py
+axis_places = [{ layer = "countries", code = "JPN", why = "PLATEAU 3D city model of Nagaoka (長岡市, city code 15202), mesh 563806" }]
+file = "samples/jp/plateau-nagaoka-urf.gml"
+source = "example_data/downloads/plateau.mlit.go.jp/assets.cms.plateau.reearth.io/15202_nagaoka/563806_urf_6697_07_op.gml"
+rules = ["max_bytes=15000;count=1"]
+covers = ["an ADE feature type as cityObjectMember: urf:AreaClassification (i-UR urban function 3.1), not a CityGML class",
+          "lod1MultiSurface", "lat/lon/h in EPSG:6697"]
+publisher = "国土交通省 Project PLATEAU; 長岡市 (City of Nagaoka)"
+dataset = "3D都市モデル（Project PLATEAU）長岡市（2024年度）"
+dataset_url = "https://www.mlit.go.jp/plateau/open-data/"
+licence = "pdl-1"
+licence_evidence = "PLATEAU site policy https://www.mlit.go.jp/plateau/site-policy/ §3: content incl. the 3D city models on G空間情報センター under PDL1.0; '（以下「CC BY」）と互換性があります。…利用者がCC BYに従って利用することを許諾します'; copyright of the city models belongs to the municipalities"
+attribution = "出典：3D都市モデル（Project PLATEAU）長岡市（2024年度）（国土交通省, https://www.mlit.go.jp/plateau/open-data/）を加工して作成（区域1件を抽出）"
+
+# Montréal's files carry no srsName at all, so no axis order can be recorded or checked.
+[[sample]]
+name = "ca-montreal-citygml1-textured-no-srs"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+file = "samples/ca/montreal-citygml1-textured-building.gml"
+source = "example_data/downloads/donnees.montreal.ca/donnees.montreal.ca/so072013.zip"
+member = "SO07_2013.gml"
+rules = ["max_bytes=15000;count=2"]
+covers = ["CityGML 1.0 without any srsName", "global app:Appearance (CityModel-level appearanceMember) with app:ParameterizedTexture, imageURI and TexCoordList (pruned to the kept building; image not included)",
+          "gen:doubleAttribute; xsi:schemaLocation omits the generics schema (fails validation)"]
+publisher = "Ville de Montréal"
+dataset = "Maquette numérique – Plateau Mont-Royal – Bâtiments LoD2 avec textures (2013)"
+dataset_url = "https://donnees.montreal.ca/dataset/maquette-numerique-plateau-mont-royal-batiments-lod2-avec-textures"
+licence = "cc-by-4"
+licence_evidence = "donnees.montreal.ca dataset record: license_id cc-by, 'Creative Commons Attribution 4.0 International'"
+attribution = "Ville de Montréal, Maquette numérique Plateau Mont-Royal (données ouvertes, https://donnees.montreal.ca/), CC BY 4.0; extrait modifié (un bâtiment, apparences réduites)"
+
+[[sample]]
+name = "ca-montreal-citygml2-tin-wrong-ns"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+file = "samples/ca/montreal-citygml2-tin.gml"
+source = "example_data/downloads/donnees.montreal.ca/donnees.montreal.ca/tin-2015-hampstead.zip"
+member = "TIN 2015 - Hampstead.gml"
+rules = ["count=1"]
+trim = { trianglePatches = 12 }
+covers = ["dem:TINRelief / gml:TriangulatedSurface, trimmed to the first 12 of 179,338 triangles",
+          "RhinoCity output: wrong module namespaces (http://www.opengis.net/citygml/base/2.0, …/textures/2.0) and no srsName"]
+publisher = "Ville de Montréal"
+dataset = "Modèle numérique de terrain (MNT) 2015 – TIN, Hampstead"
+dataset_url = "https://donnees.montreal.ca/dataset/modele-numerique-de-terrain-mnt"
+licence = "cc-by-4"
+licence_evidence = "donnees.montreal.ca dataset record: license_id cc-by, 'Creative Commons Attribution 4.0 International'"
+attribution = "Ville de Montréal, Modèle numérique de terrain 2015 (données ouvertes, https://donnees.montreal.ca/), CC BY 4.0; extrait modifié (12 triangles)"
+
 # ---------------------------------------------------------------- WFS responses (axis order, versions)
+[[sample]]
+name = "fi-espoo-tekla-wfs110-citygml2"
+group = "citygml"  # samples.json lists it under "citygml", not "samples"
+axis_order = "x/y"  # verified by scripts/corpus/axis_evidence.py
+axis_places = [{ layer = "countries", code = "FIN", why = "City of Espoo's 3D city model WFS" }]
+file = "samples/wfs/fi-espoo-tekla-wfs110-citygml2-buildings.xml"
+source = "example_data/wfs/kartat.espoo.fi/teklaogcweb/wfs.ashx/bldg_building_lod2/getfeature-1.1.0.xml"
+rules = ["count=2"]
+covers = ["CityGML 2.0 bldg:Building served by a WFS 1.1.0 (Tekla) in gml:featureMember",
+          "legacy URL srsName epsg.xml#3879 (northing first in EPSG) written easting first",
+          "local appearances with app:ParameterizedTexture (imageURI to the server) and app:X3DMaterial",
+          "lod2Solid of xlink:href into boundary surfaces, lod2TerrainIntersection, xAL address",
+          "xsi:schemaLocation pointing to the server's DescribeFeatureType, whose schema has another target namespace (fails validation)"]
+publisher = "Espoon kaupunki (City of Espoo)"
+dataset = "Espoon 3D-kaupunkimalli (Espoo 3D city model)"
+dataset_url = "https://hri.fi/data/en_GB/dataset/espoon-3d-kaupunkimalli"
+licence = "cc-by-4"
+licence_evidence = "Helsinki Region Infoshare / avoindata.suomi.fi dataset espoon-3d-kaupunkimalli: license_id CC-BY-4.0"
+attribution = "Source: City of Espoo, Espoo 3D city model (Helsinki Region Infoshare), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); excerpt"
+
 [[sample]]
 name = "pl-gugik-mapserver-addresses-wfs100"
 axis_order = "x/y"  # verified by scripts/corpus/axis_evidence.py

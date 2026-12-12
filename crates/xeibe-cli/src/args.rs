@@ -629,8 +629,10 @@ pub struct ReadArgs {
     ///
     /// For input without an srsName, or with a wrong or unknown one. It
     /// only labels the output: coordinates are not reprojected, and their
-    /// order is still `--axis-order`'s to decide. Accepts every form an
-    /// srsName may have:
+    /// order is still `--axis-order`'s to decide. It replaces the CRS of
+    /// every geometry column, also one a settings file gives (the `crs`
+    /// that `xeibe gml scan -o` writes for each geometry column). Accepts
+    /// every form an srsName may have:
     ///
     ///   EPSG:2180
     ///   urn:ogc:def:crs:EPSG::2180

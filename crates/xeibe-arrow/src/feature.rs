@@ -64,7 +64,7 @@ struct RowState {
 }
 
 /// An element whose start tag was read.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 struct Opened {
     /// The feature is 0.
     depth: usize,
@@ -73,6 +73,11 @@ struct Opened {
     content_start: usize,
     /// A GML array property: its geometries are one Multi value.
     array: bool,
+    /// An implicit geometry's template: local coordinates.
+    template: bool,
+    /// A geometry property's `xlink:href`: where its geometry is when it
+    /// holds none (`docs/geometry.md`, "Geometry by reference").
+    href: Option<String>,
 }
 
 impl RowState {
@@ -141,19 +146,21 @@ impl<'a> FeatureReader<'a> {
         };
         let nodes = [&routes.root];
         let nil = {
-            let (_, attrs) = reader
+            let (name, attrs) = reader
                 .current_start()
                 .ok_or_else(|| xeibe_core::Error::Xml {
                     location: reader.location(),
                     message: "no feature start".into(),
                 })?;
-            self.start(&nodes, &attrs, &mut state)
+            self.start(&nodes, &name.local, &attrs, &mut state)
         };
         let opened = Opened {
             depth: 0,
             nil,
             content_start: reader.position(),
             array: false,
+            template: false,
+            href: None,
         };
         self.content(reader, &nodes, opened, &mut state)?;
         self.commit(state, out, report)
@@ -234,12 +241,26 @@ impl<'a> FeatureReader<'a> {
 
     // ---- elements -----------------------------------------------------------
 
-    /// The start tag of an element that `nodes` match: count the anchors
-    /// among them, then put the attributes. Returns whether it is `xsi:nil`.
-    fn start(&self, nodes: &[&RouteNode], attrs: &Attributes<'_>, state: &mut RowState) -> bool {
+    /// The start tag of an element `name` that `nodes` match: count the
+    /// anchors among them, then put the element's name (`local-name()`) and
+    /// attributes. Returns whether it is `xsi:nil`.
+    fn start(
+        &self,
+        nodes: &[&RouteNode],
+        name: &str,
+        attrs: &Attributes<'_>,
+        state: &mut RowState,
+    ) -> bool {
         for node in nodes {
             if let Some(anchor) = node.anchor {
                 state.counts[anchor] += 1;
+            }
+        }
+        for node in nodes {
+            for target in &node.targets {
+                if target.value == RouteValue::LocalName {
+                    self.put_text(*target, name, state);
+                }
             }
         }
         let mut nil = false;
@@ -284,6 +305,8 @@ impl<'a> FeatureReader<'a> {
             nil,
             content_start,
             array,
+            template,
+            href,
         } = opened;
         let targets = || nodes.iter().flat_map(|node| node.targets.iter().copied());
         if nil {
@@ -339,10 +362,10 @@ impl<'a> FeatureReader<'a> {
                             node.matching_children(&name, &mut matched);
                         }
                         if !matched.is_empty() {
-                            self.start(&matched, &attrs, state);
+                            self.start(&matched, &name.local, &attrs, state);
                         }
                         drop(attrs);
-                        let part = self.geometry(reader, nodes, state)?;
+                        let part = self.geometry(reader, nodes, state, template)?;
                         parts = parts.zip(part).map(|(mut parts, part)| {
                             parts.push(part);
                             parts
@@ -363,13 +386,25 @@ impl<'a> FeatureReader<'a> {
                         }
                         continue;
                     }
-                    let nil = self.start(&matched, &attrs, state);
+                    let nil = self.start(&matched, &name.local, &attrs, state);
+                    let href = if geometry_targets(&matched).next().is_some() {
+                        attrs
+                            .iter_raw()
+                            .find(|(namespace, local, _)| {
+                                *namespace == Some(ns::XLINK) && *local == "href"
+                            })
+                            .map(|(_, _, value)| value.to_string())
+                    } else {
+                        None
+                    };
                     drop(attrs);
                     let opened = Opened {
                         depth: depth + 1,
                         nil,
                         content_start: reader.position(),
                         array: xeibe_geom::parse::is_array_property(&name),
+                        template: xeibe_geom::parse::is_implicit_template(&name),
+                        href,
                     };
                     self.content(reader, &matched, opened, state)?;
                 }
@@ -380,6 +415,32 @@ impl<'a> FeatureReader<'a> {
                 }
                 XmlEvent::End { .. } => break,
                 XmlEvent::Eof => return Err(unexpected_eof(reader).into()),
+            }
+        }
+        if geometries == 0
+            && let Some(href) = href.as_deref()
+        {
+            // A geometry property given only by reference: the geometry it
+            // names in the feature, else (a link out of it) the link column.
+            match state.refs.open_geometry(reader, href)? {
+                Some(mut target) => {
+                    let part = self.geometry(&mut target, nodes, state, template)?;
+                    parts = parts.zip(part).map(|(mut parts, part)| {
+                        parts.push(part);
+                        parts
+                    });
+                }
+                None if !has_href_column(nodes) => {
+                    let column = geometry_targets(nodes).next().map(|target| target.column);
+                    let name =
+                        column.map_or("", |column| self.plan.routes.columns[column].name.as_str());
+                    state.geometry_error.get_or_insert(format!(
+                        "column {name}: geometry given by reference to {href:?}, which names no \
+                         geometry of the feature, and the schema has no column for the link \
+                         (path …/@href)"
+                    ));
+                }
+                None => {}
             }
         }
         if let Some(mut parts) = parts.filter(|parts| !parts.is_empty()) {
@@ -453,11 +514,15 @@ impl<'a> FeatureReader<'a> {
     /// Parse the geometry element whose start the reader has just returned,
     /// inside a property that `nodes` match. `None` if it is a geometry error
     /// (recorded in `state`), or a CRS one of the columns can't take.
+    ///
+    /// An implicit geometry's template (`template`) is in local coordinates:
+    /// it inherits no srsName, is never swapped and is not reprojected.
     fn geometry(
         &self,
         reader: &mut GmlReader<'_>,
         nodes: &[&RouteNode],
         state: &mut RowState,
+        template: bool,
     ) -> crate::Result<Option<Geometry>> {
         let columns = &self.plan.routes.columns;
         let mut targets = geometry_targets(nodes);
@@ -467,10 +532,22 @@ impl<'a> FeatureReader<'a> {
             reader.skip_element()?;
             return Ok(None);
         };
-        let context = ParseContext {
-            srs_name: state.srs_name.clone(),
-            srs_dimension: state.srs_dimension,
-            axis: None,
+        let context = if template {
+            ParseContext {
+                srs_name: None,
+                srs_dimension: state.srs_dimension,
+                axis: Some(xeibe_geom::AxisDecision {
+                    swap: false,
+                    reason: "an implicit geometry's template, in local coordinates".into(),
+                    conflicts: Vec::new(),
+                }),
+            }
+        } else {
+            ParseContext {
+                srs_name: state.srs_name.clone(),
+                srs_dimension: state.srs_dimension,
+                axis: None,
+            }
         };
         match self
             .geometry
@@ -482,6 +559,9 @@ impl<'a> FeatureReader<'a> {
                         warning,
                         Some(state.location.clone()),
                     ));
+                }
+                if template {
+                    return Ok(parsed.geometry);
                 }
                 for target in geometry_targets(nodes) {
                     if let Some(message) =
@@ -692,6 +772,15 @@ impl<'a> FeatureReader<'a> {
 }
 
 /// The geometry targets of the nodes an element matched.
+/// Some node takes the element's `xlink:href`.
+fn has_href_column(nodes: &[&RouteNode]) -> bool {
+    let mut targets = Vec::new();
+    for node in nodes {
+        node.attribute_targets(Some(ns::XLINK), "href", &mut targets);
+    }
+    !targets.is_empty()
+}
+
 fn geometry_targets<'n>(nodes: &'n [&RouteNode]) -> impl Iterator<Item = Target> + 'n {
     nodes
         .iter()

@@ -79,7 +79,9 @@ pub fn read(
 
     // A sample: for the schema, and for `Auto` axis evidence.
     // A given schema's geometry columns need one too when their CRS is to
-    // come from the data.
+    // come from the data: not when it names it (a settings file's `crs`, as
+    // the scan writes it), nor for an implicit geometry's template, which
+    // has none.
     let has_geometry = schema
         .as_ref()
         .is_none_or(|schema| schema.fields().iter().any(|f| reads_geometry(f)));
@@ -88,7 +90,7 @@ pub fn read(
             schema
                 .fields()
                 .iter()
-                .any(|f| is_geometry(f) && !has_crs(f))
+                .any(|f| is_geometry(f) && !has_crs(f) && !is_template_column(f))
         });
     let needs_sample = schema.is_none()
         || (has_geometry && (crs_from_data || needs_axis_evidence(&options.geometry.axis)));
@@ -172,19 +174,32 @@ pub fn read(
             conversions.prepare(Some(srs))?;
         }
     }
-    for field in base.fields() {
+    for (index, field) in base.fields().iter().enumerate() {
         if wanted(field.name()) {
             columns.push(Some(fields.len()));
+            // An implicit geometry's template is in local coordinates: no CRS.
+            let template = layer_schema.routes.get(index).is_some_and(|route| {
+                route.attribute.is_none()
+                    && route
+                        .source_path
+                        .last()
+                        .is_some_and(xeibe_geom::parse::is_implicit_template)
+            });
             let field = match (&schema, &srs) {
-                // A given schema carries no CRS: it comes from the data.
-                (Some(_), Some(srs)) if is_geometry(field) && !has_crs(field) => {
+                // A given schema without a CRS takes the data's; `crs_override`
+                // replaces any.
+                (Some(_), Some(srs))
+                    if is_geometry(field)
+                        && (!has_crs(field) || options.geometry.crs_override.is_some())
+                        && !template =>
+                {
                     with_crs(field, srs)?
                 }
                 _ => field.as_ref().clone(),
             };
             // Converted geometries are in the target CRS, whatever the schema says.
             let field = match &options.geometry.target_crs {
-                Some(target) if is_geometry(&field) => with_crs(&field, target)?,
+                Some(target) if is_geometry(&field) && !template => with_crs(&field, target)?,
                 _ => field,
             };
             fields.push(field);
@@ -424,7 +439,7 @@ fn has_crs(field: &Field) -> bool {
 /// The geometry field with the CRS of `srs`: PROJJSON for an EPSG code or a
 /// compound of them, else `authority:code`, else the srsName as written (as
 /// the rule engine writes it for inferred schemas).
-fn with_crs(field: &Field, srs: &str) -> crate::Result<Field> {
+pub(crate) fn with_crs(field: &Field, srs: &str) -> crate::Result<Field> {
     let crs = match SrsName::parse(srs).crs {
         Some(crs) => match crs.projjson() {
             Some(value) => Crs::from_projjson(value),
@@ -446,6 +461,20 @@ fn with_crs(field: &Field, srs: &str) -> crate::Result<Field> {
 
 /// The column takes geometry: a GeoArrow type, `geometry[]`, or plain WKB
 /// (`bytea`, `bytea[]`).
+/// A column whose path ends at an implicit geometry's template property
+/// (`docs/geometry.md`, "Implicit geometry"), judged by its last step's local
+/// name.
+fn is_template_column(field: &Field) -> bool {
+    let path = field
+        .metadata()
+        .get(meta::PATH)
+        .map_or(field.name().as_str(), String::as_str);
+    let last = path.rsplit('/').next().unwrap_or(path);
+    let step = last.strip_suffix("[]").unwrap_or(last);
+    let local = step.rsplit_once(':').map_or(step, |(_, local)| local);
+    xeibe_geom::parse::is_implicit_template(&QName::new(None, local))
+}
+
 fn reads_geometry(field: &Field) -> bool {
     let item = match field.data_type() {
         DataType::List(item) | DataType::LargeList(item) if !is_geometry(field) => item.as_ref(),
@@ -479,16 +508,9 @@ fn plain_axis(observation: &DatasetObservation, options: &AxisOrderOptions) -> A
     // srsName → swaps decided for it (per source and dialect).
     let mut decided: BTreeMap<Option<String>, Vec<bool>> = BTreeMap::new();
     for layer in observation.layers.values() {
-        let mut evidence = Vec::new();
-        collect_geometry(&layer.root, true, &mut evidence);
-        for (key, evidence) in evidence {
-            let axis_key = AxisKey {
-                source: SourceId(key.source),
-                srs_name: key.srs_name.clone(),
-                dialect: key.dialect,
-            };
-            let context = axis_context(observation, key.source);
-            let decision = decide(&axis_key, evidence, &context, options);
+        for (key, evidence) in layer_evidence(&layer.root) {
+            let context = axis_context(observation, key.source.0);
+            let decision = decide(&key, &evidence, &context, options);
             decided
                 .entry(key.srs_name.clone())
                 .or_default()
@@ -538,6 +560,28 @@ fn axis_context(observation: &DatasetObservation, source: u32) -> AxisContext {
 }
 
 /// Axis evidence of the geometry properties below a feature (not its `boundedBy`).
+/// The layer's axis evidence per decision key, merged over its geometry
+/// columns: a decision is per key, never per column, as in a read.
+fn layer_evidence(root: &ElementNode) -> BTreeMap<AxisKey, xeibe_geom::AxisEvidence> {
+    let mut evidence = Vec::new();
+    collect_geometry(root, true, &mut evidence);
+    let mut merged: BTreeMap<AxisKey, xeibe_geom::AxisEvidence> = BTreeMap::new();
+    for (key, evidence) in evidence {
+        let key = AxisKey {
+            source: SourceId(key.source),
+            srs_name: key.srs_name.clone(),
+            dialect: key.dialect,
+        };
+        match merged.get_mut(&key) {
+            Some(existing) => existing.merge(evidence.clone()),
+            None => {
+                merged.insert(key, evidence.clone());
+            }
+        }
+    }
+    merged
+}
+
 fn collect_geometry<'n>(
     node: &'n ElementNode,
     feature: bool,
@@ -671,17 +715,10 @@ impl ScanResult {
         let options = &self.options.geometry.axis;
         let mut out = Vec::new();
         for (name, layer) in &self.observation.layers {
-            let mut evidence = Vec::new();
-            collect_geometry(&layer.root, true, &mut evidence);
-            for (key, evidence) in evidence {
-                let axis_key = AxisKey {
-                    source: SourceId(key.source),
-                    srs_name: key.srs_name.clone(),
-                    dialect: key.dialect,
-                };
-                let context = axis_context(&self.observation, key.source);
-                let decision = decide(&axis_key, evidence, &context, options);
-                out.push((name.clone(), axis_key, decision));
+            for (key, evidence) in layer_evidence(&layer.root) {
+                let context = axis_context(&self.observation, key.source.0);
+                let decision = decide(&key, &evidence, &context, options);
+                out.push((name.clone(), key, decision));
             }
         }
         out

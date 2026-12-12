@@ -165,9 +165,10 @@ fn an_unsupported_geometry_is_a_geometry_error() {
     let document = gml::gml32_collection(&[&parcel(
         "p1",
         concat!(
-            "<app:area>1</app:area><app:geom><gml:Tin><gml:patches><gml:Triangle><gml:exterior><gml:LinearRing>",
-            "<gml:posList srsDimension=\"3\">0 0 1 0 1 1 1 1 1 0 0 1</gml:posList>",
-            "</gml:LinearRing></gml:exterior></gml:Triangle></gml:patches></gml:Tin></app:geom>"
+            // A Tin of control points only: it would need a triangulation.
+            "<app:area>1</app:area><app:geom><gml:Tin><gml:patches/><gml:maxLength uom=\"m\">5</gml:maxLength>",
+            "<gml:controlPoint><gml:posList srsDimension=\"3\">0 0 1 0 1 1 1 1 1</gml:posList></gml:controlPoint>",
+            "</gml:Tin></app:geom>"
         ),
     )]);
     let schema = schema_of(vec![

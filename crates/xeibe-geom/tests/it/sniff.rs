@@ -70,12 +70,21 @@ fn notices_curves_without_building_them() {
 
 #[test]
 fn notices_unsupported_geometry() {
-    let sniffed = sniff(
-        "<gml:PolyhedralSurface><gml:polygonPatches/></gml:PolyhedralSurface>",
-        None,
-    );
+    let sniffed = sniff("<gml:Grid dimension=\"2\"><gml:limits/></gml:Grid>", None);
     assert!(sniffed.has_unsupported);
     assert!(sniffed.kinds.contains(&GeomKind::Unsupported));
+}
+
+#[test]
+fn polyhedral_and_triangulated_surfaces_are_surfaces() {
+    for element in ["PolyhedralSurface", "TriangulatedSurface", "Tin"] {
+        let sniffed = sniff(
+            &format!("<gml:{element}><gml:patches/></gml:{element}>"),
+            None,
+        );
+        assert!(!sniffed.has_unsupported, "{element}");
+        assert_eq!(sniffed.kinds, [GeomKind::Surface], "{element}");
+    }
 }
 
 #[test]

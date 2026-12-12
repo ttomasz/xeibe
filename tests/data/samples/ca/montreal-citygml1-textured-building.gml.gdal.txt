@@ -1,0 +1,33 @@
+Metadata:
+  DESCRIPTION=Exported by Rhinocity
+  NAME=Essai Rhino
+
+Layer name: Appearance
+Geometry: None
+Feature Count: 1
+Layer SRS WKT:
+(unknown)
+theme: String (17.0)
+imageURI: String (38.0)
+textureType: String (7.0)
+wrapMode: String (4.0)
+borderColor: String (7.0)
+textureCoordinates: StringList (0.0)
+OGRFeature(Appearance):0
+  theme (String) = Rhino   texturing
+  imageURI (String) = SO07_2013_Appearance/Groupe9365338.jpg
+  textureType (String) = unknown
+  wrapMode (String) = wrap
+  borderColor (String) = 0 0 0 1
+  textureCoordinates (StringList) = (11:0.740157 0.448819 0.740157 0.448819 0.740157 0.448819 0.740157 0.448819 ,0.740157 0.448819 0.740157 0.448819 0.740157 0.448819 0.740157 0.448819 ,0.740157 0.448819 0.740157 0.448819 0.740157 0.448819 0.740157 0.448819 ,0.472441 0.315184 0.725682 0.007874 0.740157 0.116852 0.486067 0.425197 0.472441 0.315184 ,0.532913 0.598425 0.686453 0.479001 0.724409 0.509183 0.532913 0.598425 ,0.686453 0.479001 0.456693 0.537893 0.648496 0.448819 0.686453 0.479001 ,0.532913 0.598425 0.456693 0.537893 0.686453 0.479001 0.532913 0.598425 ,0.007874 0.310298 0.262400 0.007874 0.456693 0.131601 0.203059 0.433071 0.007874 0.310298 ,0.426903 0.622047 0.354331 0.559967 0.368124 0.448819 0.440945 0.511109 0.426903 0.622047 ,0.007874 0.753912 0.261029 0.448819 0.338583 0.513808 0.007874 0.753912 ,0.085435 0.818898 0.007874 0.753912 0.338583 0.513808 0.085435 0.818898 )
+
+
+Layer name: Building
+Geometry: None
+Feature Count: 1
+Layer SRS WKT:
+(unknown)
+Volume: Real (0.0)
+OGRFeature(Building):9365338
+  Volume (Real) = 71.739
+

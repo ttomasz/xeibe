@@ -97,6 +97,9 @@ pub enum RouteValue {
     Map,
     /// The `gml:Envelope` inside the element, as a box.
     BoundingBox,
+    /// The element's local name (a last `local-name()` step): which of a
+    /// type wrapper's types an occurrence is, e.g. `RoofSurface`.
+    LocalName,
 }
 
 #[derive(Debug, Clone)]
@@ -178,6 +181,9 @@ fn version_name(version: &xeibe_core::GmlVersion) -> &'static str {
     }
 }
 
+/// The last path step that takes an element's local name.
+pub const LOCAL_NAME_STEP: &str = "local-name()";
+
 /// One element step of a column's path.
 #[derive(Debug, Clone)]
 struct Step {
@@ -194,6 +200,8 @@ struct Col {
     steps: Vec<Step>,
     /// A last `@name` step, and whether it keeps its prefix.
     attribute: Option<(QName, bool)>,
+    /// A last `local-name()` step: the column holds the element's name.
+    local_name: bool,
     /// The index in `steps` of the list anchor; `Some` makes the column a list.
     anchor: Option<usize>,
     /// The property holds only an `xlink:href`: the name leaves out `@href`.
@@ -217,6 +225,7 @@ impl Col {
         Col {
             steps: steps.to_vec(),
             attribute: None,
+            local_name: false,
             anchor,
             by_reference: false,
             feature_id: false,
@@ -265,6 +274,14 @@ impl Col {
                 steps.push("@id".to_string());
             } else if !self.by_reference || steps.is_empty() {
                 steps.push(format!("@{}", display(attribute, *prefixed)));
+            }
+        }
+        if self.local_name {
+            // Always with the property it names the types of: a bare
+            // `local-name()` says nothing.
+            match steps.last_mut() {
+                Some(last) => last.push_str(".local-name()"),
+                None => steps.push("local-name()".to_string()),
             }
         }
         if steps.is_empty() {
@@ -404,6 +421,9 @@ impl Engine<'_> {
                 attribute.local.to_string()
             };
             parts.push(format!("@{name}"));
+        }
+        if col.local_name {
+            parts.push(LOCAL_NAME_STEP.to_string());
         }
         parts.join("/")
     }
@@ -821,6 +841,17 @@ impl Engine<'_> {
             prefixed: false,
         };
         let wrapper_steps = Self::with_step(steps, step);
+        if names.len() > 1 {
+            // Merged, the types' values no longer say which type each came
+            // from: a column with the wrapper element's name does.
+            let mut col = Col::new(&wrapper_steps, anchor, self.string());
+            col.local_name = true;
+            col.reasons.push(format!(
+                "the name of the element the values sit inside: {}",
+                names.join(", ")
+            ));
+            out.push(col);
+        }
         let first = out.len();
         self.own_content(&merged, &wrapper_steps, anchor, &Plan::default(), out);
         if let Some(col) = out.get_mut(first) {
@@ -1057,11 +1088,32 @@ impl Engine<'_> {
         out: &mut Vec<Col>,
     ) {
         let mut attributes = self.attributes(node, steps, anchor);
+        // A link on a geometry property is the geometry by reference, read
+        // from where it points in the feature, not a column. Some of its
+        // links leading out of the feature (an implicit geometry's template
+        // shared between trees), the column keeps them: they are all those
+        // features have of the geometry.
+        let referenced = node.unresolved_references > 0;
         let link = |col: &Col| {
-            col.attribute
-                .as_ref()
-                .is_some_and(|(name, _)| is_link_or_nil_attribute(name))
+            col.attribute.as_ref().is_some_and(|(name, _)| {
+                is_link_or_nil_attribute(name) && !(referenced && is_href(name))
+            })
         };
+        for col in &mut attributes.cols {
+            if col
+                .attribute
+                .as_ref()
+                .is_some_and(|(name, _)| is_href(name))
+            {
+                col.reasons.insert(
+                    0,
+                    format!(
+                        "links (xlink:href) of the property, {} of them to something outside the feature: the column holds every link, and the geometry is null where it leads out",
+                        plural(node.unresolved_references, "occurrence")
+                    ),
+                );
+            }
+        }
         attributes.cols.retain(|col| !link(col));
         attributes.constants.retain(|(_, _, col)| !link(col));
         if let Some(col) = out.get_mut(own) {
@@ -1086,10 +1138,12 @@ impl Engine<'_> {
         anchor: Option<usize>,
         out: &mut Vec<Col>,
     ) {
-        if self.options.gml.geometry_id != IdMode::Column {
+        let property = &steps.last().expect("a property step").name;
+        // A template's id is what other features' `@href` names.
+        let template = xeibe_geom::parse::is_implicit_template(property);
+        if self.options.gml.geometry_id != IdMode::Column && !template {
             return;
         }
-        let property = &steps.last().expect("a property step").name;
         if xeibe_geom::parse::is_array_property(property) {
             return;
         }
@@ -1376,6 +1430,10 @@ impl Engine<'_> {
     /// of WKB below a repeated element (`docs/geometry.md`, "Column encoding").
     fn geometry_col(&self, stats: &GeometryStats, steps: &[Step], anchor: Option<usize>) -> Col {
         let geometry = &self.options.geometry;
+        // An implicit geometry's template: local coordinates, no CRS.
+        let template = steps
+            .last()
+            .is_some_and(|step| xeibe_geom::parse::is_implicit_template(&step.name));
         let dims: Vec<String> = stats.dims.iter().map(|d| format!("{d}D")).collect();
         let mut reasons = vec![format!(
             "{} ({}), {}",
@@ -1443,7 +1501,11 @@ impl Engine<'_> {
             }
         };
 
-        let metadata = Arc::new(self.crs_metadata(stats));
+        let metadata = Arc::new(if template {
+            Metadata::default()
+        } else {
+            self.crs_metadata(stats)
+        });
         let dimension = dimension(stats);
         let coord_type = CoordType::Separated;
         let name = "geometry";
@@ -1473,6 +1535,20 @@ impl Engine<'_> {
 
         let mut col = Col::new(steps, anchor, DataType::Null);
         col.kind = ColKind::Field(field);
+        if template {
+            reasons.push(
+                "an implicit geometry's template, in local coordinates: no CRS, never swapped or reprojected"
+                    .to_string(),
+            );
+            col.metadata
+                .insert(meta::AXIS_SWAPPED.to_string(), "false".to_string());
+            col.metadata.insert(
+                meta::AXIS_DECISION.to_string(),
+                "x/y: an implicit geometry's template, in local coordinates".to_string(),
+            );
+            col.reasons = reasons;
+            return col;
+        }
         if let Some(srs) = geometry
             .target_crs
             .as_deref()

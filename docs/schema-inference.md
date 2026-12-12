@@ -331,9 +331,11 @@ written into the settings file, where users can change it. The scan suggests the
 | `area`, `area/@uom` | `area`, `@uom` (`area.@uom` if another `@uom` exists) |
 | `miejscowosc/@href` (by reference only) | `miejscowosc` |
 | `externeReferenz[]/*/datum` | `datum` |
+| `boundedBy[]/*/local-name()` | `boundedBy.local-name()` (always with the step before it) |
 
 - XML attributes **always** keep the `@` prefix, so an attribute never collides
-  with an element of the same name.
+  with an element of the same name. Likewise `local-name()` keeps its
+  parentheses, and always comes with the step before it.
 - A name depends on the other columns of the layer, so scans of different data can
   suggest different names for the same path. Once written to a settings file, a
   name stays as it is.
@@ -377,8 +379,14 @@ An element is a type wrapper when **all** of these hold:
 The wrapper step is written as `*` in paths (`idIIP/*/lokalnyId`) and left out of
 names. When several wrapper types occur, as with XPlanung's `XP_ExterneReferenz`
 and `XP_SpezExterneReferenz` inside `externeReferenz`, their subtrees are merged:
-`externeReferenz[]/*/referenzName` gets the value from either. The wrapper's
-`@gml:id`, if present, is kept as a column (`idIIP/*/@id`).
+`externeReferenz[]/*/referenzName` gets the value from either. A text column with
+the wrapper element's local name then says which type each occurrence is
+(`externeReferenz[]/*/local-name()`, named `externeReferenz.local-name()`). In
+CityGML that is what tells a building's `WallSurface`, `RoofSurface` and
+`GroundSurface` apart in `boundedBy[]/*`, aligned with their geometries. A single
+wrapper type gets no such column, since every value would be the same; a
+settings file can still ask for one. The wrapper's `@gml:id`, if present, is
+kept as a column (`idIIP/*/@id`).
 
 #### Lists and alignment
 

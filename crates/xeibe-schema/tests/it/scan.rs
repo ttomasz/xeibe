@@ -540,3 +540,30 @@ fn the_number_of_threads_does_not_change_the_result() {
         assert_eq!(observe(threads), one, "{threads}");
     }
 }
+
+#[test]
+fn links_to_other_features_are_tried_a_few_times_only() {
+    // PRG's `adres2 xlink:href="#…"` points at other features: following a
+    // link builds the feature's id index, so a property that never held
+    // geometry stops being tried after 16 links that lead out.
+    let parcels: Vec<String> = (0..40)
+        .map(|i| {
+            parcel(
+                &format!("p{i}"),
+                &format!(r##"<app:adres2 xlink:href="#a{i}"/>"##),
+            )
+        })
+        .collect();
+    let document = gml::gml32_collection(&parcels.iter().map(String::as_str).collect::<Vec<_>>());
+    let observation = scan(&document);
+    let root = &observation.layers[&layer("Parcel")].root;
+    let adres2 = root
+        .children
+        .iter()
+        .find(|(name, _)| &*name.local == "adres2")
+        .map(|(_, node)| node)
+        .expect("adres2");
+    assert_eq!(adres2.by_reference, 40);
+    assert_eq!(adres2.unresolved_references, 16);
+    assert!(adres2.geometry.is_none());
+}
