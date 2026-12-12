@@ -1,9 +1,7 @@
 //! Thin layer over `quick-xml` with namespace resolution and DTD rejection.
 
 use std::borrow::Cow;
-use std::cell::RefCell;
 use std::collections::HashMap;
-use std::rc::Rc;
 
 use quick_xml::events::{BytesRef, Event};
 use quick_xml::name::{Namespace, NamespaceResolver, PrefixDeclaration, ResolveResult};
@@ -137,11 +135,8 @@ pub struct GmlReader<'a> {
     /// Name, tag text and raw name length of the last `Start` returned, for
     /// [`Self::current_start`].
     last_start_tag: Option<(QName, &'a str, usize)>,
-    /// Interned names: `"{ns}\0local"` → name, so repeated elements share
-    /// `Arc`s. Shared with the readers [`Self::reader_at`] makes, which read
-    /// the same elements again (a geometry given by reference, a feature's id
-    /// index): their names are found instead of allocated anew.
-    names: Rc<RefCell<HashMap<String, QName>>>,
+    /// Interned names: `"{ns}\0local"` → name, so repeated elements share `Arc`s.
+    names: HashMap<String, QName>,
     /// Names of the open elements, so an end tag needs no lookup.
     open: Vec<QName>,
     scratch: String,
@@ -181,7 +176,7 @@ impl<'a> GmlReader<'a> {
             pending: None,
             last_start: 0,
             last_start_tag: None,
-            names: Rc::default(),
+            names: HashMap::new(),
             open: Vec::new(),
             scratch: String::new(),
         }
@@ -249,7 +244,6 @@ impl<'a> GmlReader<'a> {
         reader.feature_offsets = self.feature_offsets;
         reader.origin = self.origin;
         reader.origin_offset = position;
-        reader.names = Rc::clone(&self.names);
         reader
     }
 
@@ -564,15 +558,14 @@ impl<'a> GmlReader<'a> {
         }
         self.scratch.push('\0');
         self.scratch.push_str(local);
-        let mut names = self.names.borrow_mut();
-        if let Some(name) = names.get(self.scratch.as_str()) {
+        if let Some(name) = self.names.get(self.scratch.as_str()) {
             return Ok(name.clone());
         }
         let qname = QName::new(ns, local);
-        if names.len() >= NAME_CACHE_LIMIT {
-            names.clear();
+        if self.names.len() >= NAME_CACHE_LIMIT {
+            self.names.clear();
         }
-        names.insert(self.scratch.clone(), qname.clone());
+        self.names.insert(self.scratch.clone(), qname.clone());
         Ok(qname)
     }
 }
