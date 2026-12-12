@@ -37,6 +37,13 @@ pub mod ns {
     pub const OWS_11: &str = "http://www.opengis.net/ows/1.1";
     pub const OGC: &str = "http://www.opengis.net/ogc";
     pub const FES_20: &str = "http://www.opengis.net/fes/2.0";
+    /// CityGML's core modules, whose `CityModel` holds its features in
+    /// `cityObjectMember`.
+    pub const CITYGML_CORE: [&str; 3] = [
+        "http://www.opengis.net/citygml/1.0",
+        "http://www.opengis.net/citygml/2.0",
+        "http://www.opengis.net/citygml/3.0",
+    ];
     /// Presence on the root element marks FME-produced GML (axis-order quirk).
     pub const FME: &str = "http://www.safe.com/gml/fme";
 }

@@ -17,10 +17,28 @@ pub const XSI: &str = "http://www.w3.org/2001/XMLSchema-instance";
 pub const FME: &str = "http://www.safe.com/gml/fme";
 /// The application namespace used by synthetic documents.
 pub const APP: &str = "http://example.com/app";
+/// CityGML 2.0's core and building modules, prefixes `core` and `bldg`.
+pub const CITYGML_2_CORE: &str = "http://www.opengis.net/citygml/2.0";
+pub const CITYGML_2_BUILDING: &str = "http://www.opengis.net/citygml/building/2.0";
 
 fn decls(gml_ns: &str, extra: &str) -> String {
     format!(
         r#"xmlns:gml="{gml_ns}" xmlns:app="{APP}" xmlns:xlink="{XLINK}" xmlns:xsi="{XSI}"{extra}"#
+    )
+}
+
+/// A CityGML 2.0 `core:CityModel` (GML 3.1) with each feature in a
+/// `core:cityObjectMember`. Features use the `bldg` prefix.
+pub fn citygml2_city_model(features: &[&str]) -> String {
+    let members: String = features
+        .iter()
+        .map(|feature| format!("<core:cityObjectMember>{feature}</core:cityObjectMember>"))
+        .collect();
+    format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+         <core:CityModel {} xmlns:core=\"{CITYGML_2_CORE}\" xmlns:bldg=\"{CITYGML_2_BUILDING}\">\n\
+         {members}\n</core:CityModel>\n",
+        decls(GML, "")
     )
 }
 
