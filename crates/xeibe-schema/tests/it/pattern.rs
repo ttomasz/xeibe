@@ -53,3 +53,16 @@ fn an_invalid_pattern_is_an_error() {
     assert!(PathPattern::parse("{unclosed/area").is_err());
     assert!(PathPattern::parse("").is_err());
 }
+
+#[test]
+fn a_step_without_a_key_matches_a_keyed_step_by_its_name() {
+    let keyed = ["stringAttribute[@name='owner']", "value"];
+    assert!(pattern("Building/stringAttribute/value").matches("Building", &keyed));
+    assert!(pattern("**/value").matches("Building", &keyed));
+    assert!(pattern("Building/stringAttribute[@name='owner']/value").matches("Building", &keyed));
+    assert!(!pattern("Building/stringAttribute[@name='other']/value").matches("Building", &keyed));
+    assert!(pattern("Building/genericAttribute[*/name='x']/**").matches(
+        "Building",
+        &["genericAttribute[*/name='x']", "StringAttribute", "value"]
+    ));
+}

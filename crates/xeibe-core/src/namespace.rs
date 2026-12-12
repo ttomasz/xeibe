@@ -44,6 +44,12 @@ pub mod ns {
         "http://www.opengis.net/citygml/2.0",
         "http://www.opengis.net/citygml/3.0",
     ];
+    /// CityGML's generics modules (generic attributes), 1.0, 2.0 and 3.0.
+    pub const CITYGML_GENERICS: [&str; 3] = [
+        "http://www.opengis.net/citygml/generics/1.0",
+        "http://www.opengis.net/citygml/generics/2.0",
+        "http://www.opengis.net/citygml/generics/3.0",
+    ];
     /// Presence on the root element marks FME-produced GML (axis-order quirk).
     pub const FME: &str = "http://www.safe.com/gml/fme";
 }

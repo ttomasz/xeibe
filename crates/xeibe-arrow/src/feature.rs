@@ -19,7 +19,7 @@ use crate::axis::AxisDecisions;
 use crate::builders::{LayerBatchBuilder, Value};
 use crate::pipeline::ReadPlan;
 use crate::report::{ReadReport, Warning};
-use crate::route::{Item, RouteNode, Target};
+use crate::route::{Item, KeyFilter, RouteNode, Target};
 use crate::value::parse_scalar;
 
 pub struct FeatureReader<'a> {
@@ -361,6 +361,7 @@ impl<'a> FeatureReader<'a> {
                         for node in nodes {
                             node.matching_children(&name, &mut matched);
                         }
+                        KeyFilter::attributes(&mut matched, &attrs);
                         if !matched.is_empty() {
                             self.start(&matched, &name.local, &attrs, state);
                         }
@@ -376,6 +377,15 @@ impl<'a> FeatureReader<'a> {
                     for node in nodes {
                         node.matching_children(&name, &mut matched);
                     }
+                    let attrs = if KeyFilter::attributes(&mut matched, &attrs) {
+                        // A key below the element (CityGML 3.0's generic
+                        // attribute names): read ahead.
+                        drop(attrs);
+                        KeyFilter::below(&mut matched, reader);
+                        reader.current_start().expect("the start tag just read").1
+                    } else {
+                        attrs
+                    };
                     if matched.is_empty() {
                         drop(attrs);
                         if depth == 0 && name.is_gml_named("boundedBy") && self.plan.has_geometry {

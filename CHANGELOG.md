@@ -52,6 +52,15 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
   `WallSurface`, `RoofSurface` and `GroundSurface` apart, next to their
   geometries. A settings file may end any path with `local-name()`
   ([docs/schema-inference.md](docs/schema-inference.md#32-structure)).
+- CityGML generic attributes are a column per name, typed from their
+  values, as GDAL reads them: GUGiK's `buildingId`, `wersjaId` and
+  `aktZrodla` instead of an `@name` list and a `value` list of text. Each
+  name's path has a keyed step, `stringAttribute[@name='buildingId']/value`
+  (CityGML 3.0: `genericAttribute[*/name='x']/*/value`), which a settings
+  file may use on any element. A scan of CityGML data with generic
+  attributes now suggests other columns than before; settings files
+  written earlier read as they did
+  ([docs/schema-inference.md](docs/schema-inference.md#citygml-generic-attributes)).
 - The settings file gives a geometry column's CRS (`"crs"`, an srsName in
   any form `--crs` takes), and `xeibe gml scan -o` writes the one it saw.
   A read with such settings takes no sample of the data to find the CRS,

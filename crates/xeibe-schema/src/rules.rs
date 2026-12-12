@@ -23,6 +23,7 @@ use xeibe_geom::{AxisKey, GeomKind, SrsName};
 
 use crate::geometry_stats::GeometryStats;
 use crate::hint::{Declared, DeclaredProperty, SchemaHint, same_name};
+use crate::key::Key;
 use crate::node::{Shape, is_gml_id, is_link_or_nil_attribute};
 use crate::options::{
     AllNull, AttrSelect, BoundedBy, ConstantAttrs, FieldOverride, IdMode, IntWidth, ListRule,
@@ -263,12 +264,26 @@ impl Col {
                 name.local.to_string()
             }
         };
-        let mut steps: Vec<String> = self
-            .steps
-            .iter()
-            .filter(|step| !step.wrapper)
-            .map(|step| display(&step.name, step.prefixed))
-            .collect();
+        // A keyed step is named by its key's value (a generic attribute by
+        // its name), and the `value` element right below it is left out.
+        let mut steps: Vec<String> = Vec::new();
+        let mut keyed = false;
+        for step in self.steps.iter().filter(|step| !step.wrapper) {
+            if keyed && &*step.name.local == "value" {
+                keyed = false;
+                continue;
+            }
+            match Key::split(&step.name).1 {
+                Some(key) => {
+                    steps.push(key.value);
+                    keyed = true;
+                }
+                None => {
+                    steps.push(display(&step.name, step.prefixed));
+                    keyed = false;
+                }
+            }
+        }
         if let Some((attribute, prefixed)) = &self.attribute {
             if self.feature_id {
                 steps.push("@id".to_string());
@@ -672,6 +687,11 @@ impl Engine<'_> {
                 prefixed: shared.contains(&*name.local),
             };
             let child_steps = Self::with_step(steps, step);
+            if is_key_path(&child_steps) {
+                // The name of a keyed element (CityGML 3.0's `gen:name`) is
+                // its column's name, not a column.
+                continue;
+            }
             if steps.is_empty() && name.is_gml_named("boundedBy") {
                 self.bounded_by(child, &child_steps, out);
                 continue;
@@ -694,6 +714,15 @@ impl Engine<'_> {
             return;
         }
         let mut reasons = plan.reasons.clone();
+        if let Some(key) = Key::split(&steps.last().expect("an element step").name).1 {
+            reasons.insert(
+                0,
+                format!(
+                    "the generic attribute {:?}: a column for each name",
+                    key.value
+                ),
+            );
+        }
         let parent = match steps.len() {
             0 | 1 => "feature".to_string(),
             n => format!("{} element", steps[n - 2].name.local),
@@ -1640,6 +1669,27 @@ fn shared_locals<'n>(names: impl Iterator<Item = &'n QName>) -> BTreeSet<String>
         .filter(|(_, count)| *count > 1)
         .map(|(local, _)| local.to_string())
         .collect()
+}
+
+/// The last of `steps` is where the key of a keyed step above it is read
+/// (`genericAttribute[*/name='x']/*/name`).
+fn is_key_path(steps: &[Step]) -> bool {
+    let keyed = steps
+        .iter()
+        .enumerate()
+        .rev()
+        .find_map(|(index, step)| Some((index, Key::split(&step.name).1?)));
+    let Some((index, key)) = keyed else {
+        return false;
+    };
+    let below = &steps[index + 1..];
+    !key.on_attribute()
+        && key.attribute.is_none()
+        && below.len() == key.path.len()
+        && below.iter().zip(&key.path).all(|(step, path)| {
+            (path.ns.is_none() && &*path.local == "*")
+                || (path.local == step.name.local && (path.ns.is_none() || path.ns == step.name.ns))
+        })
 }
 
 fn is_href(name: &QName) -> bool {

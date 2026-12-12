@@ -252,3 +252,74 @@ fn an_unusable_type_is_an_error() {
     let bad = Schema::new(vec![field("area", DataType::FixedSizeBinary(16))]);
     assert!(bind(bad).is_err());
 }
+
+#[test]
+fn a_keyed_step_is_one_step_with_its_key() {
+    // The key's `/` and quotes don't split the path; double quotes and
+    // single ones are the same key.
+    let bound = bind(Schema::new(vec![
+        with_path(
+            "owner",
+            DataType::Utf8View,
+            "stringAttribute[@name='owner']/value",
+        ),
+        with_path(
+            "odd",
+            DataType::Utf8View,
+            "stringAttribute[@name=\"it's/odd\"]/value",
+        ),
+        with_path(
+            "storeys",
+            DataType::Int64,
+            "genericAttribute[*/name='storeys']/*/value",
+        ),
+    ]))
+    .expect("the schema binds");
+    assert_eq!(
+        route(&bound, "owner"),
+        ["stringAttribute[@name='owner']", "value"]
+    );
+    assert_eq!(
+        route(&bound, "odd"),
+        ["stringAttribute[@name='it''s/odd']", "value"]
+    );
+    assert_eq!(
+        route(&bound, "storeys"),
+        ["genericAttribute[*/name='storeys']", "*", "value"]
+    );
+}
+
+#[test]
+fn a_key_comes_before_the_anchor_marker() {
+    let list = DataType::List(std::sync::Arc::new(Field::new(
+        "item",
+        DataType::Utf8View,
+        true,
+    )));
+    let bound = bind(Schema::new(vec![with_path(
+        "url",
+        list,
+        "stringAttribute[@name='url'][]/value",
+    )]))
+    .expect("the schema binds");
+    assert_eq!(
+        route(&bound, "url"),
+        ["stringAttribute[@name='url']", "value"]
+    );
+    assert_eq!(bound.routes[0].anchor, Some(0));
+}
+
+#[test]
+fn a_malformed_key_is_an_error() {
+    for bad in [
+        "stringAttribute[@name=owner]/value",
+        "stringAttribute[@name='owner]/value",
+        "stringAttribute[='owner']/value",
+        "stringAttribute[@name/x='owner']/value",
+        "stringAttribute[x:name='owner']/value",
+        "stringAttribute[@name='owner'/value",
+    ] {
+        let schema = Schema::new(vec![with_path("t", DataType::Utf8View, bad)]);
+        assert!(bind(schema).is_err(), "{bad:?}");
+    }
+}

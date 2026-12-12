@@ -8,7 +8,9 @@ use std::sync::Arc;
 
 use arrow_schema::{DataType, Field};
 use xeibe_core::QName;
-use xeibe_schema::{LayerSchema, RouteValue};
+use xeibe_core::reader::{Attributes, GmlReader};
+use xeibe_schema::key::KeyValues;
+use xeibe_schema::{Key, LayerSchema, RouteValue};
 
 use crate::geometry_column::{GeometryKind, GeometrySpec, geoarrow_type};
 
@@ -109,6 +111,7 @@ pub enum Step {
 }
 
 impl Step {
+    /// A path step's name, without its key.
     fn of(name: &QName) -> Self {
         if name.ns.is_none() && &*name.local == "*" {
             Step::Any
@@ -135,6 +138,9 @@ impl Step {
 #[derive(Debug)]
 pub struct RouteNode {
     pub step: Step,
+    /// A keyed step's key: only the elements that meet it match
+    /// ([`Key`]).
+    pub key: Option<Key>,
     pub children: Vec<RouteNode>,
     pub attributes: Vec<(Step, Target)>,
     /// Columns that take the element itself (text, geometry, map, box).
@@ -144,9 +150,10 @@ pub struct RouteNode {
 }
 
 impl RouteNode {
-    fn new(step: Step) -> Self {
+    fn new(step: Step, key: Option<Key>) -> Self {
         RouteNode {
             step,
+            key,
             children: Vec::new(),
             attributes: Vec::new(),
             targets: Vec::new(),
@@ -154,11 +161,17 @@ impl RouteNode {
         }
     }
 
-    fn child_mut(&mut self, step: Step) -> &mut RouteNode {
-        let index = match self.children.iter().position(|child| child.step == step) {
+    fn child_mut(&mut self, name: &QName) -> &mut RouteNode {
+        let (name, key) = Key::split(name);
+        let step = Step::of(&name);
+        let index = match self
+            .children
+            .iter()
+            .position(|child| child.step == step && child.key == key)
+        {
             Some(index) => index,
             None => {
-                self.children.push(RouteNode::new(step));
+                self.children.push(RouteNode::new(step, key));
                 self.children.len() - 1
             }
         };
@@ -166,19 +179,22 @@ impl RouteNode {
     }
 
     /// Add the children that match element `name` to `out`: `*`, the exact
-    /// namespace, and an unprefixed step unless a sibling names this exact
-    /// namespace (the more specific step wins).
+    /// namespace, and an unprefixed step unless a sibling with the same key
+    /// names this exact namespace (the more specific step wins). Keys are
+    /// not checked here: see [`KeyFilter`].
     pub fn matching_children<'n>(&'n self, name: &QName, out: &mut Vec<&'n RouteNode>) {
         let ns = name.ns.as_deref();
-        let exact = self
-            .children
-            .iter()
-            .any(|child| child.step.is_exact(ns, &name.local));
+        let exact = |key: &Option<Key>| {
+            self.children
+                .iter()
+                .any(|child| child.step.is_exact(ns, &name.local) && child.key == *key)
+        };
         for child in &self.children {
             let matches = match &child.step {
                 Step::Any => true,
                 step => {
-                    step.is_exact(ns, &name.local) || (!exact && step.is_any_namespace(&name.local))
+                    step.is_exact(ns, &name.local)
+                        || (step.is_any_namespace(&name.local) && !exact(&child.key))
                 }
             };
             if matches {
@@ -232,7 +248,7 @@ impl RouteTree {
             .iter()
             .map(|field| ColumnPlan::of(field, &mut geometry_columns))
             .collect::<crate::Result<Vec<_>>>()?;
-        let mut root = RouteNode::new(Step::Any);
+        let mut root = RouteNode::new(Step::Any, None);
         let mut anchors = 0;
         for route in &layer.routes {
             let Some(column) = route
@@ -244,7 +260,7 @@ impl RouteTree {
             };
             let mut node = &mut root;
             for (index, name) in route.source_path.iter().enumerate() {
-                node = node.child_mut(Step::of(name));
+                node = node.child_mut(name);
                 if route.anchor == Some(index) {
                     let counter = *node.anchor.get_or_insert_with(|| {
                         anchors += 1;
@@ -268,6 +284,37 @@ impl RouteTree {
             anchors,
             geometry_columns,
         })
+    }
+}
+
+/// Keeps the nodes an element matched whose keys it meets.
+pub struct KeyFilter;
+
+impl KeyFilter {
+    /// Drop from `matched` the keyed nodes the element's own attributes
+    /// `attrs` don't meet. Returns whether a key below the element is left
+    /// to check ([`KeyFilter::below`]).
+    pub fn attributes(matched: &mut Vec<&RouteNode>, attrs: &Attributes<'_>) -> bool {
+        let mut below = false;
+        matched.retain(|node| match &node.key {
+            None => true,
+            Some(key) if key.on_attribute() => key.matches_attributes(attrs),
+            Some(_) => {
+                below = true;
+                true
+            }
+        });
+        below
+    }
+
+    /// Drop from `matched` the nodes with a key below the element that the
+    /// element, whose start tag `reader` has just returned, doesn't meet.
+    pub fn below(matched: &mut Vec<&RouteNode>, reader: &GmlReader<'_>) {
+        let mut values = KeyValues::default();
+        matched.retain(|node| match &node.key {
+            Some(key) if !key.on_attribute() => values.matches(key, reader),
+            _ => true,
+        });
     }
 }
 
