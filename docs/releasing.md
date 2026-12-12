@@ -31,9 +31,26 @@ Published to crates.io: `xeibe-core`, `xeibe-crs`, `xeibe-esri`,
 - **`xeibe-proj` has its own version and tags**, as
   [pyproj-compat.md](pyproj-compat.md#versioning) describes.
 - **Before 1.0, a minor bump is a breaking change** (Cargo's 0.x rule).
-- **An EPSG update is a minor bump of `xeibe-crs`.** Under the 0.x rule
-  that breaks every crate above it, so it also means a minor `v*` release.
+- **An EPSG update is a minor bump of `xeibe-crs`**, though only data
+  changes: the results change with no code change, and a patch would reach
+  dependents through `cargo update` unasked
+  ([pyproj-compat.md](pyproj-compat.md#versioning)). Under the 0.x rule that
+  breaks every crate above it, so it also means a minor `v*` release.
   `xeibe-proj` gets its own minor release for it too.
+
+The pull request that `.github/workflows/epsg.yml` opens for an EPSG release
+makes the bump: after the generator, which rewrites only the `+epsg-…`
+metadata, `scripts/release.py epsg-update` bumps `xeibe-crs`'s minor and its
+requirement in `[workspace.dependencies]`, unless that version isn't on
+crates.io yet (an earlier update since the last release bumped it). It also
+adds the update to `xeibe-crs`'s README changelog and to the `## Unreleased`
+sections of `CHANGELOG.md` and `crates/xeibe-proj-py/CHANGELOG.md`, as a
+reminder that their next releases are minor. The workspace's and
+`xeibe-proj`'s versions themselves are bumped at release, as below.
+Without the bump, `xeibe-crs` would keep a version crates.io has already,
+and the release would leave it out: crates.io ignores the build metadata.
+A change to `xeibe-crs`'s data without a new EPSG release, such as a
+generator fix, needs a patch bump by hand, for the same reason.
 
 Each crate's dependencies on its siblings are versioned in
 `[workspace.dependencies]` (`version = "0.1.0"`), because a published crate
@@ -49,7 +66,8 @@ GitHub release is marked as a pre-release.
 1. In a commit on `main`:
    - bump the version: `[workspace.package]` and the sibling versions in
      `[workspace.dependencies]` for `v*`; `crates/xeibe-proj-py/Cargo.toml`
-     for `xeibe-proj-v*`;
+     for `xeibe-proj-v*`. A minor bump if `## Unreleased` names an EPSG
+     Dataset;
    - rename `## Unreleased` in the changelog to `## <version>`
      (`CHANGELOG.md`, or `crates/xeibe-proj-py/CHANGELOG.md`);
    - run `cargo check` so `Cargo.lock` follows.

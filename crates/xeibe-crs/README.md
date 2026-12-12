@@ -68,6 +68,7 @@ run time. Three reasons for going to EPSG directly rather than through PROJ:
 scripts/fetch_epsg_dataset.py                   # sign in, download into example_data/
 scripts/gen_crs_tables.py                       # uses example_data/EPSG-*.zip
 scripts/gen_crs_tables.py --sql PATH --wkt PATH
+scripts/release.py epsg-update                  # minor bump, changelog entries
 ```
 
 The archives come from <https://epsg.org/download-dataset.html>, which needs a
@@ -85,13 +86,25 @@ It **refuses to write** if anything fails to render or if the WKT check
 disagrees. Regeneration is reproducible: the same release always yields
 byte-identical output.
 
+`scripts/release.py epsg-update` then does the release side, which the
+generator leaves alone: the minor bump an EPSG update needs (see
+[Versioning](#versioning)), with the workspace's requirement, and a line for
+the update in the changelogs: [Changelog](#changelog) below, and
+`## Unreleased` in the workspace's and `xeibe-proj`'s. It bumps only if the
+version is on crates.io already, so a second update before a release keeps
+the version the first one gave. It compares the version's build metadata
+with `HEAD`'s, so run it before committing the regenerated crate
+(`--since REV` otherwise).
+
 ### Automated
 
 `.github/workflows/epsg.yml` runs daily. Its `check` job asks the public EPSG
 API (no account) whether a newer release exists; if so the `update` job
-downloads it, regenerates, runs the regression diff, the independent
-verification and the tests, and opens a pull request whose description carries
-EPSG's own release notes.
+downloads it, regenerates, bumps the version (`release.py epsg-update`),
+runs the regression diff, the independent verification and the tests, and
+opens a pull request whose description carries EPSG's own release notes. The
+changelog lines it adds only name the EPSG releases: say what changed in them
+before merging.
 
 Both jobs live in one workflow because a workflow cannot reliably dispatch
 another with `GITHUB_TOKEN` — events raised by that token do not start new runs
@@ -213,12 +226,23 @@ container layout.
 0.1.0+epsg-13.103
 └─┬──┘ └────┬────┘
   │         └── the EPSG Dataset version, rewritten by the generator
-  └── the crate's own API version, hand-maintained
+  └── the crate's own version: a minor bump for each EPSG update
 ```
 
-The semver core keeps meaning API compatibility; the EPSG version rides along as
-build metadata, which Cargo shows but ignores when resolving. This is the same
-approach `curl-sys` and `libgit2-sys` use for bundled sources.
+The semver core is the crate's own and follows Cargo's 0.x rule: a minor bump
+is a breaking change, a patch a compatible one. **Every EPSG update is a minor
+bump**, even when the API doesn't change, because the results do: EPSG may
+correct a parameter, supersede an operation or add one that
+`xeibe-reproject`'s selection then prefers, and the same code then gives
+different coordinates. A patch would reach dependents through `cargo update`
+unasked; a minor bump makes them opt in. `scripts/release.py epsg-update` makes
+it. Patches are for changes that don't come with a new EPSG release, such as
+a generator fix or more data from the same release; those are bumped by hand.
+
+The EPSG version rides along as build metadata, which Cargo shows but ignores
+when resolving, so it can't stand for the bump: crates.io takes
+`0.5.0+epsg-13.111` for the `0.5.0` it has already. This is the same approach
+`curl-sys` and `libgit2-sys` use for bundled sources.
 
 EPSG's numbering cannot be used as `major.minor` directly: `13.005` is not a
 legal semver minor ("invalid leading zero"), `12.059a` and `12.059b` are real
@@ -233,6 +257,13 @@ they match the Cargo version so the two cannot drift.
 
 The crate's own versions; [`CHANGELOG.md`](CHANGELOG.md) lists the EPSG Dataset
 releases embedded in each.
+
+### 0.6.0
+
+- EPSG Dataset v13.111 (2026-12-11), with v13.109; see
+  [`CHANGELOG.md`](CHANGELOG.md): Norwegian and Swiss data, 9775 CRSs as
+  before. The regeneration ran with the WKT cross-check (8941 of 8941
+  agree).
 
 ### 0.5.0
 

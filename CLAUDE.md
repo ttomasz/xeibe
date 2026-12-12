@@ -122,7 +122,9 @@ sources, but their contents haven't been checked against the local copies:
   data it embeds is IOGP's, not CC0 like the rest of the workspace; the crate
   records this in its `license` field and `EPSG-NOTICE.md`. Its version
   carries the EPSG version as semver build metadata (`0.1.0+epsg-13.103`),
-  which the script rewrites; the semver core stays hand-maintained.
+  which the script rewrites. An EPSG update is also a minor bump of the
+  semver core: `scripts/release.py epsg-update` makes it, with the
+  changelog entries (`.github/workflows/epsg.yml` runs both).
   Its output isn't bit-identical across environments. SQLite parses EPSG's
   decimal literals, and SQLite 3.45 (Ubuntu's, which the EPSG workflow's
   system Python uses) rounds `100.38109386` one step off, so a local run

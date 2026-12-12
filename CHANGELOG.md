@@ -6,6 +6,19 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
 ([crates/xeibe-crs/CHANGELOG.md](crates/xeibe-crs/CHANGELOG.md)), and
 `xeibe-proj` its own ([crates/xeibe-proj-py/CHANGELOG.md](crates/xeibe-proj-py/CHANGELOG.md)).
 
+## Unreleased
+
+- EPSG Dataset 13.111 (`xeibe-crs` 0.6.0), with 13.109; see
+  [crates/xeibe-crs/CHANGELOG.md](crates/xeibe-crs/CHANGELOG.md):
+  Norwegian and Swiss data, and a corrected name of a Swiss
+  transformation. No CRS added or removed.
+- CityGML reads: `cityObjectMember` is a feature member, `Solid`,
+  `CompositeSolid` and `MultiSolid` become the MultiPolygon Z of their
+  faces, and a member given as `xlink:href` to a `gml:id` in the same
+  feature is read from that element, as LoD2 shells reference their
+  wall and roof polygons
+  ([docs/geometry.md](docs/geometry.md#solids)).
+
 ## 0.4.0
 
 - EPSG Dataset 13.108 (`xeibe-crs` 0.5.0), from 13.106: 599 new CRSs, among
