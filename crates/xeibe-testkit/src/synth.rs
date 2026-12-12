@@ -39,6 +39,13 @@ pub enum Shape {
     /// `gml:Polygon` whose exterior is a `gml:Ring` of one `gml:ArcString`,
     /// a full circle in two arcs: a `CurvePolygon`.
     ArcPolygon,
+    /// `gml:Solid` whose `faces` faces are `surfaceMember xlink:href`s to
+    /// polygons of `vertices` written in another property of the feature
+    /// (`app:faces`, a `gml:MultiSurface`), as CityGML's building solids
+    /// point at their wall and roof surfaces. Only a read that follows
+    /// references inside the feature makes it whole; [`Shape::snippet`]
+    /// gives the solid alone.
+    SolidByReference { faces: usize, vertices: usize },
 }
 
 impl Shape {
@@ -50,6 +57,7 @@ impl Shape {
             Shape::Polygon { vertices, holes } => vertices + 1 + holes * 9,
             Shape::MultiSurface { parts, vertices } => parts * (vertices + 1),
             Shape::ArcPolygon => 5,
+            Shape::SolidByReference { faces, vertices } => faces * (vertices + 1),
         }
     }
 
@@ -167,6 +175,9 @@ impl Synth {
         out.push_str("<app:geometry>");
         write_geometry(out, self.shape, rng, i as u64);
         out.push_str("</app:geometry>");
+        if let Shape::SolidByReference { faces, vertices } = self.shape {
+            write_faces(out, rng, i as u64, faces, vertices);
+        }
         write!(out, "</app:{LAYER}>").unwrap();
     }
 }
@@ -238,6 +249,17 @@ fn write_geometry(out: &mut String, shape: Shape, rng: &mut Rng, id: u64) {
             }
             out.push_str("</gml:MultiSurface>");
         }
+        Shape::SolidByReference { faces, .. } => {
+            write!(
+                out,
+                "<gml:Solid gml:id=\"g.{id}\" srsName=\"{SRS_NAME}\"><gml:exterior><gml:Shell>"
+            )
+            .unwrap();
+            for k in 0..faces.max(1) {
+                write!(out, "<gml:surfaceMember xlink:href=\"#g.{id}.f{k}\"/>").unwrap();
+            }
+            out.push_str("</gml:Shell></gml:exterior></gml:Solid>");
+        }
         Shape::ArcPolygon => {
             let r = rng.range(5.0, 50.0);
             write!(
@@ -257,6 +279,28 @@ fn write_geometry(out: &mut String, shape: Shape, rng: &mut Rng, id: u64) {
             .unwrap();
         }
     }
+}
+
+/// The faces a [`Shape::SolidByReference`] points at: `app:faces` holding a
+/// `gml:MultiSurface` of polygons `g.{id}.f{k}`.
+fn write_faces(out: &mut String, rng: &mut Rng, id: u64, faces: usize, vertices: usize) {
+    let e = rng.range(200_000.0, 800_000.0);
+    let n = rng.range(150_000.0, 750_000.0);
+    write!(
+        out,
+        "<app:faces><gml:MultiSurface gml:id=\"m.{id}\" srsName=\"{SRS_NAME}\">"
+    )
+    .unwrap();
+    for k in 0..faces.max(1) {
+        write!(
+            out,
+            "<gml:surfaceMember><gml:Polygon gml:id=\"g.{id}.f{k}\">"
+        )
+        .unwrap();
+        write_polygon_rings(out, rng, e + k as f64 * 10.0, n, vertices, 0);
+        out.push_str("</gml:Polygon></gml:surfaceMember>");
+    }
+    out.push_str("</gml:MultiSurface></app:faces>");
 }
 
 /// An exterior ring around (`e`, `n`) and `holes` interior rings inside it.

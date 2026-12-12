@@ -16,7 +16,7 @@
 use std::cell::OnceCell;
 use std::collections::HashMap;
 
-use xeibe_core::reader::{GmlReader, XmlEvent};
+use xeibe_core::reader::{GmlReader, Skim, XmlEvent};
 use xeibe_core::{NamespaceContext, ns};
 
 /// Bound on references followed inside one another (a reference to a
@@ -164,41 +164,34 @@ impl Index {
         // The bindings in scope in each open element's content.
         let mut open: Vec<usize> = Vec::new();
         loop {
-            let (id, declarations) = match feature.next_event() {
-                Ok(XmlEvent::Start { attrs, .. }) => {
-                    let id = attrs
-                        .iter_raw()
-                        .find(|(namespace, local, _)| {
-                            *local == "id" && matches!(*namespace, Some(ns::GML | ns::GML_32))
-                        })
-                        .map(|(_, _, value)| Box::<str>::from(value.trim()));
-                    let declarations: Vec<(Option<String>, String)> = attrs
-                        .namespace_declarations()
-                        .map(|(prefix, uri)| (prefix.map(str::to_string), uri.to_string()))
-                        .collect();
-                    (id, declarations)
-                }
-                Ok(XmlEvent::End { .. }) => {
+            let (position, id, declarations) = match feature.skim() {
+                Ok(Skim::Start {
+                    position,
+                    id,
+                    declarations,
+                }) => (position, id, declarations),
+                Ok(Skim::End) => {
                     open.pop();
                     if open.is_empty() {
                         break;
                     }
                     continue;
                 }
-                Ok(XmlEvent::Text(_)) => continue,
-                Ok(XmlEvent::Eof) | Err(_) => break,
+                Ok(Skim::Eof) | Err(_) => break,
             };
             let outer = open.last().copied().unwrap_or(0);
             if let Some(id) = id {
                 // The element's own declarations are read with its start tag.
-                let position = feature.origin_position(feature.last_start_position());
-                index.ids.entry(id).or_insert((position, outer));
+                index
+                    .ids
+                    .entry(Box::from(id.as_ref()))
+                    .or_insert((position, outer));
             }
             let mut inner = outer;
             if !declarations.is_empty() {
                 let mut context = index.contexts[outer].clone();
                 for (prefix, uri) in &declarations {
-                    context.declare(prefix.as_deref(), uri);
+                    context.declare(*prefix, uri);
                 }
                 index.contexts.push(context);
                 inner = index.contexts.len() - 1;
