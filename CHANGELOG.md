@@ -18,6 +18,70 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
   feature is read from that element, as LoD2 shells reference their
   wall and roof polygons
   ([docs/geometry.md](docs/geometry.md#solids)).
+- A geometry property given only by `xlink:href` to a geometry of the same
+  feature is read from there, in the scan and in the read: CityGML 3.0's
+  `lod0MultiSurface xlink:href="#…"` (a building's footprint is its
+  ground surface) is a geometry column instead of text, and a linked
+  `lod3MultiSurface` is no longer a silent null. Where a link leads out of
+  the feature, the geometry is null and the property's links are kept in a
+  `<property>/@href` column, which the scan adds when it sees such a link;
+  without that column in the schema it is a feature error. This replaces
+  the rule that dropped a geometry property's link: `priorityLocation`
+  with an `xlink:href` to another feature now gets an `@href` column
+  ([docs/geometry.md](docs/geometry.md#geometry-by-reference)).
+- CityGML implicit geometry (trees, street furniture): the template
+  (`relativeGMLGeometry`, `relativeGeometry`) is read in its local
+  coordinates. It no longer inherits the file's srsName, is never
+  axis-swapped or reprojected, has no CRS in its GeoArrow metadata and is
+  no part of the layer's extent or of the axis-order evidence. Its
+  `gml:id` and the `@href` of the features that share it are columns, so
+  they join in SQL. The templates are not placed
+  ([docs/geometry.md](docs/geometry.md#implicit-geometry)).
+- GeoParquet's primary column is the first geometry column with a CRS,
+  else the first, so a template column no longer becomes the one QGIS
+  draws.
+- `PolyhedralSurface`, `TriangulatedSurface` and `Tin` are read as the
+  MultiPolygon of their patches, like a solid's faces, so CityGML's
+  `TINRelief` and PLATEAU's DEM tiles read. GDAL makes them a
+  PolyhedralSurface or TIN. A `Tin` given only by its control points is
+  still a geometry error
+  ([docs/geometry.md](docs/geometry.md#polyhedral-and-triangulated-surfaces)).
+- Where the scan merges several type wrappers under one property, it adds a
+  text column with each wrapper element's name, path `…/*/local-name()`,
+  aligned with the rest: `boundedBy.local-name()` tells a building's
+  `WallSurface`, `RoofSurface` and `GroundSurface` apart, next to their
+  geometries. A settings file may end any path with `local-name()`
+  ([docs/schema-inference.md](docs/schema-inference.md#32-structure)).
+- The settings file gives a geometry column's CRS (`"crs"`, an srsName in
+  any form `--crs` takes), and `xeibe gml scan -o` writes the one it saw.
+  A read with such settings takes no sample of the data to find the CRS,
+  which on GUGiK's LoD2 buildings saved a quarter of the time. `--crs`
+  replaces it, as it replaces the data's. In Rust, `ColumnSpec::Detailed`
+  has a new `crs` field
+  ([docs/architecture.md](docs/architecture.md#settings-file)).
+- Axis order with `auto`:
+  - The range check works for projected CRSs too: their EPSG area of use,
+    in degrees, is put through the CRS's projection. Poznań's
+    `urn:ogc:def:crs:EPSG::2177` written easting first is now read so.
+    It can't help where eastings and northings overlap, as in EPSG:2180.
+    `xeibe-geom` now depends on `xeibe-reproject` (without its `arrow`
+    feature).
+  - GUGiK's 3D building models, CityGML whose srsName is a compound URN of
+    EPSG:2180 and a height system, are read easting first, as they are
+    written. Before, the URN made them swapped
+    ([docs/geometry.md](docs/geometry.md#observed-in-real-services)).
+  - A scan decides once per srsName (and source and dialect), from the
+    evidence of all of a layer's geometry columns. It decided per column,
+    which printed one conflict per column and could decide columns of one
+    srsName differently.
+- `xeibe gml scan` prints a conflict that repeats in many sources (a dataset
+  split into map sheets) once, with the number of sources.
+- An empty CityGML `CityModel` (GUGiK's map sheets without buildings) is an
+  empty collection, not a source skipped with "no feature collection or
+  feature member".
+- Following references within a feature is faster: the index of its ids is
+  built from the start and end tags alone. A GUGiK LoD2 powiat converts
+  about 15 % faster.
 
 ## 0.4.0
 
