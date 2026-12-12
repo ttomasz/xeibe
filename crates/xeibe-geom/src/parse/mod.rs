@@ -326,6 +326,24 @@ pub fn is_array_property(name: &QName) -> bool {
     .any(|local| name.is_gml_named(local))
 }
 
+/// The property of a CityGML implicit geometry that holds its template
+/// (`docs/geometry.md`, "Implicit geometry"): `relativeGMLGeometry` in
+/// CityGML 1.0 and 2.0, `relativeGeometry` in 3.0. The template is in local
+/// coordinates: it inherits no srsName, and no axis decision or reprojection
+/// applies to it. A name without a namespace (a path in a settings file)
+/// matches by its local name.
+pub fn is_implicit_template(name: &QName) -> bool {
+    let core = |versions: &[&str]| match name.ns.as_deref() {
+        None => true,
+        Some(namespace) => versions.contains(&namespace),
+    };
+    match &*name.local {
+        "relativeGMLGeometry" => core(&ns::CITYGML_CORE[..2]),
+        "relativeGeometry" => core(&ns::CITYGML_CORE[2..]),
+        _ => false,
+    }
+}
+
 /// GML 3.3 compact encodings of surfaces (OGC 10-129r1 §7.3–7.5): a polygon
 /// given by the corners of its one ring, which needn't repeat the first.
 const COMPACT_SURFACES: &[&str] = &["SimplePolygon", "SimpleRectangle", "SimpleTriangle"];

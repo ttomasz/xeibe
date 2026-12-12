@@ -32,7 +32,7 @@ pub struct ParquetOptions {
     /// is complete, so memory grows with this number times the size of a row.
     pub row_group_size: NonZeroUsize,
     /// The primary geometry column (the `primary` geometry read option); else
-    /// the first geometry column.
+    /// the first geometry column with a CRS, else the first geometry column.
     pub primary: Option<String>,
 }
 

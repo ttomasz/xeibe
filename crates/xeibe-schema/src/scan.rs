@@ -749,6 +749,8 @@ struct Instance {
     array: bool,
     /// The feature's `gml:boundedBy`.
     bounded_by: bool,
+    /// An implicit geometry's template, in local coordinates.
+    template: bool,
 }
 
 impl<'o> TreeBuilder<'o> {
@@ -917,7 +919,11 @@ impl WalkState {
                     frame.had_children = true;
                     self.hints.observe(&name);
                     if depth >= 1 && is_geometry_element(&name) {
-                        let sniff = self.geometry(reader, depth == 1 && instance.bounded_by)?;
+                        let sniff = self.geometry(
+                            reader,
+                            depth == 1 && instance.bounded_by,
+                            instance.template,
+                        )?;
                         frame.geometries.push(sniff);
                         continue;
                     }
@@ -943,6 +949,7 @@ impl WalkState {
                     let mut child_instance = self.start(child, &attrs);
                     child_instance.array = xeibe_geom::parse::is_array_property(&name);
                     child_instance.bounded_by = name.is_gml_named("boundedBy");
+                    child_instance.template = xeibe_geom::parse::is_implicit_template(&name);
                     let location = reader.location();
                     child
                         .first_seen
@@ -980,7 +987,11 @@ impl WalkState {
 
         if !frame.geometries.is_empty() {
             let stats = node.geometry.get_or_insert_with(GeometryStats::default);
-            if instance.array {
+            if instance.template {
+                for geometry in &frame.geometries {
+                    stats.observe_local(geometry);
+                }
+            } else if instance.array {
                 stats.observe_parts(self.source, &frame.geometries);
             } else {
                 // A second geometry in an ordinary property is a feature error
@@ -1020,14 +1031,22 @@ impl WalkState {
 
     /// A geometry element inside a property: sniff it (without building it).
     /// `feature_bounds`: the envelope of the feature's `boundedBy`.
+    /// `template`: an implicit geometry's template, in local coordinates,
+    /// which inherits no srsName and is not part of the extent.
     fn geometry(
         &mut self,
         reader: &mut GmlReader<'_>,
         feature_bounds: bool,
+        template: bool,
     ) -> crate::Result<xeibe_geom::sniff::GeometrySniff> {
+        let inherited = if template {
+            None
+        } else {
+            self.feature.srs_name.as_deref()
+        };
         let sniff = sniff_geometry_in_feature(
             reader,
-            self.feature.srs_name.as_deref(),
+            inherited,
             self.feature.srs_dimension,
             Some(&self.feature.refs),
         )?;
@@ -1049,6 +1068,8 @@ impl WalkState {
                     self.feature.srs_dimension = sniff.srs_dimension;
                 }
             }
+        } else if template {
+            // Local coordinates: no place in the dataset.
         } else if let Some(p) = sniff.first_position.as_deref().filter(|p| p.len() >= 2) {
             self.feature.extent = union_bbox(self.feature.extent, Some([p[0], p[1], p[0], p[1]]));
         }

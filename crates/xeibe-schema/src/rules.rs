@@ -1057,11 +1057,32 @@ impl Engine<'_> {
         out: &mut Vec<Col>,
     ) {
         let mut attributes = self.attributes(node, steps, anchor);
+        // An implicit geometry's template keeps its href when some features
+        // give it only by reference: it is all those features have of it (a
+        // template shared between trees). Elsewhere a link on a geometry
+        // property is the geometry by reference, not a column.
+        let referenced = node.by_reference > 0
+            && steps
+                .last()
+                .is_some_and(|step| xeibe_geom::parse::is_implicit_template(&step.name));
         let link = |col: &Col| {
-            col.attribute
-                .as_ref()
-                .is_some_and(|(name, _)| is_link_or_nil_attribute(name))
+            col.attribute.as_ref().is_some_and(|(name, _)| {
+                is_link_or_nil_attribute(name) && !(referenced && is_href(name))
+            })
         };
+        for col in &mut attributes.cols {
+            if col
+                .attribute
+                .as_ref()
+                .is_some_and(|(name, _)| is_href(name))
+            {
+                col.reasons.insert(
+                    0,
+                    "an implicit geometry's template, given only by reference (xlink:href) in some features: the column holds the link"
+                        .to_string(),
+                );
+            }
+        }
         attributes.cols.retain(|col| !link(col));
         attributes.constants.retain(|(_, _, col)| !link(col));
         if let Some(col) = out.get_mut(own) {
@@ -1086,10 +1107,12 @@ impl Engine<'_> {
         anchor: Option<usize>,
         out: &mut Vec<Col>,
     ) {
-        if self.options.gml.geometry_id != IdMode::Column {
+        let property = &steps.last().expect("a property step").name;
+        // A template's id is what other features' `@href` names.
+        let template = xeibe_geom::parse::is_implicit_template(property);
+        if self.options.gml.geometry_id != IdMode::Column && !template {
             return;
         }
-        let property = &steps.last().expect("a property step").name;
         if xeibe_geom::parse::is_array_property(property) {
             return;
         }
@@ -1376,6 +1399,10 @@ impl Engine<'_> {
     /// of WKB below a repeated element (`docs/geometry.md`, "Column encoding").
     fn geometry_col(&self, stats: &GeometryStats, steps: &[Step], anchor: Option<usize>) -> Col {
         let geometry = &self.options.geometry;
+        // An implicit geometry's template: local coordinates, no CRS.
+        let template = steps
+            .last()
+            .is_some_and(|step| xeibe_geom::parse::is_implicit_template(&step.name));
         let dims: Vec<String> = stats.dims.iter().map(|d| format!("{d}D")).collect();
         let mut reasons = vec![format!(
             "{} ({}), {}",
@@ -1443,7 +1470,11 @@ impl Engine<'_> {
             }
         };
 
-        let metadata = Arc::new(self.crs_metadata(stats));
+        let metadata = Arc::new(if template {
+            Metadata::default()
+        } else {
+            self.crs_metadata(stats)
+        });
         let dimension = dimension(stats);
         let coord_type = CoordType::Separated;
         let name = "geometry";
@@ -1473,6 +1504,20 @@ impl Engine<'_> {
 
         let mut col = Col::new(steps, anchor, DataType::Null);
         col.kind = ColKind::Field(field);
+        if template {
+            reasons.push(
+                "an implicit geometry's template, in local coordinates: no CRS, never swapped or reprojected"
+                    .to_string(),
+            );
+            col.metadata
+                .insert(meta::AXIS_SWAPPED.to_string(), "false".to_string());
+            col.metadata.insert(
+                meta::AXIS_DECISION.to_string(),
+                "x/y: an implicit geometry's template, in local coordinates".to_string(),
+            );
+            col.reasons = reasons;
+            return col;
+        }
         if let Some(srs) = geometry
             .target_crs
             .as_deref()

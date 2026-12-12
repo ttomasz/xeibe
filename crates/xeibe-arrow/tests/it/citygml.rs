@@ -184,3 +184,118 @@ fn building_parts_resolve_their_own_references() {
         );
     }
 }
+
+// ---- implicit geometry ------------------------------------------------------
+
+/// A tree placed by an implicit geometry: the template inline (with its
+/// `gml:id`) or by reference, a matrix and a reference point in EPSG:2177,
+/// which the feature's `boundedBy` gives.
+fn tree(id: &str, template: &str) -> String {
+    format!(
+        "<veg:SolitaryVegetationObject gml:id=\"{id}\">\
+         <gml:boundedBy><gml:Envelope srsName=\"urn:ogc:def:crs:EPSG::2177\" srsDimension=\"3\">\
+         <gml:lowerCorner>5808400 6427300 50</gml:lowerCorner>\
+         <gml:upperCorner>5808500 6427400 60</gml:upperCorner></gml:Envelope></gml:boundedBy>\
+         <veg:lod2ImplicitRepresentation><core:ImplicitGeometry>\
+         <core:transformationMatrix>2 0 0 0 0 2 0 0 0 0 2 0 0 0 0 1</core:transformationMatrix>\
+         {template}\
+         <core:referencePoint><gml:Point><gml:pos srsDimension=\"3\">5808404.5 6427315.8 57.6</gml:pos>\
+         </gml:Point></core:referencePoint>\
+         </core:ImplicitGeometry></veg:lod2ImplicitRepresentation></veg:SolitaryVegetationObject>"
+    )
+}
+
+const CROWN: &str = "<core:relativeGMLGeometry><gml:MultiSurface gml:id=\"crown\">\
+     <gml:surfaceMember><gml:Polygon><gml:exterior><gml:LinearRing>\
+     <gml:posList srsDimension=\"3\">0 0 0 1 0 0 1 2 0 0 0 0</gml:posList>\
+     </gml:LinearRing></gml:exterior></gml:Polygon></gml:surfaceMember>\
+     </gml:MultiSurface></core:relativeGMLGeometry>";
+const CROWN_WKT: &str = "MULTIPOLYGON Z (((0 0 0,1 0 0,1 2 0,0 0 0)))";
+
+/// The second tree reuses the first one's template.
+fn trees() -> String {
+    gml::citygml2_city_model(&[
+        &tree("t1", CROWN),
+        &tree("t2", "<core:relativeGMLGeometry xlink:href=\"#crown\"/>"),
+    ])
+}
+
+fn layer_of_trees(options: &ReadOptions) -> crate::support::Read {
+    read_with(&trees(), "SolitaryVegetationObject", None, options)
+}
+
+#[test]
+fn a_template_is_read_in_its_local_coordinates() {
+    // EPSG:2177 is northing first and the URN promises it, so the reference
+    // point is swapped; the template inherits no srsName and is never swapped.
+    let read = layer_of_trees(&ReadOptions::default());
+    let templates = read.geometries("relativeGMLGeometry");
+    assert_wkt(templates[0].as_ref().expect("the template"), CROWN_WKT);
+    assert!(templates[1].is_none(), "the second tree has only the link");
+    let points = read.geometries("referencePoint");
+    assert_wkt(
+        points[0].as_ref().expect("a point"),
+        "POINT Z (6427315.8 5808404.5 57.6)",
+    );
+}
+
+#[test]
+fn a_template_has_no_crs_and_is_not_reprojected() {
+    let read = layer_of_trees(&ReadOptions::default());
+    let crs = |column: &str| {
+        read.field(column)
+            .metadata()
+            .get("ARROW:extension:metadata")
+            .cloned()
+            .unwrap_or_default()
+    };
+    assert!(
+        !crs("relativeGMLGeometry").contains("crs"),
+        "{}",
+        crs("relativeGMLGeometry")
+    );
+    assert!(
+        crs("referencePoint").contains("2177"),
+        "{}",
+        crs("referencePoint")
+    );
+
+    let mut converting = ReadOptions::default();
+    converting.geometry.target_crs = Some("EPSG:4326".into());
+    let read = layer_of_trees(&converting);
+    assert_wkt(
+        read.geometries("relativeGMLGeometry")[0]
+            .as_ref()
+            .expect("the template"),
+        CROWN_WKT,
+    );
+    let point = read.geometries("referencePoint")[0]
+        .clone()
+        .expect("a point");
+    let lon = point.first_vertex().expect("a vertex")[0];
+    assert!(
+        (16.0..18.0).contains(&lon),
+        "the point is converted: {point}"
+    );
+}
+
+#[test]
+fn a_shared_template_is_joined_by_its_id() {
+    // The tree that reuses a template keeps the link, without its `#`; the
+    // tree that holds it gives the template's id.
+    let read = layer_of_trees(&ReadOptions::default());
+    assert_eq!(read.strings("@href"), [None, Some("crown".to_string())]);
+    assert_eq!(
+        read.strings("relativeGMLGeometry.@id"),
+        [Some("crown".to_string()), None]
+    );
+}
+
+#[test]
+fn a_template_is_no_part_of_the_extent() {
+    let scan = xeibe_arrow::scan(sources(&trees()), ScanExtent::Full, &ReadOptions::default())
+        .expect("a scan");
+    let layer = &scan.layers()[0];
+    let [min_x, min_y, _, _] = layer.extent.expect("an extent");
+    assert!(min_x > 1e6 && min_y > 1e6, "{:?}", layer.extent);
+}

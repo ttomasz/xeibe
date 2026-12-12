@@ -172,19 +172,27 @@ pub fn read(
             conversions.prepare(Some(srs))?;
         }
     }
-    for field in base.fields() {
+    for (index, field) in base.fields().iter().enumerate() {
         if wanted(field.name()) {
             columns.push(Some(fields.len()));
+            // An implicit geometry's template is in local coordinates: no CRS.
+            let template = layer_schema.routes.get(index).is_some_and(|route| {
+                route.attribute.is_none()
+                    && route
+                        .source_path
+                        .last()
+                        .is_some_and(xeibe_geom::parse::is_implicit_template)
+            });
             let field = match (&schema, &srs) {
                 // A given schema carries no CRS: it comes from the data.
-                (Some(_), Some(srs)) if is_geometry(field) && !has_crs(field) => {
+                (Some(_), Some(srs)) if is_geometry(field) && !has_crs(field) && !template => {
                     with_crs(field, srs)?
                 }
                 _ => field.as_ref().clone(),
             };
             // Converted geometries are in the target CRS, whatever the schema says.
             let field = match &options.geometry.target_crs {
-                Some(target) if is_geometry(&field) => with_crs(&field, target)?,
+                Some(target) if is_geometry(&field) && !template => with_crs(&field, target)?,
                 _ => field,
             };
             fields.push(field);

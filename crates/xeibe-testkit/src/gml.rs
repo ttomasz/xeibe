@@ -20,6 +20,7 @@ pub const APP: &str = "http://example.com/app";
 /// CityGML 2.0's core and building modules, prefixes `core` and `bldg`.
 pub const CITYGML_2_CORE: &str = "http://www.opengis.net/citygml/2.0";
 pub const CITYGML_2_BUILDING: &str = "http://www.opengis.net/citygml/building/2.0";
+pub const CITYGML_2_VEGETATION: &str = "http://www.opengis.net/citygml/vegetation/2.0";
 
 fn decls(gml_ns: &str, extra: &str) -> String {
     format!(
@@ -28,7 +29,7 @@ fn decls(gml_ns: &str, extra: &str) -> String {
 }
 
 /// A CityGML 2.0 `core:CityModel` (GML 3.1) with each feature in a
-/// `core:cityObjectMember`. Features use the `bldg` prefix.
+/// `core:cityObjectMember`. Features use the `bldg` and `veg` prefixes.
 pub fn citygml2_city_model(features: &[&str]) -> String {
     let members: String = features
         .iter()
@@ -36,7 +37,7 @@ pub fn citygml2_city_model(features: &[&str]) -> String {
         .collect();
     format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
-         <core:CityModel {} xmlns:core=\"{CITYGML_2_CORE}\" xmlns:bldg=\"{CITYGML_2_BUILDING}\">\n\
+         <core:CityModel {} xmlns:core=\"{CITYGML_2_CORE}\" xmlns:bldg=\"{CITYGML_2_BUILDING}\" xmlns:veg=\"{CITYGML_2_VEGETATION}\">\n\
          {members}\n</core:CityModel>\n",
         decls(GML, "")
     )

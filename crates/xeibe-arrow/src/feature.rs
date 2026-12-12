@@ -73,6 +73,8 @@ struct Opened {
     content_start: usize,
     /// A GML array property: its geometries are one Multi value.
     array: bool,
+    /// An implicit geometry's template: local coordinates.
+    template: bool,
 }
 
 impl RowState {
@@ -154,6 +156,7 @@ impl<'a> FeatureReader<'a> {
             nil,
             content_start: reader.position(),
             array: false,
+            template: false,
         };
         self.content(reader, &nodes, opened, &mut state)?;
         self.commit(state, out, report)
@@ -284,6 +287,7 @@ impl<'a> FeatureReader<'a> {
             nil,
             content_start,
             array,
+            template,
         } = opened;
         let targets = || nodes.iter().flat_map(|node| node.targets.iter().copied());
         if nil {
@@ -342,7 +346,7 @@ impl<'a> FeatureReader<'a> {
                             self.start(&matched, &attrs, state);
                         }
                         drop(attrs);
-                        let part = self.geometry(reader, nodes, state)?;
+                        let part = self.geometry(reader, nodes, state, template)?;
                         parts = parts.zip(part).map(|(mut parts, part)| {
                             parts.push(part);
                             parts
@@ -370,6 +374,7 @@ impl<'a> FeatureReader<'a> {
                         nil,
                         content_start: reader.position(),
                         array: xeibe_geom::parse::is_array_property(&name),
+                        template: xeibe_geom::parse::is_implicit_template(&name),
                     };
                     self.content(reader, &matched, opened, state)?;
                 }
@@ -453,11 +458,15 @@ impl<'a> FeatureReader<'a> {
     /// Parse the geometry element whose start the reader has just returned,
     /// inside a property that `nodes` match. `None` if it is a geometry error
     /// (recorded in `state`), or a CRS one of the columns can't take.
+    ///
+    /// An implicit geometry's template (`template`) is in local coordinates:
+    /// it inherits no srsName, is never swapped and is not reprojected.
     fn geometry(
         &self,
         reader: &mut GmlReader<'_>,
         nodes: &[&RouteNode],
         state: &mut RowState,
+        template: bool,
     ) -> crate::Result<Option<Geometry>> {
         let columns = &self.plan.routes.columns;
         let mut targets = geometry_targets(nodes);
@@ -467,10 +476,22 @@ impl<'a> FeatureReader<'a> {
             reader.skip_element()?;
             return Ok(None);
         };
-        let context = ParseContext {
-            srs_name: state.srs_name.clone(),
-            srs_dimension: state.srs_dimension,
-            axis: None,
+        let context = if template {
+            ParseContext {
+                srs_name: None,
+                srs_dimension: state.srs_dimension,
+                axis: Some(xeibe_geom::AxisDecision {
+                    swap: false,
+                    reason: "an implicit geometry's template, in local coordinates".into(),
+                    conflicts: Vec::new(),
+                }),
+            }
+        } else {
+            ParseContext {
+                srs_name: state.srs_name.clone(),
+                srs_dimension: state.srs_dimension,
+                axis: None,
+            }
         };
         match self
             .geometry
@@ -482,6 +503,9 @@ impl<'a> FeatureReader<'a> {
                         warning,
                         Some(state.location.clone()),
                     ));
+                }
+                if template {
+                    return Ok(parsed.geometry);
                 }
                 for target in geometry_targets(nodes) {
                     if let Some(message) =

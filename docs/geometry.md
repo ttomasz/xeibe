@@ -186,6 +186,40 @@ and stays an `@href` text column ([type-mapping.md](type-mapping.md)), and
 anything outside the feature: there is no document-wide index and nothing is
 fetched.
 
+### Implicit geometry
+
+CityGML places repeated objects (trees, street furniture, wind turbines) with
+an `ImplicitGeometry`: a **template** geometry in local coordinates
+(`relativeGMLGeometry` in CityGML 1.0 and 2.0, `relativeGeometry` in 3.0),
+a 4×4 `transformationMatrix` (16 numbers, row by row) and a
+`referencePoint` in the dataset's CRS. The real position of a template
+coordinate is M·(x, y, z, 1) + referencePoint (12-019 §8.3). One template is
+usually written inline in one feature and given by `xlink:href` in every
+other feature that uses it, often a feature further on in the file.
+
+The template is read as it is written, unplaced:
+
+- Its geometry inherits **no srsName** (only the srsDimension) from the
+  collection or the feature, is **never swapped** by an axis decision and is
+  **not reprojected** with `target_crs`: local coordinates have none of
+  these. Its column has no CRS in its GeoArrow metadata, and is never
+  GeoParquet's primary column while another geometry column has a CRS
+  ([several geometry columns](#several-geometry-columns)).
+- Its positions are no axis-order evidence for the dataset's CRS and no part
+  of the layer's extent.
+- Its `gml:id` is a column (`<property>/*/@id`, e.g.
+  `relativeGMLGeometry.@id`), whatever `geometry_id` says, and the
+  `xlink:href` of the features that only refer to it is one too (e.g.
+  `@href`, without its `#`). The two join in SQL.
+- `referencePoint` is an ordinary Point column, and `transformationMatrix`
+  is text: in DuckDB, `string_split(trim(transformationMatrix), ' ')::DOUBLE[]`.
+
+Placing the template during the read is not done. A template given by
+reference to another feature would need the template table across features,
+and with a CRS written northing first it is not settled whether a template's
+local x is added to the reference point's first written coordinate or to its
+easting; no sample with rotated templates in such a CRS can tell.
+
 ### Joining segments and members
 
 The standard requires each segment (or composite/ring member) to start exactly where
@@ -892,7 +926,9 @@ geometries had one, at the path `<property>/*/@id` (`<property>/*/@gid`),
 named `<property>.@id` when the feature's `@id` is a column too. Below a
 repeated property it is a `text[]` aligned with the `geometry[]`; a geometry
 without an id is null. An array property (`pointArrayProperty`, …) has no id
-column: its geometries make one value.
+column: its geometries make one value. An implicit geometry's template always
+gets its id column: other features refer to it by that id
+([implicit geometry](#implicit-geometry)).
 
 The reader takes any attribute of a geometry element that a column's path
 names, so a settings file can also ask for, say, `geom/*/@srsName` as text.
@@ -1052,7 +1088,9 @@ more than one geometry property:
 GeoParquet marks one column as `primary_column`. It is the column named by the
 read option `geometry.primary` (a column name, e.g. `"primary": "position"` in the
 settings file's `options.geometry`), or the first geometry column in
-schema order when it isn't set.
+schema order that has a CRS when it isn't set (else simply the first one). A
+column without a CRS, such as an implicit geometry's template in local
+coordinates ([implicit geometry](#implicit-geometry)), can't be placed on a map.
 
 ### Curves
 
