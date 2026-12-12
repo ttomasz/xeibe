@@ -340,7 +340,12 @@ impl Iterator for SourceChunks {
             return Some(Ok(chunk));
         }
         // The source has ended, or failed.
-        let (id, name, referenced) = (*id, std::mem::take(name), splitter.referenced_members());
+        let (id, name, referenced, appearances) = (
+            *id,
+            std::mem::take(name),
+            splitter.referenced_members(),
+            splitter.appearance_members(),
+        );
         self.state = Split::Done;
         match next {
             Some(Ok(_)) => unreachable!("returned above"),
@@ -365,10 +370,30 @@ impl Iterator for SourceChunks {
                         },
                     ));
                 }
+                if appearances > 0 {
+                    lock(&self.shared.warnings).push((
+                        id,
+                        Warning {
+                            kind: WarningKind::SkippedAppearance,
+                            location: None,
+                            message: appearances_not_read(&name, appearances),
+                        },
+                    ));
+                }
                 None
             }
         }
     }
+}
+
+/// The warning for a source's CityGML appearances, which are not read.
+pub fn appearances_not_read(source: &str, count: u64) -> String {
+    let count = if count == 1 {
+        "1 CityGML appearance".to_string()
+    } else {
+        format!("{count} CityGML appearances")
+    };
+    format!("{source}: {count} (appearanceMember: textures and materials) not read")
 }
 
 pub(crate) fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {

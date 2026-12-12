@@ -27,6 +27,12 @@ pub fn run(
     for name in scan.skipped_sources() {
         eprintln!("warning: skipped {name}: no feature collection or feature member");
     }
+    for (name, count) in scan.appearance_members() {
+        eprintln!(
+            "warning: {}",
+            xeibe_arrow::pipeline::appearances_not_read(name, *count)
+        );
+    }
 
     // Decisions are per source; the same one in many sources (a dataset
     // split into sheets) is printed once, with its sources.

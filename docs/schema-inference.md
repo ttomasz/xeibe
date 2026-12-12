@@ -60,6 +60,7 @@ pub struct DatasetObservation {
     pub prefixes: IndexMap<Arc<str>, String>,   // namespace URI → first prefix, for readable `gml:path`s
     pub extent: Option<[f64; 4]>,               // union of the collections' boundedBy, as written
     pub skipped_sources: Vec<String>,           // sources with no feature collection or member
+    pub appearance_members: Vec<(String, u64)>, // sources with CityGML appearances, which aren't read
 }
 
 pub struct LayerObservation {

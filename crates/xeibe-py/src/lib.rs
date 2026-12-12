@@ -53,6 +53,13 @@ create_exception!(
     "A source without a feature collection or feature member was skipped: it isn't GML."
 );
 
+create_exception!(
+    xeibe,
+    AppearanceWarning,
+    PyUserWarning,
+    "CityGML appearances (appearanceMember: textures and materials) were not read."
+);
+
 /// [`error`], but an unknown layer is an [`UnknownLayerError`] and an input
 /// without features a [`NoFeaturesError`].
 fn read_error(error: xeibe_arrow::Error) -> PyErr {
@@ -190,7 +197,10 @@ fn read_layer<'py>(
         (Ok(reader), _) => reader,
         // Found while the read sampled its first chunks.
         (Err(error), Some(schema)) if allow_empty && is_no_features(&error) => {
-            warn_skipped(&[format!("skipped: {error}")])?;
+            warn_all(
+                &py.get_type::<SkippedSourceWarning>(),
+                &[format!("skipped: {error}")],
+            )?;
             let empty = arrow_array::RecordBatchIterator::new(Vec::new(), schema);
             return PyRecordBatchReader::new(Box::new(empty)).into_arro3(py);
         }
@@ -214,19 +224,27 @@ struct Stream {
 }
 
 impl Stream {
-    /// Warn once about every skipped source. A warning filter that makes the
-    /// warning an error makes it the stream's error.
+    /// Warn once about every skipped source, and every source's appearances
+    /// that weren't read. A warning filter that makes the warning an error
+    /// makes it the stream's error.
     fn finish(&mut self) -> Option<Result<arrow_array::RecordBatch, arrow_schema::ArrowError>> {
+        use xeibe_arrow::report::WarningKind;
         self.finished = true;
-        let skipped: Vec<String> = self
-            .reader
-            .report()
-            .warnings
-            .into_iter()
-            .filter(|warning| warning.kind == xeibe_arrow::report::WarningKind::SkippedSource)
-            .map(|warning| warning.message)
-            .collect();
-        let error = warn_skipped(&skipped).err()?;
+        let warnings = self.reader.report().warnings;
+        let messages = |kind: WarningKind| -> Vec<String> {
+            warnings
+                .iter()
+                .filter(|warning| warning.kind == kind)
+                .map(|warning| warning.message.clone())
+                .collect()
+        };
+        let skipped = messages(WarningKind::SkippedSource);
+        let appearances = messages(WarningKind::SkippedAppearance);
+        let error = Python::attach(|py| {
+            warn_all(&py.get_type::<SkippedSourceWarning>(), &skipped)?;
+            warn_all(&py.get_type::<AppearanceWarning>(), &appearances)
+        })
+        .err()?;
         Some(Err(arrow_schema::ArrowError::ExternalError(Box::new(
             error,
         ))))
@@ -261,19 +279,13 @@ impl RecordBatchReader for Stream {
     }
 }
 
-/// One [`SkippedSourceWarning`] per message.
-fn warn_skipped(messages: &[String]) -> PyResult<()> {
-    if messages.is_empty() {
-        return Ok(());
+/// One warning of `category` per message.
+fn warn_all(category: &Bound<'_, pyo3::types::PyType>, messages: &[String]) -> PyResult<()> {
+    for message in messages {
+        let message = std::ffi::CString::new(message.as_str()).map_err(error)?;
+        PyErr::warn(category.py(), category, &message, 1)?;
     }
-    Python::attach(|py| {
-        let category = py.get_type::<SkippedSourceWarning>();
-        for message in messages {
-            let message = std::ffi::CString::new(message.as_str()).map_err(error)?;
-            PyErr::warn(py, &category, &message, 1)?;
-        }
-        Ok(())
-    })
+    Ok(())
 }
 
 fn resolve(paths: &[String]) -> PyResult<Vec<Source>> {
@@ -467,6 +479,13 @@ impl Scan {
         self.inner.skipped_sources().to_vec()
     }
 
+    /// `(name, count)` of the sources with CityGML appearances
+    /// (`appearanceMember`: textures and materials), which are not read.
+    #[getter]
+    fn appearance_members(&self) -> Vec<(String, u64)> {
+        self.inner.appearance_members().to_vec()
+    }
+
     /// `(xmin, ymin, xmax, ymax)` the collections declare in their
     /// `boundedBy`, as written, for all layers; `None` if none does.
     #[getter]
@@ -508,6 +527,7 @@ fn _xeibe(m: &Bound<'_, PyModule>) -> PyResult<()> {
         "SkippedSourceWarning",
         m.py().get_type::<SkippedSourceWarning>(),
     )?;
+    m.add("AppearanceWarning", m.py().get_type::<AppearanceWarning>())?;
     Ok(())
 }
 

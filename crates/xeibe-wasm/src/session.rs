@@ -1028,6 +1028,7 @@ fn scan_json(scan: &ScanResult, files: &[String]) -> Value {
         "files": files,
         "complete": scan.is_complete(),
         "skipped_sources": scan.skipped_sources(),
+        "appearance_members": scan.appearance_members(),
         "extent": scan.extent(),
         "layers": layers,
         "axis_decisions": axis,

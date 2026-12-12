@@ -120,6 +120,13 @@ export function overview(s: OverviewState): string {
         feature counts are what the sample saw. <button class="button" data-action="full-scan">Scan the whole files</button></p>`
     }
     ${scan.skipped_sources.length ? `<p class="warn">Skipped (no GML features): ${scan.skipped_sources.map(escape).join(', ')}</p>` : ''}
+    ${
+      scan.appearance_members.length
+        ? `<p class="warn">CityGML appearances (textures and materials) not read: ${scan.appearance_members
+            .map(([file, count]) => `${escape(file)} (${number.format(count)})`)
+            .join(', ')}</p>`
+        : ''
+    }
   </section>`);
   if (layer) {
     parts.push(`<section><h2>Layer <code>${escape(layer.name)}</code></h2>

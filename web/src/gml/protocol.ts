@@ -145,6 +145,8 @@ export interface Scan {
   /** The features scanned of each file; null: the whole files. */
   sample: number | null;
   skipped_sources: string[];
+  /** [file, count] of the CityGML appearances (textures, materials), not read. */
+  appearance_members: [string, number][];
   extent: [number, number, number, number] | null;
   layers: {
     name: string;

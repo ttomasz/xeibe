@@ -36,6 +36,9 @@ pub enum WarningKind {
     UnclosedRing,
     NumArcMismatch,
     ReferencedMember,
+    /// CityGML appearances of a city model (`app:appearanceMember`):
+    /// textures and materials, which are not read.
+    SkippedAppearance,
     /// A source without a feature collection or feature member (ISO metadata
     /// next to the GML in a zip, say).
     SkippedSource,

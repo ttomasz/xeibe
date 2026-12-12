@@ -176,6 +176,8 @@ pub struct FeatureSplitter<R: Read> {
     /// The root was emitted as a single feature.
     root_feature: bool,
     referenced_members: u64,
+    /// CityGML `appearanceMember`s outside features, which are not read.
+    appearance_members: u64,
 
     chunk: Vec<u8>,
     chunk_context: Arc<NamespaceContext>,
@@ -276,6 +278,7 @@ impl<R: Read> FeatureSplitter<R> {
             root_candidate: None,
             root_feature: false,
             referenced_members: 0,
+            appearance_members: 0,
             chunk: Vec::new(),
             chunk_offset: 0,
             chunk_first_feature: 0,
@@ -312,6 +315,13 @@ impl<R: Read> FeatureSplitter<R> {
     /// reference, `xlink:href`), which are not features.
     pub fn referenced_members(&self) -> u64 {
         self.referenced_members
+    }
+
+    /// CityGML appearances of the whole city model seen so far
+    /// (`app:appearanceMember`, 3.0's `appearanceMember`): textures and
+    /// materials, which are not features and are not read.
+    pub fn appearance_members(&self) -> u64 {
+        self.appearance_members
     }
 
     /// Features that entered chunks so far (after the layer filter).
@@ -501,6 +511,9 @@ impl<R: Read> FeatureSplitter<R> {
             return Ok(());
         }
 
+        if is_appearance_member(&name) {
+            self.appearance_members += 1;
+        }
         let root = self.header.as_ref().map(|header| &header.root);
         let depth = self.stack.len();
         let members = self
@@ -1018,6 +1031,16 @@ fn is_bounded_by(name: &QName) -> bool {
             name.ns.as_deref(),
             Some(ns::GML | ns::GML_32 | ns::WFS | ns::WFS_20)
         )
+}
+
+/// CityGML's `appearanceMember` of a city model: in the appearance module
+/// (1.0, 2.0) or the core (3.0).
+fn is_appearance_member(name: &QName) -> bool {
+    &*name.local == "appearanceMember"
+        && name
+            .ns
+            .as_deref()
+            .is_some_and(|uri| ns::CITYGML_APPEARANCE.contains(&uri) || uri == ns::CITYGML_CORE[2])
 }
 
 /// Collection elements, which are containers even inside a member (and

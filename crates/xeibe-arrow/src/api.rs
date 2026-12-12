@@ -629,6 +629,12 @@ impl ScanResult {
         &self.observation.skipped_sources
     }
 
+    /// Sources with CityGML appearances (`app:appearanceMember`), which are
+    /// not read: `(name, count)`.
+    pub fn appearance_members(&self) -> &[(String, u64)] {
+        &self.observation.appearance_members
+    }
+
     /// `false` for a sampled scan: the layer list may be incomplete.
     pub fn is_complete(&self) -> bool {
         !self.observation.sampled

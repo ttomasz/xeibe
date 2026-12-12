@@ -135,6 +135,11 @@ impl Scanner {
         let mut total = DatasetObservation::default();
         let mut scanned = 0usize;
         for source in &opened {
+            if source.appearances > 0 {
+                total
+                    .appearance_members
+                    .push((source.name.clone(), source.appearances));
+            }
             match &source.status {
                 SourceStatus::Read(header) => {
                     scanned += 1;
@@ -326,6 +331,8 @@ impl Budget {
 struct OpenedSource {
     name: String,
     status: SourceStatus,
+    /// CityGML appearances the splitter passed over, not read.
+    appearances: u64,
 }
 
 enum SourceStatus {
@@ -359,6 +366,7 @@ impl Streams for ScanSources {
                 opened.push(OpenedSource {
                     name: source.name(),
                     status: SourceStatus::Pending,
+                    appearances: 0,
                 });
                 SourceState::Unopened(source, id)
             }
@@ -434,6 +442,11 @@ impl SourceScan {
         lock(&self.shared.opened)[id.0 as usize].status = status;
     }
 
+    /// The splitter of source `id` is done with (or the scan with it).
+    fn finish(&self, id: SourceId, splitter: &FeatureSplitter<Box<dyn Read + Send>>) {
+        lock(&self.shared.opened)[id.0 as usize].appearances = splitter.appearance_members();
+    }
+
     /// This chunk's share of the budget; `None` when it is used up.
     fn share(&self, chunk: &FeatureChunk) -> Option<Option<u64>> {
         let mut budget = lock(&self.budget);
@@ -469,9 +482,14 @@ impl Iterator for SourceScan {
                 }
                 SourceState::Splitting(mut splitter, id) => {
                     if lock(&self.budget).used_up {
+                        self.finish(id, &splitter);
                         return None;
                     }
-                    match splitter.next() {
+                    let next = splitter.next();
+                    if !matches!(next, Some(Ok(_))) {
+                        self.finish(id, &splitter);
+                    }
+                    match next {
                         Some(Ok(chunk)) => {
                             let share = self.share(&chunk)?;
                             self.state = SourceState::Splitting(splitter, id);

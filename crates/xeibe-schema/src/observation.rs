@@ -32,6 +32,11 @@ pub struct DatasetObservation {
     /// keep their index in `source_context`.
     #[serde(default)]
     pub skipped_sources: Vec<String>,
+    /// Sources with CityGML appearances of the city model
+    /// (`app:appearanceMember`: textures and materials), which are not read:
+    /// `(name, count)`. A sampled scan counts those before its last feature.
+    #[serde(default)]
+    pub appearance_members: Vec<(String, u64)>,
 }
 
 /// Bound on [`DatasetObservation::prefixes`].
@@ -130,6 +135,7 @@ impl Merge for DatasetObservation {
         self.source_context.extend(other.source_context);
         self.extent = union_bbox(self.extent, other.extent);
         self.skipped_sources.extend(other.skipped_sources);
+        self.appearance_members.extend(other.appearance_members);
         for (uri, prefix) in other.prefixes {
             self.note_prefix(&uri, &prefix);
         }

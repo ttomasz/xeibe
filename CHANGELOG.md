@@ -61,6 +61,11 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
   attributes now suggests other columns than before; settings files
   written earlier read as they did
   ([docs/schema-inference.md](docs/schema-inference.md#citygml-generic-attributes)).
+- CityGML appearances of the city model (`app:appearanceMember`:
+  textures and materials), which are not read, are no longer dropped
+  silently: a read warns once per source (`WarningKind::SkippedAppearance`;
+  in Python an `AppearanceWarning`), and a scan lists them
+  (`ScanResult::appearance_members`, `xeibe gml scan`, the web page).
 - The settings file gives a geometry column's CRS (`"crs"`, an srsName in
   any form `--crs` takes), and `xeibe gml scan -o` writes the one it saw.
   A read with such settings takes no sample of the data to find the CRS,

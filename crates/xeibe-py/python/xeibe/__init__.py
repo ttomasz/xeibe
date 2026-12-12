@@ -7,6 +7,7 @@ which PyArrow, GeoPandas, DuckDB, Polars and SedonaDB take as they are.
 """
 
 from xeibe._xeibe import (
+    AppearanceWarning,
     NoFeaturesError,
     Scan,
     SkippedSourceWarning,
@@ -17,6 +18,7 @@ from xeibe._xeibe import (
 )
 
 __all__ = [
+    "AppearanceWarning",
     "NoFeaturesError",
     "Scan",
     "SkippedSourceWarning",

@@ -89,6 +89,52 @@ fn an_empty_city_model_is_an_empty_collection() {
 }
 
 #[test]
+fn the_appearances_of_a_city_model_are_counted_not_split() {
+    // `app:appearanceMember` (1.0, 2.0) and 3.0's `appearanceMember` hold
+    // textures and materials, not features. An appearance inside a feature
+    // is part of it.
+    let appearance = |member: &str, xmlns: &str| {
+        format!(
+            "<{member} xmlns:app=\"{xmlns}\"><app:Appearance><app:theme>t</app:theme>\
+             </app:Appearance></{member}>"
+        )
+    };
+    let document = gml::citygml2_city_model(&[
+        r#"<bldg:Building gml:id="b1"><app:appearance xmlns:app="http://www.opengis.net/citygml/appearance/2.0"/></bldg:Building>"#,
+    ])
+    .replace(
+        "</core:CityModel>",
+        &(appearance("app:appearanceMember", ns::CITYGML_APPEARANCE[1])
+            + &appearance("app:appearanceMember", ns::CITYGML_APPEARANCE[0])
+            + &appearance("core:appearanceMember", "http://other.example/app")
+            + "</core:CityModel>"),
+    );
+    let mut splitter = xeibe_core::FeatureSplitter::new(
+        document.as_bytes(),
+        xeibe_core::SourceId(0),
+        one_feature_per_chunk(),
+    );
+    let chunks: Vec<_> = splitter.by_ref().collect::<Result<_, _>>().expect("splits");
+    assert_eq!(feature_names(&chunks), ["Building"]);
+    // `core` is CityGML 2.0's core here, whose appearances are in the
+    // appearance module: its `appearanceMember` is no CityGML one.
+    assert_eq!(splitter.appearance_members(), 2);
+
+    let citygml3 = format!(
+        "<CityModel xmlns=\"{}\" xmlns:app=\"x\"><appearanceMember><app:Appearance/>\
+         </appearanceMember></CityModel>",
+        ns::CITYGML_CORE[2]
+    );
+    let mut splitter = xeibe_core::FeatureSplitter::new(
+        citygml3.as_bytes(),
+        xeibe_core::SourceId(0),
+        one_feature_per_chunk(),
+    );
+    assert!(splitter.by_ref().all(|chunk| chunk.is_ok()));
+    assert_eq!(splitter.appearance_members(), 1);
+}
+
+#[test]
 fn splits_feature_members() {
     let features = parcels(3);
     let document = gml::gml32_collection(&refs(&features));

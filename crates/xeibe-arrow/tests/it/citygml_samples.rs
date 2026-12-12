@@ -371,3 +371,60 @@ fn generic_attributes_match_gdal() {
     }
     assert!(compared >= 300, "only {compared} values compared");
 }
+
+#[test]
+fn the_appearances_that_are_not_read_are_reported() {
+    // GDAL reads them as a layer `Appearance`; the scan lists them, and a
+    // read of any layer warns.
+    use xeibe_arrow::report::WarningKind;
+    let mut reported = Vec::new();
+    for sample in citygml_samples() {
+        let gdal = sample
+            .gdal_report()
+            .layer("Appearance")
+            .map_or(0, |layer| layer.feature_count);
+        let scan = xeibe_arrow::scan(
+            file_sources(&sample.file),
+            xeibe_schema::ScanExtent::Full,
+            &options(AxisOrderMode::Auto),
+        )
+        .expect("a scan");
+        let counted: u64 = scan.appearance_members().iter().map(|(_, n)| n).sum();
+        assert_eq!(counted, gdal, "{}", sample.name);
+
+        let layer = &layer_names(&sample)[0];
+        let reader = read(
+            file_sources(&sample.file),
+            layer,
+            None,
+            &options(AxisOrderMode::Auto),
+        )
+        .expect("a read");
+        let read = collect(reader);
+        let warnings: Vec<&str> = read
+            .report
+            .warnings
+            .iter()
+            .filter(|warning| warning.kind == WarningKind::SkippedAppearance)
+            .map(|warning| warning.message.as_str())
+            .collect();
+        assert_eq!(warnings.len(), usize::from(gdal > 0), "{}", sample.name);
+        if gdal > 0 {
+            assert!(warnings[0].contains("CityGML appearance"), "{warnings:?}");
+            reported.push(sample.name);
+        }
+    }
+    assert!(!reported.is_empty(), "{reported:?}");
+
+    // Montréal's textured building, which has no srsName to check an axis
+    // order by, so it isn't one of the samples above.
+    let montreal = "samples/ca/montreal-citygml1-textured-building.gml";
+    let scan = xeibe_arrow::scan(
+        file_sources(montreal),
+        xeibe_schema::ScanExtent::Full,
+        &ReadOptions::default(),
+    )
+    .expect("a scan");
+    assert_eq!(scan.appearance_members().len(), 1);
+    assert_eq!(scan.appearance_members()[0].1, 1);
+}

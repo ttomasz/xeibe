@@ -121,9 +121,28 @@ def main() -> None:
     reader = xeibe.read([PRG], LAYER, schema=schema, options=json.dumps({"batch_size": 1}))
     assert [batch.num_rows for batch in pa.RecordBatchReader.from_stream(reader)] == [1, 1]
 
-    # The public API is scan, read, Scan and the errors and warning.
+    # CityGML appearances aren't read: the scan lists them, and a read
+    # warns about them.
+    textured = str(ROOT / "tests/data/samples/ca/montreal-citygml1-textured-building.gml")
+    assert [count for _, count in xeibe.scan([textured]).appearance_members] == [1]
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        assert pa.table(xeibe.read([textured], "Building")).num_rows == 1
+    assert [w.category for w in caught] == [xeibe.AppearanceWarning], caught
+    assert "1 CityGML appearance" in str(caught[0].message)
+
+    # The public API is scan, read, Scan and the errors and warnings.
     assert sorted(xeibe.__all__) == sorted(
-        ["scan", "read", "Scan", "XeibeError", "UnknownLayerError", "NoFeaturesError", "SkippedSourceWarning"]
+        [
+            "scan",
+            "read",
+            "Scan",
+            "XeibeError",
+            "UnknownLayerError",
+            "NoFeaturesError",
+            "SkippedSourceWarning",
+            "AppearanceWarning",
+        ]
     ), xeibe.__all__
 
     # Internal helpers of xeibe.sedona (xeibe._xeibe, not public).

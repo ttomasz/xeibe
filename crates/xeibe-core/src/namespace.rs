@@ -44,6 +44,12 @@ pub mod ns {
         "http://www.opengis.net/citygml/2.0",
         "http://www.opengis.net/citygml/3.0",
     ];
+    /// CityGML 1.0 and 2.0's appearance modules (3.0's `appearanceMember`
+    /// is in the core).
+    pub const CITYGML_APPEARANCE: [&str; 2] = [
+        "http://www.opengis.net/citygml/appearance/1.0",
+        "http://www.opengis.net/citygml/appearance/2.0",
+    ];
     /// CityGML's generics modules (generic attributes), 1.0, 2.0 and 3.0.
     pub const CITYGML_GENERICS: [&str; 3] = [
         "http://www.opengis.net/citygml/generics/1.0",
