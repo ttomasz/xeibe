@@ -101,15 +101,9 @@ fn every_layer_of_every_citygml_sample_reads_the_features_gdal_counted() {
     }
 }
 
-/// TINs are unsupported geometry: these samples have nothing to compare.
-const NO_GEOMETRY: &[&str] = &["jp-plateau-citygml2-dem-tin"];
-
 #[test]
 fn an_explicit_axis_mode_reads_every_citygml_sample_in_the_verified_order() {
     for sample in citygml_samples() {
-        if NO_GEOMETRY.contains(&sample.name.as_str()) {
-            continue;
-        }
         let mode = if sample.is_yx() {
             AxisOrderMode::YX
         } else {
@@ -132,7 +126,6 @@ fn auto_finds_the_verified_axis_order_of_every_citygml_sample() {
     // 6 500 000 and its northings don't.
     let wrong: Vec<String> = citygml_samples()
         .into_iter()
-        .filter(|sample| !NO_GEOMETRY.contains(&sample.name.as_str()))
         .filter(|sample| !reads_the_verified_order(sample, &options(AxisOrderMode::Auto)))
         .map(|sample| sample.name)
         .collect();
@@ -140,18 +133,25 @@ fn auto_finds_the_verified_axis_order_of_every_citygml_sample() {
 }
 
 #[test]
-fn solids_match_gdals_polyhedral_surfaces() {
+fn solids_and_tins_match_gdal() {
     // GDAL makes a solid a PolyhedralSurface of the same polygons, in the
-    // same order. Where GDAL reads the other axis order, its geometry is
-    // compared swapped.
+    // same order, and a TriangulatedSurface a TIN of the same triangles.
+    // Where GDAL reads the other axis order, its geometry is compared
+    // swapped.
     let mut compared = 0;
+    let mut tins = 0;
     for sample in citygml_samples() {
         let report = sample.gdal_report();
         for layer in &report.layers {
             let Some(column) = layer.geometry_column.as_deref() else {
                 continue;
             };
-            if !column.ends_with("Solid") {
+            let tin = layer
+                .features
+                .iter()
+                .filter_map(|feature| feature.wkt.as_deref())
+                .any(|wkt| wkt.starts_with("TIN"));
+            if !column.ends_with("Solid") && !tin {
                 continue;
             }
             let read = read_layer(&sample, &layer.name, &options(AxisOrderMode::Auto));
@@ -162,7 +162,12 @@ fn solids_match_gdals_polyhedral_surfaces() {
                     assert!(ours.is_none(), "{}: GDAL has no solid", sample.name);
                     continue;
                 };
-                let mut gdal = G::parse(&wkt.replace("POLYHEDRALSURFACE", "MULTIPOLYGON"))
+                let as_multipolygon = wkt.replace("POLYHEDRALSURFACE", "MULTIPOLYGON").replacen(
+                    "TIN",
+                    "MULTIPOLYGON",
+                    1,
+                );
+                let mut gdal = G::parse(&as_multipolygon)
                     .unwrap_or_else(|e| panic!("{}: GDAL's WKT: {e}", sample.name));
                 if sample.axis.gdal_agrees == Some(false) {
                     gdal = gdal.swapped_xy();
@@ -172,8 +177,10 @@ fn solids_match_gdals_polyhedral_surfaces() {
                     panic!("{}: {message}", sample.name);
                 }
                 compared += 1;
+                tins += usize::from(tin);
             }
         }
     }
-    assert!(compared >= 5, "only {compared} solids compared");
+    assert!(compared >= 5, "only {compared} solids and TINs compared");
+    assert!(tins >= 1, "no TIN compared");
 }

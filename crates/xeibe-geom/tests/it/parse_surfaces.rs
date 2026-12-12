@@ -151,24 +151,78 @@ fn a_polygon_with_only_interior_rings_is_unsupported() {
     assert!(matches!(error, Error::Unsupported { .. }), "got {error:?}");
 }
 
+const TRIANGLE: &str = concat!(
+    "<gml:Triangle><gml:exterior><gml:LinearRing>",
+    "<gml:posList srsDimension=\"3\">0 0 0 0 1 0 1 0 0 0 0 0</gml:posList>",
+    "</gml:LinearRing></gml:exterior></gml:Triangle>"
+);
+
 #[test]
-fn triangulated_and_polyhedral_surfaces_are_unsupported() {
-    // Out of scope (support matrix §5.1). Solids are read: `parse_solids.rs`.
-    for snippet in [
-        concat!(
-            "<gml:TriangulatedSurface><gml:patches><gml:Triangle><gml:exterior>",
-            "<gml:LinearRing><gml:posList srsDimension=\"3\">0 0 0 0 0 1 0 1 0 0 0 0</gml:posList>",
-            "</gml:LinearRing></gml:exterior></gml:Triangle></gml:patches></gml:TriangulatedSurface>"
-        ),
-        concat!(
-            "<gml:PolyhedralSurface><gml:polygonPatches><gml:PolygonPatch><gml:exterior>",
-            "<gml:LinearRing><gml:posList srsDimension=\"3\">1 2 3 4 5 6 7 8 9 1 2 3</gml:posList>",
-            "</gml:LinearRing></gml:exterior></gml:PolygonPatch></gml:polygonPatches></gml:PolyhedralSurface>"
-        ),
-    ] {
-        let error = parse(snippet).expect_err("unsupported");
-        assert!(matches!(error, Error::Unsupported { .. }), "got {error:?}");
+fn a_triangulated_surface_is_the_multipolygon_of_its_triangles() {
+    // GML 3.1 `trianglePatches`, GML 3.2 `patches`; even one triangle is a
+    // MultiPolygon, like a solid's faces.
+    for patches in ["trianglePatches", "patches"] {
+        for element in ["TriangulatedSurface", "Tin"] {
+            assert_geometry(
+                &format!(
+                    "<gml:{element}><gml:{patches}>{TRIANGLE}</gml:{patches}></gml:{element}>"
+                ),
+                "MULTIPOLYGON Z (((0 0 0,0 1 0,1 0 0,0 0 0)))",
+            );
+        }
     }
+}
+
+#[test]
+fn a_polyhedral_surface_is_the_multipolygon_of_its_patches() {
+    let patch = |z: u8| {
+        format!(
+            "<gml:PolygonPatch><gml:exterior><gml:LinearRing><gml:posList srsDimension=\"3\">\
+             0 0 {z} 1 0 {z} 1 1 {z} 0 0 {z}</gml:posList></gml:LinearRing></gml:exterior></gml:PolygonPatch>"
+        )
+    };
+    assert_geometry(
+        &format!(
+            "<gml:PolyhedralSurface><gml:polygonPatches>{}{}</gml:polygonPatches></gml:PolyhedralSurface>",
+            patch(0),
+            patch(1)
+        ),
+        "MULTIPOLYGON Z (((0 0 0,1 0 0,1 1 0,0 0 0)),((0 0 1,1 0 1,1 1 1,0 0 1)))",
+    );
+    // A member of a MultiSurface, as CityGML's relief and LoD1 surfaces may be.
+    assert_geometry(
+        &format!(
+            "<gml:MultiSurface><gml:surfaceMember><gml:TriangulatedSurface><gml:trianglePatches>\
+             {TRIANGLE}</gml:trianglePatches></gml:TriangulatedSurface></gml:surfaceMember></gml:MultiSurface>"
+        ),
+        "MULTIPOLYGON Z (((0 0 0,0 1 0,1 0 0,0 0 0)))",
+    );
+}
+
+#[test]
+fn a_tins_lines_and_control_points_are_left_out() {
+    // Its triangles are the surface; breaklines and the like only say how
+    // they were made.
+    assert_geometry(
+        &format!(
+            "<gml:Tin><gml:trianglePatches>{TRIANGLE}</gml:trianglePatches>\
+             <gml:stopLines><gml:LineStringSegment><gml:posList>0 0 1 1</gml:posList></gml:LineStringSegment></gml:stopLines>\
+             <gml:maxLength uom=\"m\">10</gml:maxLength>\
+             <gml:controlPoint><gml:posList>0 0 0 0 1 0 1 0 0</gml:posList></gml:controlPoint></gml:Tin>"
+        ),
+        "MULTIPOLYGON Z (((0 0 0,0 1 0,1 0 0,0 0 0)))",
+    );
+}
+
+#[test]
+fn a_tin_of_control_points_only_is_unsupported() {
+    // It would need a triangulation.
+    let error = parse(concat!(
+        "<gml:Tin><gml:trianglePatches/><gml:maxLength uom=\"m\">10</gml:maxLength>",
+        "<gml:controlPoint><gml:posList srsDimension=\"3\">0 0 0 0 1 0 1 0 0</gml:posList></gml:controlPoint></gml:Tin>"
+    ))
+    .expect_err("unsupported");
+    assert!(matches!(error, Error::Unsupported { .. }), "got {error:?}");
 }
 
 #[test]

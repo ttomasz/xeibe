@@ -60,7 +60,7 @@ encoding ends up as the column's type. Everything else is fixed behaviour:
 | Dimensions | From the column's type (`geometry(Point)` = XY, `geometry(Point, XYZ)`). A Z value in an XY column is a feature error. WKB columns keep what is written |
 | Coordinates of native columns | Always separated (struct), as GeoParquet's native encoding requires |
 | One column's srsNames resolve to more than one CRS | Feature error ([CRS metadata](#crs-metadata)); with `target_crs` they all convert ([Reprojection](#reprojection)) |
-| Unsupported geometry (solids, splines, …) | Geometry error, handled by `OnFeatureError` ([Unsupported geometry](#unsupported-geometry)) |
+| Unsupported geometry (splines, grids, …) | Geometry error, handled by `OnFeatureError` ([Unsupported geometry](#unsupported-geometry)) |
 | Unclosed ring | Closed, with a warning |
 | Too few positions (LineString < 2, LinearRing < 4) | Feature error |
 | Gap between segments | Fixed tolerance of 1e-9 × the geometry's extent ([Joining](#joining-segments-and-members)) |
@@ -103,6 +103,7 @@ Measures (`m`) are not part of GML simple geometry.
 | `Surface` with one `PolygonPatch` | Polygon / CurvePolygon | |
 | `Surface` with several patches | MultiPolygon / MultiSurface | The patches of one surface are "connected" (§10.5.10). They are kept as separate parts, not dissolved |
 | `Triangle`, `Rectangle` patches | Polygon | Ring of 4 and 5 positions respectively (§10.5.12.5–6) |
+| `PolyhedralSurface`, `TriangulatedSurface`, `Tin` | MultiPolygon / MultiSurface | Every patch a polygon, even one. **[GDAL]** PolyhedralSurface, TIN. See [polyhedral and triangulated surfaces](#polyhedral-and-triangulated-surfaces) |
 | A patch (`PolygonPatch`, `Triangle`, `Rectangle`) outside a `Surface` | Polygon | Not schema-valid: a patch is not a geometry. **[GDAL]** Read as a polygon (GDAL makes a `Triangle` a `TRIANGLE`, which we don't have) |
 | `OrientableCurve` (`baseCurve`, `orientation`) | curve, reversed if `orientation="-"` | May nest (§10.4.6). A `baseCurve` given by `xlink:href` is read from the feature when it points into it ([references](#geometry-by-reference)) |
 | `OrientableSurface` (`baseSurface`, `orientation`) | surface with reversed rings if `"-"` | May nest (§10.5.11) |
@@ -147,6 +148,21 @@ What is lost: that the faces close a volume, and which faces bound a cavity
 Faces without `srsDimension` follow the [dimension rule](#dimension) like any
 other geometry, so they are 2D unless the CRS says otherwise; GDAL reads a
 solid's coordinates as 3D. An empty `Solid` is an empty MultiPolygon.
+
+### Polyhedral and triangulated surfaces
+
+`PolyhedralSurface`, `TriangulatedSurface` and `Tin` are surfaces whose
+patches are polygons and triangles (§10.5.11–12; `polygonPatches` and
+`trianglePatches` in GML 3.1, `patches` in 3.2). They are read like a
+solid's faces, for the same reasons: always a MultiPolygon (a MultiSurface if
+a polygon patch has arcs), even with one patch, where GDAL makes a
+PolyhedralSurface or a TIN. This is how CityGML's relief (`dem:TINRelief`'s
+`tin`) and PLATEAU's DEM tiles are read. Empty patches are left out, and a
+surface without patches is empty, as a `Surface` without them is (GDAL
+rejects it). A `Tin`'s `stopLines`, `breakLines` and `maxLength` say how its
+triangles were made and are left out; a `Tin` given only by its
+`controlPoint`s would need a triangulation, and is a geometry error. GML 3.3's
+`gmltin:TIN` is a different encoding (`tinElement`s), and unsupported.
 
 ### Geometry by reference
 
@@ -985,7 +1001,7 @@ names, so a settings file can also ask for, say, `geom/*/@srsName` as text.
 
 ### Unsupported geometry
 
-Triangulated/polyhedral surfaces (GML 3.3's `gmltin:TIN` too), splines,
+A `Tin` given only by control points, GML 3.3's `gmltin:TIN`, splines,
 clothoids, geodesics, implicit geometry (grids, GML 3.3's referenceable grids too),
 `xlink:href` geometry references that don't point into the same feature
 ([references](#geometry-by-reference)) and polygons with no exterior are

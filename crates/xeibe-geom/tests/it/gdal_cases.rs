@@ -25,6 +25,9 @@ use xeibe_geom::parse::ParseContext;
 enum Expect {
     /// GDAL's geometry, compared in canonical form.
     Gdal,
+    /// GDAL's PolyhedralSurface or TIN, as the MultiPolygon of the same
+    /// polygons ("Polyhedral and triangulated surfaces").
+    GdalAsMultiPolygon,
     /// Our own result, where the design differs from GDAL.
     Wkt(&'static str),
     /// An error for this feature, whatever the message.
@@ -144,6 +147,35 @@ const OVERRIDES: &[(&str, Expect, &str)] = &[
         ),
         "patches are polygons",
     ),
+    // A PolyhedralSurface's patch keeps its arcs, as a Surface's does
+    // ("Polyhedral and triangulated surfaces"); GDAL linearizes it, as its
+    // PolyhedralSurface has no curves.
+    (
+        "ogr_gml_geom:987",
+        Expect::Wkt(
+            "MULTISURFACE (CURVEPOLYGON (COMPOUNDCURVE ((0 -1,0 1),CIRCULARSTRING (0 1,1 0,0 -1))))",
+        ),
+        "a patch keeps its arcs",
+    ),
+    // Two `polygonPatches` (invalid GML): their patches together; GDAL makes
+    // a GeometryCollection of two PolyhedralSurfaces.
+    (
+        "ogr_gml_geom:957",
+        Expect::Wkt("MULTIPOLYGON Z (((1 2 3,4 5 6,7 8 9,1 2 3)),((1 2 3,4 5 6,7 8 9,1 2 3)))"),
+        "the patches of both, one MultiPolygon",
+    ),
+    // Without patches it is empty, as a `Surface` without them is; GDAL
+    // rejects it.
+    (
+        "ogr_gml_geom:1723",
+        Expect::Wkt("MULTIPOLYGON EMPTY"),
+        "no patches, an empty surface",
+    ),
+    (
+        "ogr_gml_geom:1736",
+        Expect::Wkt("MULTIPOLYGON EMPTY"),
+        "no patches, an empty surface",
+    ),
     // `trianglePatches` inside a `Surface` is not valid GML; GDAL reads it as a TIN.
     (
         "ogr_gml_geom:1099",
@@ -216,8 +248,8 @@ fn expectation(case: &GeometryCase) -> (Expect, &'static str) {
     let wkt = case.gdal.wkt.as_deref().unwrap_or_default();
     if wkt.contains("POLYHEDRALSURFACE") || wkt.contains("TIN") {
         return (
-            Expect::Error,
-            "polyhedral and triangulated surfaces are out of scope",
+            Expect::GdalAsMultiPolygon,
+            "a polyhedral or triangulated surface is the MultiPolygon of its patches",
         );
     }
     match case.gdal.error.as_deref() {
@@ -297,18 +329,22 @@ fn gdal_geometry_cases() {
                     Err(format!("expected no geometry ({reason}), got {geometry}"))
                 }
             }
-            (Expect::Gdal | Expect::Wkt(_), Err(error)) => Err(format!(
-                "expected a geometry ({reason}), got error: {error}"
-            )),
-            (Expect::Gdal | Expect::Wkt(_), Ok(None)) => {
+            (Expect::Gdal | Expect::GdalAsMultiPolygon | Expect::Wkt(_), Err(error)) => Err(
+                format!("expected a geometry ({reason}), got error: {error}"),
+            ),
+            (Expect::Gdal | Expect::GdalAsMultiPolygon | Expect::Wkt(_), Ok(None)) => {
                 Err(format!("expected a geometry ({reason}), got none"))
             }
             (expect, Ok(Some(geometry))) => {
+                let gdal = case.gdal.wkt.as_deref().unwrap_or_default();
                 let text = match expect {
-                    Expect::Wkt(wkt) => wkt,
-                    _ => case.gdal.wkt.as_deref().unwrap_or_default(),
+                    Expect::Wkt(wkt) => wkt.to_string(),
+                    Expect::GdalAsMultiPolygon => gdal
+                        .replace("POLYHEDRALSURFACE", "MULTIPOLYGON")
+                        .replacen("TIN", "MULTIPOLYGON", 1),
+                    _ => gdal.to_string(),
                 };
-                let expected = G::parse(text).expect("expected WKT parses");
+                let expected = G::parse(&text).expect("expected WKT parses");
                 match diff(
                     &geometry.canonical(),
                     &expected.canonical(),

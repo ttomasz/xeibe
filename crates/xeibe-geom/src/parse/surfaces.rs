@@ -119,7 +119,12 @@ impl Parser<'_> {
         Ok(curve)
     }
 
-    /// `Surface`: one surface per patch, kept apart (§10.5.10).
+    /// `Surface`: one surface per patch, kept apart (§10.5.10). Also its
+    /// kinds `PolyhedralSurface` (`polygonPatches`), `TriangulatedSurface`
+    /// and `Tin` (`trianglePatches`), whose patches are polygons and
+    /// triangles as well (§10.5.11–12). A `Tin`'s `stopLines`, `breakLines`
+    /// and `maxLength` are left out; one given only by its `controlPoint`s
+    /// would need a triangulation, and is unsupported.
     pub(super) fn surface(
         &mut self,
         reader: &mut GmlReader<'_>,
@@ -128,8 +133,10 @@ impl Parser<'_> {
     ) -> crate::Result<Vec<Surface>> {
         let scope = self.enter(elem, scope);
         let mut surfaces = Vec::new();
+        let mut control_points = false;
         while let Some(child) = self.next_child(reader)? {
-            if !child.is("patches") {
+            if !(child.is("patches") || child.is("polygonPatches") || child.is("trianglePatches")) {
+                control_points |= child.is("controlPoint");
                 self.skip(reader)?;
                 continue;
             }
@@ -143,6 +150,12 @@ impl Parser<'_> {
                     return Err(self.wrong_kind(reader, &patch, "a surface patch"));
                 }
             }
+        }
+        if surfaces.is_empty() && control_points {
+            return Err(self.unsupported(
+                reader,
+                "Tin (given only by controlPoint, which needs a triangulation)",
+            ));
         }
         Ok(surfaces)
     }
