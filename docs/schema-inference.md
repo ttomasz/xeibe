@@ -314,7 +314,8 @@ written into the settings file, where users can change it. The scan suggests the
 
 1. Take the path's steps. Drop type wrappers (`*`, see [3.2](#32-structure)) and
    namespace prefixes. For a property given only by `xlink:href`, drop the `@href`
-   step too, since the column holds the href.
+   step too, since the column holds the href. A keyed step is its key's value,
+   and a `value` step right below it is dropped.
 2. Start with the last step. While two columns of the layer share a name, each of
    them that has steps left takes one more step from the front. Steps are joined
    with `.`.
@@ -332,6 +333,7 @@ written into the settings file, where users can change it. The scan suggests the
 | `miejscowosc/@href` (by reference only) | `miejscowosc` |
 | `externeReferenz[]/*/datum` | `datum` |
 | `boundedBy[]/*/local-name()` | `boundedBy.local-name()` (always with the step before it) |
+| `stringAttribute[@name='buildingId']/value` | `buildingId` (a [generic attribute](#citygml-generic-attributes): its key, without `value`) |
 
 - XML attributes **always** keep the `@` prefix, so an attribute never collides
   with an element of the same name. Likewise `local-name()` keeps its
@@ -442,6 +444,61 @@ groups each anchor occurrence from the whole feature.
   repeated references (a single `text[]` of hrefs). In all but one of the rest,
   every occurrence has the same children. Only `OM_Observation` (SWE `field` holds
   `Time`, `Category` or `Quantity`) needs the null padding to stay aligned.
+
+#### CityGML generic attributes
+
+CityGML holds attributes that its schema doesn't define as generic attributes,
+each with its name in the data. GUGiK's buildings have their BDOT10k id, source
+and dates there, Poznań's and NRW's most of their attributes:
+
+```xml
+<gen:stringAttribute name="buildingId">
+  <gen:value>1CF3CDE5-938C-9FFA-E053-CC2BA8C02971</gen:value>
+</gen:stringAttribute>
+<gen:stringAttribute name="wersjaId">
+  <gen:value>2015-02-18T00:00:00</gen:value>
+</gen:stringAttribute>
+```
+
+By the rules above they would be two lists, every name in one and every value
+in the other, all as text. The scan instead makes each name a column of its
+own, typed from its values as any element's text is (§3.3), as GDAL does:
+`buildingId: text` (path `stringAttribute[@name='buildingId']/value`),
+`wersjaId: timestamp`. The element's type (`stringAttribute`,
+`intAttribute`, …) doesn't set the column's type. In the tree
+(§2.2) each name is a node of its own, keyed by its name
+([architecture.md](architecture.md#settings-file), keyed steps):
+
+| CityGML | Elements | Key | Path |
+|---|---|---|---|
+| 1.0, 2.0 | `gen:stringAttribute`, `intAttribute`, `doubleAttribute`, `dateAttribute`, `uriAttribute`, `measureAttribute`, `genericAttributeSet` | the `name` attribute | `stringAttribute[@name='x']/value` |
+| 3.0 | `genericAttribute` holding `gen:StringAttribute`, … | the text of its `gen:name` | `genericAttribute[*/name='x']/*/value` |
+
+- The name is the column's name, not a column of its own: the `name` attribute
+  (1.0, 2.0) or element (3.0) is left out.
+- A `measureAttribute`'s unit is its value's `@uom`, in the field metadata when
+  it is the same throughout. A `genericAttributeSet` is keyed by its name too,
+  and its members below it; a member's column is named by the usual rule
+  (`method`, or `survey.method` where two sets have a `method`).
+- A name that occurs more than once in one feature is a list, like any
+  repeated element. Generic attributes of thematic surfaces and building parts
+  are lists aligned with them (`boundedBy[]/*/stringAttribute[@name='x']/value`).
+- Names are case-sensitive: `GOOGLE_URL` and `google_url` are two columns (GDAL
+  renames the second `google_url_`). The same name in two element types (a
+  `stringAttribute` and an `intAttribute` both named `x`) is two columns, `x`
+  and `x#2`.
+- A layer with more distinct names than `Limits::max_children` (512) becomes a
+  `map` column there, as any element with too many children does.
+- CityGML 3.0's name is below the property, so the scan and the read read each
+  `genericAttribute` ahead to find it, from the chunk already in memory.
+
+The difference from GDAL (3.13), checked on the CityGML samples: GDAL reads a
+`dateAttribute` as a field `value`; leaves out an attribute that is always
+empty, where the scan makes a column of nulls; gives a building its building
+part's attribute where the building has none; types a field by most of its
+values, turning a `-` among integers into 0; and outside a `CityModel` (a WFS
+response) makes every value one `value` list. It reads CityGML 3.0's generic
+attributes as `name` and `value` fields.
 
 ### 3.3 Types
 

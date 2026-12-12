@@ -567,3 +567,33 @@ fn links_to_other_features_are_tried_a_few_times_only() {
     assert_eq!(adres2.unresolved_references, 16);
     assert!(adres2.geometry.is_none());
 }
+
+#[test]
+fn each_name_of_a_generic_attribute_is_a_node_of_its_own() {
+    // `docs/schema-inference.md` §3.4: the key is the node's name, so the
+    // `name` attribute is not one of its attributes.
+    let building = |body: &str| format!("<bldg:Building gml:id=\"b1\">{body}</bldg:Building>");
+    let generic = |name: &str, value: &str| {
+        format!(
+            "<gen:stringAttribute name=\"{name}\"><gen:value>{value}</gen:value></gen:stringAttribute>"
+        )
+    };
+    let document = gml::citygml2_city_model(&[&building(
+        &(generic("owner", "city") + &generic("use", "home") + &generic("owner", "state")),
+    )]);
+    let observation = scan(&document);
+    let root = &observation.layers
+        [&xeibe_core::QName::new(Some(gml::CITYGML_2_BUILDING), "Building")]
+        .root;
+    let names: Vec<&str> = root.children.keys().map(|name| &*name.local).collect();
+    assert_eq!(
+        names,
+        [
+            "stringAttribute[@name='owner']",
+            "stringAttribute[@name='use']"
+        ]
+    );
+    let owner = &root.children[0];
+    assert_eq!(owner.max_occurs, 2, "a name that repeats is a list");
+    assert!(owner.attributes.is_empty(), "{:?}", owner.attributes);
+}

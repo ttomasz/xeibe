@@ -18,6 +18,7 @@ use xeibe_geom::ParseContext;
 use xeibe_geom::sniff::sniff_geometry_in_feature;
 
 use crate::geometry_stats::{GeometryStats, is_envelope, union_bbox};
+use crate::key::Key;
 use crate::node::{ElementNode, is_gml_id};
 use crate::observation::{LayerObservation, SourceContext};
 use crate::options::Limits;
@@ -819,7 +820,7 @@ impl<'o> TreeBuilder<'o> {
                     layer.root.instances += 1;
                     layer.root.parents_with += 1;
                     self.state.hints.observe(&name);
-                    let instance = self.state.start(&mut layer.root, &attrs);
+                    let instance = self.state.start(&mut layer.root, &attrs, None);
                     drop(attrs);
                     let refs = xeibe_geom::FeatureRefs::new(&reader);
                     let offset = reader.location().byte_offset;
@@ -848,8 +849,14 @@ impl<'o> TreeBuilder<'o> {
 }
 
 impl WalkState {
-    /// Record the attributes of an element's start tag in its node.
-    fn start(&mut self, node: &mut ElementNode, attrs: &Attributes<'_>) -> Instance {
+    /// Record the attributes of an element's start tag in its node; not the
+    /// attribute a keyed element's `key` is (it is the node's name).
+    fn start(
+        &mut self,
+        node: &mut ElementNode,
+        attrs: &Attributes<'_>,
+        key: Option<&Key>,
+    ) -> Instance {
         for (prefix, uri) in attrs.namespace_declarations() {
             let Some(prefix) = prefix else { continue };
             if self.prefixes.len() < crate::observation::MAX_PREFIXES
@@ -861,8 +868,14 @@ impl WalkState {
         let mut instance = Instance::default();
         let mut nil = false;
         let mut nil_reason = None;
+        let key_attribute = key
+            .filter(|key| key.on_attribute())
+            .and_then(|key| key.attribute.as_ref());
         for (name, value) in attrs.iter() {
             self.hints.observe(&name);
+            if key_attribute == Some(&name) {
+                continue;
+            }
             match name.ns.as_deref() {
                 Some(ns::XSI) => {
                     // `schemaLocation`, `type`: never data.
@@ -934,6 +947,23 @@ impl WalkState {
                         frame.geometries.push(sniff);
                         continue;
                     }
+                    // A generic attribute is a node of its own per name.
+                    let (name, attrs, key) = if Key::is_generic_attribute_property(&name) {
+                        // CityGML 3.0: the name is below, read ahead.
+                        drop(attrs);
+                        let key = Key::generic_attribute_below(reader);
+                        let name = match &key {
+                            Some(key) => key.keyed(&name),
+                            None => name,
+                        };
+                        let (_, attrs) = reader.current_start().expect("the start tag just read");
+                        (name, attrs, key)
+                    } else {
+                        match Key::generic_attribute(&name, &attrs) {
+                            Some(key) => (key.keyed(&name), attrs, Some(key)),
+                            None => (name, attrs, None),
+                        }
+                    };
                     let known = node.children.get_index_of(&name);
                     if depth >= self.limits.max_depth
                         || (known.is_none()
@@ -953,7 +983,7 @@ impl WalkState {
                     };
                     let child = &mut node.children[index];
                     child.instances += 1;
-                    let mut child_instance = self.start(child, &attrs);
+                    let mut child_instance = self.start(child, &attrs, key.as_ref());
                     child_instance.array = xeibe_geom::parse::is_array_property(&name);
                     child_instance.bounded_by = name.is_gml_named("boundedBy");
                     child_instance.template = xeibe_geom::parse::is_implicit_template(&name);

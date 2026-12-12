@@ -125,23 +125,29 @@ impl GdalLayer {
     }
 }
 
-/// `  gml_id (String) = PL.ZIPIN…`
+/// `  gml_id (String) = PL.ZIPIN…`; a name may have spaces (`TM35FIN, N`).
 fn parse_attribute(line: &str) -> Option<(String, String, String)> {
-    let (name, rest) = line.split_once(" (")?;
-    let (kind, value) = rest.split_once(") = ")?;
-    if name.is_empty() || name.contains(' ') || !kind.chars().all(|c| c.is_ascii_alphanumeric()) {
+    if line.starts_with(' ') {
         return None;
     }
-    Some((name.to_string(), kind.to_string(), value.to_string()))
+    // The first ` (Kind) = ` with a one-word kind ends the name.
+    line.match_indices(" (").find_map(|(at, _)| {
+        let name = &line[..at];
+        let (kind, value) = line[at + 2..].split_once(") = ")?;
+        let one_word = !kind.is_empty() && kind.chars().all(|c| c.is_ascii_alphanumeric());
+        (one_word && !name.is_empty())
+            .then(|| (name.to_string(), kind.to_string(), value.to_string()))
+    })
 }
 
-/// `gml_id: String (0.0) NOT NULL`
+/// `gml_id: String (0.0) NOT NULL`; a name may have spaces (`TM35FIN, N:
+/// Integer (0.0)`), the kind is one word.
 fn parse_field_definition(line: &str) -> Option<(String, String)> {
     if line.starts_with(' ') || line.starts_with('(') {
         return None;
     }
     let (name, rest) = line.split_once(": ")?;
-    if name.is_empty() || name.contains(' ') || name.contains('[') {
+    if name.is_empty() || name.contains('[') {
         return None;
     }
     let kind = rest.split(" (").next().unwrap_or(rest).trim();

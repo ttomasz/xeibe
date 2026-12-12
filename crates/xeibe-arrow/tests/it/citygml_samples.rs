@@ -1,5 +1,6 @@
 //! Reads of the real CityGML samples in `tests/data` (group `citygml`):
-//! feature counts, the verified axis order, and solids against GDAL's.
+//! feature counts, the verified axis order, and solids and generic
+//! attributes against GDAL's.
 
 use xeibe_arrow::{OnFeatureError, ReadOptions, read};
 use xeibe_geom::{AxisOrderMode, options::GeomEncoding};
@@ -183,4 +184,190 @@ fn solids_and_tins_match_gdal() {
     }
     assert!(compared >= 5, "only {compared} solids and TINs compared");
     assert!(tins >= 1, "no TIN compared");
+}
+
+/// `YYYY-MM-DD` of a day since 1970-01-01 (proleptic Gregorian).
+fn civil(days: i64) -> String {
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!("{year:04}-{month:02}-{day:02}")
+}
+
+/// A value of one of our scalar columns as text, or `None` for a type this
+/// comparison leaves out.
+fn values_as_text(read: &Read, column: &str) -> Option<Vec<Option<String>>> {
+    use arrow_schema::{DataType, TimeUnit};
+    let text = |values: Vec<Option<String>>| Some(values);
+    match read.data_type(column) {
+        DataType::Utf8View | DataType::Utf8 | DataType::LargeUtf8 => text(read.strings(column)),
+        DataType::Int64 => text(
+            read.i64s(column)
+                .into_iter()
+                .map(|v| v.map(|v| v.to_string()))
+                .collect(),
+        ),
+        DataType::Float64 => text(
+            read.f64s(column)
+                .into_iter()
+                .map(|v| v.map(|v| v.to_string()))
+                .collect(),
+        ),
+        DataType::Date32 => text(
+            read.dates(column)
+                .into_iter()
+                .map(|v| v.map(|days| civil(days.into())))
+                .collect(),
+        ),
+        DataType::Timestamp(TimeUnit::Microsecond, _) => text(
+            read.timestamps(column)
+                .into_iter()
+                .map(|v| {
+                    v.map(|micros| {
+                        let seconds = micros.div_euclid(1_000_000);
+                        let time = seconds.rem_euclid(86_400);
+                        format!(
+                            "{} {:02}:{:02}:{:02}",
+                            civil(seconds.div_euclid(86_400)),
+                            time / 3600,
+                            time / 60 % 60,
+                            time % 60
+                        )
+                    })
+                })
+                .collect(),
+        ),
+        _ => None,
+    }
+}
+
+/// GDAL's text and ours mean the same value: equal numbers, or equal text
+/// once GDAL's `YYYY/MM/DD` dates are written with dashes.
+fn same_value(gdal: &str, ours: &str) -> bool {
+    if let (Ok(a), Ok(b)) = (gdal.parse::<f64>(), ours.parse::<f64>()) {
+        return (a - b).abs() <= 1e-9 * a.abs().max(1.0);
+    }
+    let bytes = gdal.as_bytes();
+    let date = bytes.len() >= 10 && bytes[4] == b'/' && bytes[7] == b'/';
+    let gdal = if date {
+        gdal.replacen('/', "-", 2)
+    } else {
+        gdal.to_string()
+    };
+    let midnight = |text: &str| text.strip_suffix(" 00:00:00").unwrap_or(text).to_string();
+    midnight(&gdal) == midnight(ours)
+}
+
+#[test]
+fn generic_attributes_match_gdal() {
+    // GDAL makes each CityGML 1.0/2.0 generic attribute of a feature a
+    // field named after it, as the scan does.
+    let mut compared = 0;
+    for sample in citygml_samples() {
+        let report = sample.gdal_report();
+        for layer in &report.layers {
+            if layer.name == "Appearance" {
+                continue;
+            }
+            // Outside a CityModel (Espoo's WFS response) GDAL makes no
+            // generic attribute a field: it lists every value in `value`.
+            let gdal_lists_them = layer
+                .fields
+                .iter()
+                .any(|(name, kind)| name == "value" && kind.ends_with("List"));
+            if gdal_lists_them {
+                continue;
+            }
+            let read = read_layer(&sample, &layer.name, &options(AxisOrderMode::Auto));
+            for field in read.schema.fields() {
+                let path = field
+                    .metadata()
+                    .get(xeibe_schema::rules::meta::PATH)
+                    .map_or("", String::as_str);
+                let top_level_generic = path.contains("[@name=") && !path.contains("[]");
+                if !top_level_generic {
+                    continue;
+                }
+                let gdal_field = |name: &str| {
+                    layer
+                        .fields
+                        .iter()
+                        .find(|(field, _)| field == name)
+                        .map(|(_, kind)| kind.as_str())
+                };
+                // GDAL 3.13 doesn't know `gen:dateAttribute`: it reads one
+                // as a field `value` (a list of every value, where a feature
+                // has more than one of them).
+                // GDAL adds `_` to a name that differs from an earlier one
+                // only in case (`google_url_` after `GOOGLE_URL`).
+                let renamed = format!("{}_", field.name());
+                let (gdal_name, kind) = match gdal_field(field.name()) {
+                    Some(kind) => (field.name().as_str(), kind),
+                    None if gdal_field(&renamed).is_some() => {
+                        (renamed.as_str(), gdal_field(&renamed).expect("checked"))
+                    }
+                    None if gdal_field("value").is_some() && path.contains("dateAttribute[") => {
+                        ("value", gdal_field("value").expect("checked"))
+                    }
+                    None => {
+                        // GDAL leaves out a generic attribute that is always
+                        // empty; ours is a column of nulls.
+                        let ours = values_as_text(&read, field.name()).unwrap_or_default();
+                        assert!(
+                            ours.iter().all(Option::is_none),
+                            "{}: GDAL has no field {:?} in {}",
+                            sample.name,
+                            field.name(),
+                            layer.name
+                        );
+                        continue;
+                    }
+                };
+                if kind.contains("List") {
+                    continue;
+                }
+                let Some(ours) = values_as_text(&read, field.name()) else {
+                    continue;
+                };
+                let nested: Vec<String> = read
+                    .column_names()
+                    .into_iter()
+                    .filter(|name| name.ends_with(&format!(".{}", field.name())))
+                    .collect();
+                for (index, ours) in ours.iter().enumerate() {
+                    let gdal = layer
+                        .attr(index, gdal_name)
+                        .filter(|value| *value != "(null)");
+                    match (gdal, ours.as_deref()) {
+                        (None, None) => {}
+                        (Some(gdal), Some(ours)) if same_value(gdal, ours) => {}
+                        // GDAL gives a building the generic attribute of its
+                        // building part where the building has none; ours is
+                        // in the part's column (`consistsOfBuildingPart.x`).
+                        (Some(_), None) if !nested.is_empty() => {}
+                        // A field GDAL typed as a number takes text that
+                        // isn't one as 0 (`-` in Poznań's trees); ours is a
+                        // text column and keeps it.
+                        (Some(_), Some(ours))
+                            if (kind.starts_with("Integer") || kind.starts_with("Real"))
+                                && ours.parse::<f64>().is_err() => {}
+                        (gdal, ours) => panic!(
+                            "{}: {} feature {index}, {}: GDAL {gdal:?}, ours {ours:?}",
+                            sample.name,
+                            layer.name,
+                            field.name()
+                        ),
+                    }
+                    compared += 1;
+                }
+            }
+        }
+    }
+    assert!(compared >= 300, "only {compared} values compared");
 }

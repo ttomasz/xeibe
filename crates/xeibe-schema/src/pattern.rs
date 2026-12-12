@@ -7,7 +7,9 @@ use serde::{Deserialize, Serialize};
 /// In a step, `*` matches any run of characters and `?` one character; a
 /// whole step of `**` matches any number of steps, including none. A step
 /// without `{uri}` matches names in any namespace. Attributes are steps that
-/// start with `@`.
+/// start with `@`. A step without a key matches a keyed step
+/// (`stringAttribute[@name='x']`) by its element's name; one with a key
+/// matches the key as the scan writes it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PathPattern {
     pub raw: String,
@@ -118,30 +120,13 @@ impl PathPattern {
     }
 }
 
-/// Split at `/` outside `{…}` (namespace URIs contain slashes).
+/// Split at `/` outside `{…}` (namespace URIs contain slashes) and keys
+/// (`[*/name='x']`).
 fn split_steps(raw: &str) -> Option<Vec<&str>> {
     if raw.is_empty() {
         return Some(Vec::new());
     }
-    let mut steps = Vec::new();
-    let mut depth = 0usize;
-    let mut start = 0;
-    for (i, c) in raw.char_indices() {
-        match c {
-            '{' => depth += 1,
-            '}' => depth = depth.checked_sub(1)?,
-            '/' if depth == 0 => {
-                steps.push(&raw[start..i]);
-                start = i + 1;
-            }
-            _ => {}
-        }
-    }
-    if depth != 0 {
-        return None;
-    }
-    steps.push(&raw[start..]);
-    Some(steps)
+    crate::key::split_path(raw).ok()
 }
 
 fn match_steps(steps: &[&str], names: &[&str]) -> bool {
@@ -167,7 +152,13 @@ fn match_step(pattern: &str, name: &str) -> bool {
     {
         return false;
     }
-    wildcard(pattern.local.as_bytes(), name.local.as_bytes())
+    // A step without a key matches a keyed one by its element's name:
+    // `stringAttribute` matches `stringAttribute[@name='x']`.
+    let local = match crate::key::split_step(name.local) {
+        Some((base, _)) if crate::key::split_step(pattern.local).is_none() => base,
+        _ => name.local,
+    };
+    wildcard(pattern.local.as_bytes(), local.as_bytes())
 }
 
 /// `*` and `?` glob over bytes (names are matched whole).

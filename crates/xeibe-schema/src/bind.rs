@@ -15,14 +15,18 @@ use std::collections::HashMap;
 use arrow_schema::{DataType, Field, Schema, TimeUnit};
 use xeibe_core::QName;
 
+use crate::key::Key;
 use crate::rules::{FieldRoute, LOCAL_NAME_STEP, RouteValue, meta};
 use crate::{InferenceOptions, LayerSchema};
 
-/// A parsed path: `idIIP/*/lokalnyId`, `adres[]/numer`, `miejscowosc/@href`.
+/// A parsed path: `idIIP/*/lokalnyId`, `adres[]/numer`, `miejscowosc/@href`,
+/// `stringAttribute[@name='buildingId']/value`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ColumnPath {
     /// Element steps from the feature. `*` (any element) is a name with the
-    /// local name `*`; a step without a namespace matches any namespace.
+    /// local name `*`; a step without a namespace matches any namespace. A
+    /// keyed step has its key in its local name, in the canonical form
+    /// ([`Key::canonical`]).
     pub steps: Vec<QName>,
     /// A last `@name` step.
     pub attribute: Option<QName>,
@@ -38,7 +42,7 @@ impl ColumnPath {
         if path.is_empty() {
             return Err("the path is empty".into());
         }
-        let parts: Vec<&str> = path.split('/').collect();
+        let parts = crate::key::split_path(path)?;
         let mut parsed = ColumnPath {
             steps: Vec::new(),
             attribute: None,
@@ -77,10 +81,21 @@ impl ColumnPath {
                 }
                 parsed.anchor = Some(parsed.steps.len());
             }
-            parsed.steps.push(if step == "*" {
+            let (step, key) = match crate::key::split_step(step) {
+                Some((step, key)) => {
+                    let name = |name: &str| step_name(name, namespaces);
+                    (step, Some(Key::parse(key, &name)?))
+                }
+                None => (step, None),
+            };
+            let name = if step == "*" {
                 QName::new(None, "*")
             } else {
                 step_name(step, namespaces)?
+            };
+            parsed.steps.push(match key {
+                Some(key) => key.keyed(&name),
+                None => name,
             });
         }
         Ok(parsed)

@@ -8,7 +8,7 @@ use xeibe_schema::ScanExtent;
 use xeibe_testkit::gml;
 use xeibe_testkit::wkt::assert_wkt;
 
-use crate::support::{extension_name, read_document, read_with, sources};
+use crate::support::{extension_name, read_document, read_with, scan_document, sources};
 
 const WALL: &str = "0 0 0 1 0 0 1 0 1 0 0 1 0 0 0";
 const ROOF: &str = "0 0 1 1 0 1 1 1 1 0 1 1 0 0 1";
@@ -512,4 +512,230 @@ fn the_settings_give_the_reference_point_a_crs_and_the_template_none() {
     };
     assert!(has_crs("referencePoint"));
     assert!(!has_crs("relativeGMLGeometry"));
+}
+
+// ---- generic attributes ------------------------------------------------------
+
+/// A building with CityGML 2.0 generic attributes, written as `body`.
+fn with_generic_attributes(id: &str, body: &str) -> String {
+    format!("<bldg:Building gml:id=\"{id}\">{body}</bldg:Building>")
+}
+
+fn generic(kind: &str, name: &str, value: &str) -> String {
+    format!("<gen:{kind} name=\"{name}\"><gen:value>{value}</gen:value></gen:{kind}>")
+}
+
+fn buildings_with_generic_attributes() -> String {
+    gml::citygml2_city_model(&[
+        &with_generic_attributes(
+            "b1",
+            &(generic("stringAttribute", "owner", "city")
+                + &generic("intAttribute", "storeys", "3")
+                + &generic("doubleAttribute", "height", "9.5")
+                + &generic("dateAttribute", "surveyed", "2015-02-18")
+                + "<gen:measureAttribute name=\"area\"><gen:value uom=\"m2\">120.5</gen:value></gen:measureAttribute>"),
+        ),
+        &with_generic_attributes(
+            "b2",
+            &(generic("intAttribute", "storeys", "12")
+                + &generic("stringAttribute", "owner", "state")),
+        ),
+    ])
+}
+
+#[test]
+fn each_generic_attribute_is_a_column_of_its_own_type() {
+    // GDAL's reading too: a column per name, not a list of names and one of
+    // values.
+    let read = read_document(&buildings_with_generic_attributes(), "Building");
+    assert_eq!(
+        read.column_names(),
+        ["@id", "owner", "storeys", "height", "surveyed", "area"]
+    );
+    assert_eq!(
+        read.strings("owner"),
+        [Some("city".to_string()), Some("state".to_string())]
+    );
+    assert_eq!(read.i64s("storeys"), [Some(3), Some(12)]);
+    assert_eq!(read.f64s("height"), [Some(9.5), None]);
+    assert_eq!(read.dates("surveyed"), [Some(16_484), None]);
+    assert_eq!(read.f64s("area"), [Some(120.5), None]);
+    // The unit of measure is the same throughout: kept in the metadata.
+    assert_eq!(
+        read.field("area")
+            .metadata()
+            .get("gml:attr:uom")
+            .map(String::as_str),
+        Some("m2")
+    );
+}
+
+#[test]
+fn a_generic_attributes_path_names_it_by_its_key() {
+    let scan = scan_document(&buildings_with_generic_attributes());
+    let settings = scan.to_settings().expect("settings");
+    let layer = settings.layers.values().next().expect("a layer");
+    let path = |column: &str| match &layer[column] {
+        xeibe_arrow::ColumnSpec::Detailed { path, .. } => path.clone(),
+        xeibe_arrow::ColumnSpec::Type(_) => None,
+    };
+    assert_eq!(
+        path("owner").as_deref(),
+        Some("stringAttribute[@name='owner']/value")
+    );
+    assert_eq!(
+        path("area").as_deref(),
+        Some("measureAttribute[@name='area']/value")
+    );
+}
+
+#[test]
+fn the_members_of_a_generic_attribute_set_are_columns_too() {
+    // Named like any column: the set's name only where two would clash.
+    let set = "<gen:genericAttributeSet name=\"survey\">".to_string()
+        + &generic("stringAttribute", "method", "ALS")
+        + &generic("intAttribute", "year", "2011")
+        + "</gen:genericAttributeSet>";
+    let document = gml::citygml2_city_model(&[&with_generic_attributes("b1", &set)]);
+    let read = read_document(&document, "Building");
+    assert_eq!(read.column_names(), ["@id", "method", "year"]);
+    assert_eq!(read.i64s("year"), [Some(2011)]);
+}
+
+#[test]
+fn the_generic_attributes_of_boundary_surfaces_are_lists_aligned_with_them() {
+    let surface = |kind: &str, material: &str| {
+        format!(
+            "<bldg:boundedBy><bldg:{kind}>{}</bldg:{kind}></bldg:boundedBy>",
+            generic("stringAttribute", "material", material)
+        )
+    };
+    let body = surface("WallSurface", "brick")
+        + "<bldg:boundedBy><bldg:WallSurface/></bldg:boundedBy>"
+        + &surface("RoofSurface", "tiles");
+    let document = gml::citygml2_city_model(&[&with_generic_attributes("b1", &body)]);
+    let read = read_document(&document, "Building");
+    assert_eq!(
+        read.string_lists("material"),
+        [Some(vec![
+            Some("brick".to_string()),
+            None,
+            Some("tiles".to_string())
+        ])]
+    );
+}
+
+#[test]
+fn a_name_with_a_quote_or_a_slash_survives_the_settings() {
+    let document = gml::citygml2_city_model(&[&with_generic_attributes(
+        "b1",
+        &(generic("stringAttribute", "it's/odd", "yes")
+            + &generic("stringAttribute", "plain", "no")),
+    )]);
+    let scan = scan_document(&document);
+    let settings = scan.to_settings().expect("settings");
+    let text = serde_json::to_string(&settings).expect("settings as JSON");
+    assert!(
+        text.contains("stringAttribute[@name='it''s/odd']/value"),
+        "{text}"
+    );
+    let settings: xeibe_arrow::Settings = serde_json::from_str(&text).expect("settings back");
+    let schema = settings.schema("Building").expect("a schema");
+    let read = read_with(&document, "Building", Some(schema), &ReadOptions::default());
+    assert_eq!(read.strings("it's/odd"), [Some("yes".to_string())]);
+    assert_eq!(read.strings("plain"), [Some("no".to_string())]);
+}
+
+#[test]
+fn a_settings_file_may_key_a_step_on_an_attribute() {
+    use std::collections::HashMap;
+
+    use arrow_schema::{DataType, Field};
+    let column = |name: &str, data_type: DataType, path: &str| {
+        Field::new(name, data_type, true).with_metadata(HashMap::from([(
+            xeibe_schema::rules::meta::PATH.to_string(),
+            path.to_string(),
+        )]))
+    };
+    let schema = crate::support::schema_of(vec![
+        // Double quotes, a prefix, and `*` for any type of generic attribute.
+        column(
+            "owner",
+            DataType::Utf8View,
+            "gen:stringAttribute[@name=\"owner\"]/value",
+        ),
+        column("storeys", DataType::Int64, "*[@name='storeys']/value"),
+    ]);
+    let schema = std::sync::Arc::new(schema.as_ref().clone().with_metadata(HashMap::from([(
+        xeibe_schema::rules::meta::NS.to_string(),
+        format!("{{\"gen\": \"{}\"}}", gml::CITYGML_2_GENERICS),
+    )])));
+    let read = read_with(
+        &buildings_with_generic_attributes(),
+        "Building",
+        Some(schema),
+        &ReadOptions::default(),
+    );
+    assert_eq!(
+        read.strings("owner"),
+        [Some("city".to_string()), Some("state".to_string())]
+    );
+    assert_eq!(read.i64s("storeys"), [Some(3), Some(12)]);
+}
+
+/// A CityGML 3.0 building whose generic attributes are `(type, name,
+/// value)`: `genericAttribute` properties holding the name in an element.
+fn citygml3_building(id: &str, attributes: &[(&str, &str, &str)]) -> String {
+    let attributes: String = attributes
+        .iter()
+        .map(|(kind, name, value)| {
+            format!(
+                "<genericAttribute><gen:{kind}><gen:name>{name}</gen:name>\
+                 <gen:value>{value}</gen:value></gen:{kind}></genericAttribute>"
+            )
+        })
+        .collect();
+    format!(
+        "<cityObjectMember><bldg:Building gml:id=\"{id}\">{attributes}</bldg:Building></cityObjectMember>"
+    )
+}
+
+fn citygml3_city_model(buildings: &[String]) -> String {
+    format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+         <CityModel xmlns=\"http://www.opengis.net/citygml/3.0\" \
+         xmlns:gen=\"http://www.opengis.net/citygml/generics/3.0\" \
+         xmlns:bldg=\"http://www.opengis.net/citygml/building/3.0\" \
+         xmlns:gml=\"http://www.opengis.net/gml/3.2\">{}</CityModel>",
+        buildings.concat()
+    )
+}
+
+#[test]
+fn citygml_3_generic_attributes_are_named_by_their_name_element() {
+    let document = citygml3_city_model(&[
+        citygml3_building(
+            "b1",
+            &[
+                ("StringAttribute", "owner", "city"),
+                ("IntAttribute", "storeys", "3"),
+            ],
+        ),
+        citygml3_building("b2", &[("IntAttribute", "storeys", "12")]),
+    ]);
+    let read = read_document(&document, "Building");
+    assert_eq!(read.column_names(), ["@id", "owner", "storeys"]);
+    assert_eq!(read.strings("owner"), [Some("city".to_string()), None]);
+    assert_eq!(read.i64s("storeys"), [Some(3), Some(12)]);
+
+    let scan = scan_document(&document);
+    let settings = scan.to_settings().expect("settings");
+    let layer = settings.layers.values().next().expect("a layer");
+    match &layer["storeys"] {
+        xeibe_arrow::ColumnSpec::Detailed { path, .. } => assert_eq!(
+            path.as_deref(),
+            Some("genericAttribute[*/name='storeys']/*/value")
+        ),
+        other => panic!("{other:?}"),
+    }
 }
