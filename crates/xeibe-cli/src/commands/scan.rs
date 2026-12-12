@@ -28,6 +28,9 @@ pub fn run(
         eprintln!("warning: skipped {name}: no feature collection or feature member");
     }
 
+    // Decisions are per source; the same one in many sources (a dataset
+    // split into sheets) is printed once, with its sources.
+    let mut conflicts: Vec<(String, String, Vec<String>)> = Vec::new();
     for (layer, key, decision) in scan.axis_decisions() {
         if decision.conflicts.is_empty() {
             continue;
@@ -42,14 +45,27 @@ pub fn run(
         } else {
             "x/y"
         };
-        eprintln!(
-            "axis-order conflict: {source}, layer {}, srsName {srs} ({:?}):",
-            layer.local, key.dialect
-        );
-        eprintln!("  decided {order}: {}", decision.reason);
+        let head = format!("layer {}, srsName {srs} ({:?})", layer.local, key.dialect);
+        let mut body = format!("  decided {order}: {}", decision.reason);
         for conflict in &decision.conflicts {
-            eprintln!("  against: {conflict}");
+            body.push_str(&format!("\n  against: {conflict}"));
         }
+        match conflicts
+            .iter_mut()
+            .find(|(h, b, _)| *h == head && *b == body)
+        {
+            Some((_, _, sources)) => sources.push(source),
+            None => conflicts.push((head, body, vec![source])),
+        }
+    }
+    for (head, body, sources) in conflicts {
+        let sources = match sources.as_slice() {
+            [one] => one.clone(),
+            [first, rest @ ..] => format!("{first} and {} more sources", rest.len()),
+            [] => continue,
+        };
+        eprintln!("axis-order conflict: {sources}, {head}:");
+        eprintln!("{body}");
     }
 
     let saved = scan.to_settings()?;

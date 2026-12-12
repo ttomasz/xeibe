@@ -1020,10 +1020,13 @@ fn is_bounded_by(name: &QName) -> bool {
         )
 }
 
-/// Collection elements, which are containers even inside a member.
+/// Collection elements, which are containers even inside a member (and
+/// without one: an empty collection is no error). CityGML's `CityModel` is
+/// one; GUGiK's map sheets without buildings are empty ones.
 fn is_collection(name: &QName) -> bool {
     match name.ns.as_deref() {
         Some(ns::GML) | Some(ns::GML_32) => &*name.local == "FeatureCollection",
+        Some(uri) if ns::CITYGML_CORE.contains(&uri) => &*name.local == "CityModel",
         Some(ns::WFS) | Some(ns::WFS_20) => matches!(
             &*name.local,
             "FeatureCollection" | "SimpleFeatureCollection" | "additionalObjects"
