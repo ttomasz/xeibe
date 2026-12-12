@@ -4,6 +4,7 @@
 
 mod api;
 mod citygml;
+mod citygml_samples;
 mod geometry;
 mod gmlsf;
 mod hint;

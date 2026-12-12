@@ -524,7 +524,7 @@ evidence wins:
 | 1 | User override matching the key | final | |
 | 2 | `axisLabels` on the geometry, e.g. `axisLabels="Lat Long"` or `"x y"` (07-036 §10.1.3.3) | decisive | Declares the order explicitly. Label table: `Lat`/`φ`/`N`/`Northing`/`y` first → y/x |
 | 3 | **Coordinate range check** against the CRS's valid area (from the EPSG area of use, projected into the CRS) | decisive only if *exactly one* of {as written, swapped} fits the sampled extent | Clear-cut for projected CRSs with a small area of use (EPSG:2180 → Poland). **Inconclusive** for projected CRSs whose easting and northing ranges overlap, and for EPSG:4326, whose area of use is the whole world: it then only rejects an ordinate above 90 |
-| 4 | Known producer quirks (fingerprint of the root element's namespaces) | strong | Two so far: FME (the root declares the FME namespace) → authority order for the short form (**[GDAL]**), and MapServer WFS 1.1 (`mapserver.gis.umn.edu` namespace) → authority order for the short form (see [below](#observed-in-real-services)). Other producers (ArcGIS, specific GeoServer versions) are not fingerprinted yet |
+| 4 | Known producer quirks (fingerprint of the root element's namespaces) | strong | Three so far: FME (the root declares the FME namespace) → authority order for the short form (**[GDAL]**); MapServer WFS 1.1 (`mapserver.gis.umn.edu` namespace) → authority order for the short form (see [below](#observed-in-real-services)); and GUGiK's 3D models (a CityGML root with the compound URN `urn:ogc:def:crs,crs:EPSG::2180,crs:…`) → x/y. Other producers (ArcGIS, specific GeoServer versions) are not fingerprinted yet |
 | 5 | **GML 2 dialect** (the detection table above), whatever the srsName says | strong | GML 2 predates the authority-order policy: 02-069 has no axis-order concept and every GML 2 producer writes x/y. This is the `GmlVersion { gml2: XY, … }` rule used as evidence. It needs nothing but the geometry, so it is the only strong evidence available for a plain file |
 | 6 | WFS context: version, the response's srsName form and the form *we requested* | strong | 1.0 → x/y; 1.1 and 2.0 with a legacy URL in the response → x/y (GeoServer writes that form exactly when its coordinates are x/y, see [below](#observed-in-real-services)); 1.1 with a URN in the response → authority, otherwise by the form we requested (`EPSG:` → x/y, URN → authority); 2.0 → authority. Known on a live WFS read, which begins with `GetCapabilities` ([wfs.md](wfs.md#flow)). When a saved response is read as a file, take the version from `xsi:schemaLocation` (`…/wfs/1.0.0/…`, or the `VERSION=` of the `DescribeFeatureType` URL) — the WFS 1.0 and 1.1 namespaces are identical and neither response carries a `version` attribute |
 | 7 | Envelope consistency: the collection/feature `boundedBy` and the `BBOX` we sent must match the geometry under the chosen order | supporting | Only used to break ties and to raise warnings |
@@ -571,6 +571,8 @@ the same feature type requested in each WFS version):
 | GUGiK INSPIRE services (`wss/service/wfs*/guest`) | 2.0.0 | `http://www.opengis.net/def/crs/EPSG/0/4258` | lat/lon (authority order) | yes |
 | GUGiK INSPIRE `wfsBU` | 2.0.0 | **`http://www.opengis.net/gml/srs/epsg.xml#4258`** (legacy URL) | **lat/lon (authority order)** | **no** |
 | PRG file download (`example_data/PRG-*`) | — | `EPSG:2180` | x/y | yes |
+| GUGiK 3D building models, CityGML 2.0 (`example_data/downloads/geoportal.gov.pl/…/gugik-3d_*`, checked 2026-12-12: LoD2 2017 of 10 powiaty, LoD1 2019, 2021, 2022, 2024) | — | **`urn:ogc:def:crs,crs:EPSG::2180,crs:PL-KRON86-NH`** (LoD2, LoD1 2019), **`…,crs:PL-EVRF2007-NH`** (LoD1 2021, 2022), **`…,crs:EPSG::9651`** (LoD1 2024) | **x/y** | **no** |
+| GUGiK 3D tree models, CityGML 2.0 (2023) | — | `EPSG:2180` | x/y | yes |
 
 **Wider survey** (`scripts/corpus/axis_survey.py` → `example_data/wfs/axis_survey.txt`,
 ~900 responses from 212 European WFS endpoints). Only CRSs whose authority order is
@@ -619,6 +621,15 @@ reading when the CRS area of use is small relative to the gap between the two re
 
 Producer fingerprints must be exact: ArcGIS endpoint paths contain `/MapServer/WFSServer`,
 which a naive "mapserver" substring match confuses with MapServer.
+
+GUGiK's 3D building models have no producer namespace of their own (the LoD1
+editions share citygml4j's long namespace list with other producers), so their
+fingerprint is the srsName: a compound URN of EPSG:2180 and a height system, in
+a document with a CityGML root. Nothing else in the corpus writes such an
+srsName (`PL-KRON86-NH` and `PL-EVRF2007-NH`, the names of Polish height systems
+in the national regulation, occur elsewhere only as attribute values, in GUGiK's
+LiDAR indexes and in price registers). The range check would not catch it:
+EPSG:2180's eastings and northings overlap, so both readings fall inside Poland.
 
 What this means for `Auto`:
 - **WFS 1.1 + short form is ambiguous.** MapServer uses authority order, while the

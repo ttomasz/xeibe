@@ -326,6 +326,62 @@ fn auto_knows_the_fme_quirk() {
 }
 
 #[test]
+fn auto_knows_the_gugik_3d_quirk() {
+    // GUGiK's CityGML building models write x/y under a compound URN of
+    // EPSG:2180 and a height system. Both readings of Polish data usually
+    // fall inside Poland, so only the fingerprint can tell.
+    let citygml = AxisContext {
+        producer: Some(
+            "http://www.opengis.net/citygml/2.0 http://www.opengis.net/citygml/building/2.0 \
+             http://www.opengis.net/gml"
+                .into(),
+        ),
+        ..AxisContext::default()
+    };
+    let opole = AxisEvidence {
+        sampled_bbox: Some([418269.34, 314460.51, 418315.71, 314485.3]),
+        samples: 20,
+        ..AxisEvidence::default()
+    };
+    for srs in [
+        "urn:ogc:def:crs,crs:EPSG::2180,crs:PL-KRON86-NH",
+        "urn:ogc:def:crs,crs:EPSG::2180,crs:PL-EVRF2007-NH",
+        "urn:ogc:def:crs,crs:EPSG::2180,crs:EPSG::9651",
+    ] {
+        let decision = decide(
+            &key(srs, Dialect::Gml3),
+            &opole,
+            &citygml,
+            &options(AxisOrderMode::Auto),
+        );
+        assert!(!decision.swap, "{srs}: {}", decision.reason);
+        assert!(decision.reason.contains("GUGiK"), "{}", decision.reason);
+    }
+
+    // Not CityGML, or another CRS: the URN keeps its authority order.
+    let srs = "urn:ogc:def:crs,crs:EPSG::2180,crs:EPSG::9651";
+    assert!(
+        decide(
+            &key(srs, Dialect::Gml3),
+            &opole,
+            &AxisContext::default(),
+            &options(AxisOrderMode::Auto),
+        )
+        .swap
+    );
+    assert!(
+        decide(
+            &key("urn:ogc:def:crs:EPSG::2180", Dialect::Gml3),
+            &opole,
+            &citygml,
+            &options(AxisOrderMode::Auto),
+        )
+        .swap,
+        "a plain URN is not the fingerprint"
+    );
+}
+
+#[test]
 fn auto_reads_a_gml_2_geometry_as_xy_whatever_the_srs_name_says() {
     // GML 2 predates the authority-order policy (02-069 has no axis-order
     // concept), so a GML 2-dialect geometry is x/y even under a URN. This is the
