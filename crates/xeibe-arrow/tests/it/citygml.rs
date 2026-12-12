@@ -172,6 +172,16 @@ fn a_settings_file_may_ask_for_an_elements_name_anywhere() {
 }
 
 #[test]
+fn a_scan_decides_once_per_srs_name_not_per_geometry_column() {
+    // `lod2Solid` and `lod2MultiSurface` share the key (source, srsName,
+    // dialect): one decision, from the evidence of both.
+    let scan = crate::support::scan_document(&city_model());
+    let decisions = scan.axis_decisions();
+    assert_eq!(decisions.len(), 1, "{decisions:?}");
+    assert_eq!(decisions[0].1.srs_name.as_deref(), Some("EPSG:2180"));
+}
+
+#[test]
 fn a_reference_into_another_building_is_a_geometry_error() {
     // References are followed within the feature only (OGC's shared walls
     // point into the neighbour).

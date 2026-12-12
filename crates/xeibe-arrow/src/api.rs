@@ -487,16 +487,9 @@ fn plain_axis(observation: &DatasetObservation, options: &AxisOrderOptions) -> A
     // srsName → swaps decided for it (per source and dialect).
     let mut decided: BTreeMap<Option<String>, Vec<bool>> = BTreeMap::new();
     for layer in observation.layers.values() {
-        let mut evidence = Vec::new();
-        collect_geometry(&layer.root, true, &mut evidence);
-        for (key, evidence) in evidence {
-            let axis_key = AxisKey {
-                source: SourceId(key.source),
-                srs_name: key.srs_name.clone(),
-                dialect: key.dialect,
-            };
-            let context = axis_context(observation, key.source);
-            let decision = decide(&axis_key, evidence, &context, options);
+        for (key, evidence) in layer_evidence(&layer.root) {
+            let context = axis_context(observation, key.source.0);
+            let decision = decide(&key, &evidence, &context, options);
             decided
                 .entry(key.srs_name.clone())
                 .or_default()
@@ -546,6 +539,28 @@ fn axis_context(observation: &DatasetObservation, source: u32) -> AxisContext {
 }
 
 /// Axis evidence of the geometry properties below a feature (not its `boundedBy`).
+/// The layer's axis evidence per decision key, merged over its geometry
+/// columns: a decision is per key, never per column, as in a read.
+fn layer_evidence(root: &ElementNode) -> BTreeMap<AxisKey, xeibe_geom::AxisEvidence> {
+    let mut evidence = Vec::new();
+    collect_geometry(root, true, &mut evidence);
+    let mut merged: BTreeMap<AxisKey, xeibe_geom::AxisEvidence> = BTreeMap::new();
+    for (key, evidence) in evidence {
+        let key = AxisKey {
+            source: SourceId(key.source),
+            srs_name: key.srs_name.clone(),
+            dialect: key.dialect,
+        };
+        match merged.get_mut(&key) {
+            Some(existing) => existing.merge(evidence.clone()),
+            None => {
+                merged.insert(key, evidence.clone());
+            }
+        }
+    }
+    merged
+}
+
 fn collect_geometry<'n>(
     node: &'n ElementNode,
     feature: bool,
@@ -679,17 +694,10 @@ impl ScanResult {
         let options = &self.options.geometry.axis;
         let mut out = Vec::new();
         for (name, layer) in &self.observation.layers {
-            let mut evidence = Vec::new();
-            collect_geometry(&layer.root, true, &mut evidence);
-            for (key, evidence) in evidence {
-                let axis_key = AxisKey {
-                    source: SourceId(key.source),
-                    srs_name: key.srs_name.clone(),
-                    dialect: key.dialect,
-                };
-                let context = axis_context(&self.observation, key.source);
-                let decision = decide(&axis_key, evidence, &context, options);
-                out.push((name.clone(), axis_key, decision));
+            for (key, evidence) in layer_evidence(&layer.root) {
+                let context = axis_context(&self.observation, key.source.0);
+                let decision = decide(&key, &evidence, &context, options);
+                out.push((name.clone(), key, decision));
             }
         }
         out
