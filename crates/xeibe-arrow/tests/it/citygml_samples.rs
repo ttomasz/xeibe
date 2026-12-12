@@ -127,20 +127,16 @@ fn an_explicit_axis_mode_reads_every_citygml_sample_in_the_verified_order() {
 #[test]
 fn auto_finds_the_verified_axis_order_of_every_citygml_sample() {
     // GUGiK's 3D models are found by their producer quirk (`docs/geometry.md`,
-    // "Observed in real services"). Poznań's `urn:ogc:def:crs:EPSG::2177`
-    // written x/y is still read in the URN's order: the range check abstains
-    // for projected CRSs, whose areas of use EPSG gives in degrees.
-    const KNOWN_WRONG: &[&str] = &[
-        "pl-geopoz-poznan-citygml2-buildings",
-        "pl-geopoz-poznan-citygml2-implicit-trees",
-    ];
+    // "Observed in real services"), Poznań's `urn:ogc:def:crs:EPSG::2177`
+    // written x/y by the range check: PL-2000 zone 6's eastings start with
+    // 6 500 000 and its northings don't.
     let wrong: Vec<String> = citygml_samples()
         .into_iter()
         .filter(|sample| !NO_GEOMETRY.contains(&sample.name.as_str()))
         .filter(|sample| !reads_the_verified_order(sample, &options(AxisOrderMode::Auto)))
         .map(|sample| sample.name)
         .collect();
-    assert_eq!(wrong, KNOWN_WRONG, "Auto read these wrongly");
+    assert!(wrong.is_empty(), "Auto read these wrongly: {wrong:?}");
 }
 
 #[test]

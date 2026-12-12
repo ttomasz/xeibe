@@ -557,7 +557,7 @@ evidence wins:
 |---|---|---|---|
 | 1 | User override matching the key | final | |
 | 2 | `axisLabels` on the geometry, e.g. `axisLabels="Lat Long"` or `"x y"` (07-036 §10.1.3.3) | decisive | Declares the order explicitly. Label table: `Lat`/`φ`/`N`/`Northing`/`y` first → y/x |
-| 3 | **Coordinate range check** against the CRS's valid area (from the EPSG area of use, projected into the CRS) | decisive only if *exactly one* of {as written, swapped} fits the sampled extent | Clear-cut for projected CRSs with a small area of use (EPSG:2180 → Poland). **Inconclusive** for projected CRSs whose easting and northing ranges overlap, and for EPSG:4326, whose area of use is the whole world: it then only rejects an ordinate above 90 |
+| 3 | **Coordinate range check** against the CRS's valid area (from the EPSG area of use, projected into the CRS) | decisive only if *exactly one* of {as written, swapped} fits the sampled extent | Clear-cut where the easting and northing ranges are far apart, as in the PL-2000 zones (EPSG:2177: eastings 6.39–6.61 million, northings 5.47–6.20 million) and UTM zones in Europe. **Inconclusive** for projected CRSs whose easting and northing ranges overlap (EPSG:2180), and for EPSG:4326, whose area of use is the whole world: it then only rejects an ordinate above 90. A projected CRS's area is EPSG's box in degrees put through the CRS's projection when the check first asks for it (`CrsTable::area_of_use`, by `xeibe-reproject`, on the CRS's own ellipsoid); the check abstains where that can't be done: a box across the antimeridian, and axes other than easting and northing (south-orientated Transverse Mercator, Krovak's southing and westing) |
 | 4 | Known producer quirks (fingerprint of the root element's namespaces) | strong | Three so far: FME (the root declares the FME namespace) → authority order for the short form (**[GDAL]**); MapServer WFS 1.1 (`mapserver.gis.umn.edu` namespace) → authority order for the short form (see [below](#observed-in-real-services)); and GUGiK's 3D models (a CityGML root with the compound URN `urn:ogc:def:crs,crs:EPSG::2180,crs:…`) → x/y. Other producers (ArcGIS, specific GeoServer versions) are not fingerprinted yet |
 | 5 | **GML 2 dialect** (the detection table above), whatever the srsName says | strong | GML 2 predates the authority-order policy: 02-069 has no axis-order concept and every GML 2 producer writes x/y. This is the `GmlVersion { gml2: XY, … }` rule used as evidence. It needs nothing but the geometry, so it is the only strong evidence available for a plain file |
 | 6 | WFS context: version, the response's srsName form and the form *we requested* | strong | 1.0 → x/y; 1.1 and 2.0 with a legacy URL in the response → x/y (GeoServer writes that form exactly when its coordinates are x/y, see [below](#observed-in-real-services)); 1.1 with a URN in the response → authority, otherwise by the form we requested (`EPSG:` → x/y, URN → authority); 2.0 → authority. Known on a live WFS read, which begins with `GetCapabilities` ([wfs.md](wfs.md#flow)). When a saved response is read as a file, take the version from `xsi:schemaLocation` (`…/wfs/1.0.0/…`, or the `VERSION=` of the `DescribeFeatureType` URL) — the WFS 1.0 and 1.1 namespaces are identical and neither response carries a `version` attribute |
@@ -607,6 +607,7 @@ the same feature type requested in each WFS version):
 | PRG file download (`example_data/PRG-*`) | — | `EPSG:2180` | x/y | yes |
 | GUGiK 3D building models, CityGML 2.0 (`example_data/downloads/geoportal.gov.pl/…/gugik-3d_*`, checked 2026-12-12: LoD2 2017 of 10 powiaty, LoD1 2019, 2021, 2022, 2024) | — | **`urn:ogc:def:crs,crs:EPSG::2180,crs:PL-KRON86-NH`** (LoD2, LoD1 2019), **`…,crs:PL-EVRF2007-NH`** (LoD1 2021, 2022), **`…,crs:EPSG::9651`** (LoD1 2024) | **x/y** | **no** |
 | GUGiK 3D tree models, CityGML 2.0 (2023) | — | `EPSG:2180` | x/y | yes |
+| GEOPOZ, Poznań's 3D model, CityGML 2.0 exported by FME (`sip.poznan.pl/model3d`, 2026) | — | **`urn:ogc:def:crs:EPSG::2177`** | **x/y** | **no**; the range check settles it (PL-2000 zone 6's eastings and northings don't overlap) |
 
 **Wider survey** (`scripts/corpus/axis_survey.py` → `example_data/wfs/axis_survey.txt`,
 ~900 responses from 212 European WFS endpoints). Only CRSs whose authority order is
@@ -701,8 +702,9 @@ What this means for `Auto`:
 first axis (the CRS's "authority" axis order).
 - A compact **built-in table** in `xeibe-crs`, generated from the EPSG Dataset by
   `scripts/gen_crs_tables.py` and committed, with, for each code: first-axis
-  direction, dimension, units and the area of use (for the range check). There is
-  no PROJ dependency. See [open question 3](#open-questions-srsname--crs).
+  direction, dimension, units and the area of use (for the range check: EPSG's
+  box in degrees, which `xeibe-geom` projects into a projected CRS's units
+  itself, with `xeibe-reproject`). There is no PROJ dependency. See [open question 3](#open-questions-srsname--crs).
   Northing first means what PROJ swaps for `always_xy`: northing then easting,
   latitude then longitude, and of the polar CRSs whose axes both point along
   meridians only UPS North and South (N,E) and RSPS2000. EPSG:3031's "E" points

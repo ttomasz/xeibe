@@ -520,7 +520,7 @@ impl Decider<'_> {
             return None;
         };
         let info = self.table.get(authority, code)?;
-        let area = info.area_of_use?;
+        let area = self.table.area_of_use(authority, code)?;
         // The area is in authority axis order: [min first, min second, max first, max second].
         let fits = |first: (f64, f64), second: (f64, f64)| {
             within(first, area[0], area[2]) && within(second, area[1], area[3])
