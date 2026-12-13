@@ -31,6 +31,7 @@ use xeibe_geom::{GeometryParser, ParseContext};
 use crate::axis::{AxisDecisions, SharedContexts};
 use crate::builders::LayerBatchBuilder;
 use crate::feature::{FeatureOutcome, FeatureReader};
+use crate::implicit::Templates;
 use crate::report::{ReadReport, Warning, WarningKind};
 use crate::route::RouteTree;
 use crate::{OnFeatureError, ReadOptions};
@@ -59,6 +60,9 @@ pub struct ReadPlan {
     pub strip_local_href_hash: bool,
     pub empty_as_null: bool,
     pub batch_size: usize,
+    /// The sources' implicit geometry templates, when a column places them
+    /// ([`crate::implicit`]).
+    pub(crate) templates: Option<Arc<Templates>>,
 }
 
 impl ReadPlan {
@@ -183,6 +187,8 @@ struct SourceShared {
     /// Sources split to the end, and those skipped.
     read: AtomicUsize,
     skipped: Mutex<Vec<(SourceId, String)>>,
+    /// The sources, for their implicit geometry templates.
+    templates: Arc<Templates>,
 }
 
 impl ChunkStream {
@@ -194,6 +200,7 @@ impl ChunkStream {
         ChunkStream {
             sources,
             shared: Arc::new(SourceShared {
+                templates: Arc::new(Templates::new(options.clone())),
                 options,
                 contexts,
                 warnings: Arc::default(),
@@ -216,6 +223,11 @@ impl ChunkStream {
     pub fn warnings(&self) -> SourceWarnings {
         self.shared.warnings.clone()
     }
+
+    /// The sources' implicit geometry templates ([`crate::implicit`]).
+    pub fn templates(&self) -> Arc<Templates> {
+        self.shared.templates.clone()
+    }
 }
 
 impl Streams for ChunkStream {
@@ -227,6 +239,7 @@ impl Streams for ChunkStream {
             Ok(source) => {
                 let id = SourceId(self.next_source);
                 self.next_source += 1;
+                self.shared.templates.register(id, &source);
                 Split::Unopened(source, id)
             }
             Err(error) => Split::Failed(error),
@@ -463,7 +476,8 @@ impl Pipeline {
             _ => ParseContext::default(),
         };
         let features = FeatureReader::new(plan, GeometryParser::new(&plan.geometry), axis)
-            .with_inherited(inherited);
+            .with_inherited(inherited)
+            .with_source(chunk.source);
         let mut builder = LayerBatchBuilder::new(plan.built.clone(), plan.batch_size.min(4096))?;
         let mut locations = Locations::default();
         let mut report = ReadReport::default();

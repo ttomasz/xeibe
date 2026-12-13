@@ -24,6 +24,15 @@ pub fn sources(document: &str) -> Sources {
     ))
 }
 
+/// One source over a document held in memory that can be opened again (a
+/// fetched WFS page, say), unlike [`sources`]'s (stdin, say).
+pub fn reopenable_sources(document: &str) -> Sources {
+    Sources::from(Source::Stream(Arc::new(xeibe_core::BytesSource {
+        name: "test.gml".into(),
+        bytes: document.as_bytes().to_vec().into(),
+    })))
+}
+
 /// One source over a file below `tests/data`.
 pub fn file_sources(relative: &str) -> Sources {
     Sources::from(Source::file(path(relative)).expect("a file source"))

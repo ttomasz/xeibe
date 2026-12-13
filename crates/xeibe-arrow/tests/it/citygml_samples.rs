@@ -1,6 +1,6 @@
 //! Reads of the real CityGML samples in `tests/data` (group `citygml`):
-//! feature counts, the verified axis order, and solids and generic
-//! attributes against GDAL's.
+//! feature counts, the verified axis order, solids and generic attributes
+//! against GDAL's, and implicit geometry placed (which GDAL doesn't do).
 
 use xeibe_arrow::{OnFeatureError, ReadOptions, read};
 use xeibe_geom::{AxisOrderMode, options::GeomEncoding};
@@ -427,4 +427,52 @@ fn the_appearances_that_are_not_read_are_reported() {
     .expect("a scan");
     assert_eq!(scan.appearance_members().len(), 1);
     assert_eq!(scan.appearance_members()[0].1, 1);
+}
+
+#[test]
+fn every_implicit_geometry_is_placed_around_its_reference_point() {
+    // Poznań's trees: the first refers to the template the second holds.
+    // GDAL reads templates unplaced, so there is nothing of its to compare
+    // with; a tree's crown is centred on its reference point.
+    let mut placed = 0;
+    for sample in citygml_samples() {
+        for layer in layer_names(&sample) {
+            let read = read_layer(&sample, &layer, &options(AxisOrderMode::Auto));
+            let Some(column) = read
+                .column_names()
+                .into_iter()
+                .find(|name| name.ends_with("ImplicitRepresentation"))
+            else {
+                continue;
+            };
+            let points = read.geometries("referencePoint");
+            for (tree, point) in read.geometries(&column).into_iter().zip(points) {
+                let point = point.expect("a reference point");
+                let tree = tree.unwrap_or_else(|| panic!("{}: a tree not placed", sample.name));
+                let at = point.first_vertex().expect("a position");
+                let vertices = tree.vertices();
+                let (xs, ys) = (vertices.iter().map(|v| v[0]), vertices.iter().map(|v| v[1]));
+                let (min_x, max_x) = (
+                    xs.clone().fold(f64::INFINITY, f64::min),
+                    xs.fold(f64::NEG_INFINITY, f64::max),
+                );
+                let (min_y, max_y) = (
+                    ys.clone().fold(f64::INFINITY, f64::min),
+                    ys.fold(f64::NEG_INFINITY, f64::max),
+                );
+                assert!(
+                    (min_x..=max_x).contains(&at[0]) && (min_y..=max_y).contains(&at[1]),
+                    "{}: {point} outside ({min_x} {min_y}, {max_x} {max_y})",
+                    sample.name
+                );
+                assert!(
+                    max_x - min_x < 50.0 && max_y - min_y < 50.0,
+                    "{}: {tree}",
+                    sample.name
+                );
+                placed += 1;
+            }
+        }
+    }
+    assert!(placed >= 2, "only {placed} implicit geometries placed");
 }

@@ -37,6 +37,7 @@ pub mod builders;
 pub mod error;
 pub mod feature;
 pub mod geometry_column;
+pub mod implicit;
 pub mod options;
 pub mod pipeline;
 pub mod reader;

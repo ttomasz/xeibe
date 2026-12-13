@@ -35,7 +35,18 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
   axis-swapped or reprojected, has no CRS in its GeoArrow metadata and is
   no part of the layer's extent or of the axis-order evidence. Its
   `gml:id` and the `@href` of the features that share it are columns, so
-  they join in SQL. The templates are not placed
+  they join in SQL
+  ([docs/geometry.md](docs/geometry.md#implicit-geometry)).
+- CityGML implicit geometry is placed: the property that holds it
+  (`lod2ImplicitRepresentation`, …) is a geometry column with the template
+  multiplied by the `transformationMatrix` and moved to the
+  `referencePoint`, in the reference point's CRS, so trees and street
+  furniture show on a map and reproject. A template in another feature, of
+  any layer and before or after the tree, is found by a second pass over
+  the source, made only when such a column is read; one not found (or in
+  a source read once, such as stdin) leaves the placed geometry null with
+  a warning, `ImplicitTemplate`. The template's own columns stay as they
+  were. GeoParquet's primary column is now the placed one
   ([docs/geometry.md](docs/geometry.md#implicit-geometry)).
 - GeoParquet's primary column is the first geometry column with a CRS,
   else the first, so a template column no longer becomes the one QGIS

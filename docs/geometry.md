@@ -223,7 +223,10 @@ without it, unlike a solid's face:
   index, which a file of a million such links shouldn't pay for.
 
 Nothing outside the feature is followed: there is no document-wide index and
-nothing is fetched.
+nothing is fetched. The one exception is an implicit geometry's template,
+which a placed implicit geometry looks up in the whole source
+([implicit geometry](#implicit-geometry)); its template column still follows
+the rules above.
 
 ### Implicit geometry
 
@@ -234,7 +237,68 @@ a 4×4 `transformationMatrix` (16 numbers, row by row) and a
 `referencePoint` in the dataset's CRS. The real position of a template
 coordinate is M·(x, y, z, 1) + referencePoint (12-019 §8.3). One template is
 usually written inline in one feature and given by `xlink:href` in every
-other feature that uses it, often a feature further on in the file.
+other feature that uses it, sometimes a feature further on in the file.
+
+The property that holds the implicit geometry (`lod2ImplicitRepresentation`,
+…) is a geometry column: the template **placed**. Its parts are columns too,
+as they are written.
+
+#### The placed geometry
+
+The column is named after the property and has the reference point's CRS,
+axis decision and kind of geometry the template has, so it is an ordinary
+geometry column: it is converted with `target_crs`, is part of the layer's
+extent and is GeoParquet's primary column when it comes first. For each
+position of the template:
+
+- The matrix multiplies (x, y, z, 1); a template without heights has z = 0,
+  and keeps its dimension. Without a `transformationMatrix` (it is
+  optional), the template is only moved.
+- The reference point is added **as it is written**, before its axis
+  decision: the matrix's x and y are the reference point's first and second
+  axes. The standard says the reference point "defines the CRS to which the
+  world coordinates belong after the application of the transformation",
+  and its coordinates are written in that CRS's axis order. So with a CRS
+  written northing first, x is northing, and the placed geometry is swapped
+  with the reference point when that is swapped. The data at hand can't
+  tell this from x being easting: Poznań's trees (EPSG:2177, written
+  easting first anyway) are scaled alike in x and y, and Hamburg's wind
+  turbines, which are rotated, are in a CRS that is easting first.
+- A circular arc stays an arc through its three points placed, which is
+  exact only for a matrix that rotates and scales every direction alike;
+  for any other, linearize (`--linearize`).
+
+The template comes from the implicit geometry itself, from elsewhere in the
+feature ([geometry by reference](#geometry-by-reference)), or else from the
+source's **template table**: the first time a feature needs a template
+outside itself, the source is read once more from the start, and the XML of
+every inline template (a `relativeGMLGeometry` without a link) is kept by
+its `gml:id`. Every feature, of any layer, counts, and whether the template
+comes before the tree that uses it or after, or in a chunk another worker
+reads, the result is the same. A template is parsed once per read, the
+first time a feature needs it, and its XML is then let go.
+
+- A link to a template the source doesn't have gives no placed geometry
+  and a warning (`ImplicitTemplate`), not a feature error: the template's
+  own columns are still read.
+- A source that can't be read twice (stdin) has no table: only templates
+  inside each feature are placed, and the others are warned about the same
+  way.
+- A template that can't be parsed is a geometry error of the features that
+  use it.
+- The table is made only when a column places implicit geometry: a
+  geometry column whose path ends at a CityGML `…ImplicitRepresentation`
+  property. A settings file without that column reads as before, without
+  the second pass.
+
+The cost is that pass and the size of the output: every tree holds a copy
+of its template. With Hamburg's 67 wind turbines (45 MB, 23 templates of
+about 2 MB of XML each, 309,000 template positions placed as 885,000), a
+conversion to Parquet took 0.91 s and 111 MB on one thread, 0.35 s and up
+to 206 MB on 12, against 0.45 s and 61 MB, and 0.12 s and 84 MB, unplaced;
+the pass itself took 0.1 s. Layers without implicit geometry read as before.
+
+#### The template and its parts
 
 The template is read as it is written, unplaced:
 
@@ -251,15 +315,10 @@ The template is read as it is written, unplaced:
   `xlink:href` of the features that refer to it in another feature is one
   too (e.g. `@href`, without its `#`), as for any
   [geometry property by reference](#geometry-by-reference) that leads out of
-  the feature. The two join in SQL.
+  the feature. The two join in SQL. In this column, a template in another
+  feature is null.
 - `referencePoint` is an ordinary Point column, and `transformationMatrix`
   is text: in DuckDB, `string_split(trim(transformationMatrix), ' ')::DOUBLE[]`.
-
-Placing the template during the read is not done. A template given by
-reference to another feature would need the template table across features,
-and with a CRS written northing first it is not settled whether a template's
-local x is added to the reference point's first written coordinate or to its
-easting; no sample with rotated templates in such a CRS can tell.
 
 ### Joining segments and members
 

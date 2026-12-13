@@ -544,6 +544,12 @@ pub struct GmlOptions {
   that sometimes has inline content gets both the `@href` column and the columns of
   its content.
 - `xsi:nil="true"` means null. `nilReason` is kept if configured.
+- A property that holds a CityGML `ImplicitGeometry` (`lod2ImplicitRepresentation`)
+  is a geometry column of its own, at the property's path: the template placed
+  ([geometry.md](geometry.md#implicit-geometry)). Its kind and dimension are the
+  template's (the `relativeGMLGeometry` node's statistics), its srsNames and axis
+  evidence the `referencePoint`'s. The implicit geometry's parts follow as columns
+  of their own.
 
 ### 3.5 Overrides and limits
 

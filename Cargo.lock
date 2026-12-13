@@ -4229,6 +4229,7 @@ dependencies = [
  "geoarrow-array",
  "geoarrow-schema",
  "indexmap",
+ "memchr",
  "serde",
  "serde_json",
  "thiserror 2.0.20",

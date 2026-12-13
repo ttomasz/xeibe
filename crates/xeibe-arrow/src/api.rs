@@ -73,6 +73,7 @@ pub fn read(
     let contexts: SharedContexts = Arc::default();
     let stream = ChunkStream::new(sources.into(), splitter, contexts.clone());
     let source_warnings = stream.warnings();
+    let templates = stream.templates();
     let helper = stream.helper();
     // The sample is taken in order on this thread; the workers read the rest.
     let mut chunks = Sequential::new(stream);
@@ -250,6 +251,14 @@ pub fn read(
     }
     let report = Arc::new(Mutex::new(report));
 
+    // A column at a CityGML `lod…ImplicitRepresentation` places its
+    // templates, which may be anywhere in the source.
+    let places_implicit = layer_schema
+        .schema
+        .fields()
+        .iter()
+        .any(|field| reads_geometry(field) && is_implicit_representation_column(field));
+    templates.enable(places_implicit);
     let plan = Arc::new(ReadPlan {
         layer_name: layer.to_string(),
         selector,
@@ -265,6 +274,7 @@ pub fn read(
         strip_local_href_hash: inference.gml.strip_local_href_hash,
         empty_as_null: inference.types.empty_as_null,
         batch_size: options.batch_size.max(1),
+        templates: places_implicit.then_some(templates),
     });
     let buffered = sample.map(|sample| sample.chunks).unwrap_or_default();
     let rest = chunks.rest(buffered.into_iter().map(Ok).collect());
@@ -461,6 +471,19 @@ pub(crate) fn with_crs(field: &Field, srs: &str) -> crate::Result<Field> {
 
 /// The column takes geometry: a GeoArrow type, `geometry[]`, or plain WKB
 /// (`bytea`, `bytea[]`).
+/// A geometry column whose path ends at a CityGML implicit geometry's
+/// property (`lod1ImplicitRepresentation`, …): the placed geometry.
+fn is_implicit_representation_column(field: &Field) -> bool {
+    let path = field
+        .metadata()
+        .get(meta::PATH)
+        .map_or(field.name().as_str(), String::as_str);
+    let last = path.rsplit('/').next().unwrap_or(path);
+    let step = last.strip_suffix("[]").unwrap_or(last);
+    let local = step.rsplit([':', '}']).next().unwrap_or(step);
+    local.ends_with("ImplicitRepresentation")
+}
+
 /// A column whose path ends at an implicit geometry's template property
 /// (`docs/geometry.md`, "Implicit geometry"), judged by its last step's local
 /// name.

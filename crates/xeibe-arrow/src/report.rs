@@ -39,6 +39,9 @@ pub enum WarningKind {
     /// CityGML appearances of a city model (`app:appearanceMember`):
     /// textures and materials, which are not read.
     SkippedAppearance,
+    /// A CityGML implicit geometry whose template, given by reference, was
+    /// not found: it has no placed geometry.
+    ImplicitTemplate,
     /// A source without a feature collection or feature member (ISO metadata
     /// next to the GML in a zip, say).
     SkippedSource,

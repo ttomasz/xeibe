@@ -3,12 +3,16 @@
 //! the building's wall and roof surfaces (`docs/geometry.md`, "Solids",
 //! "Geometry by reference").
 
+use xeibe_arrow::report::WarningKind;
 use xeibe_arrow::{OnFeatureError, ReadOptions, read};
 use xeibe_schema::ScanExtent;
 use xeibe_testkit::gml;
 use xeibe_testkit::wkt::assert_wkt;
 
-use crate::support::{extension_name, read_document, read_with, scan_document, sources};
+use crate::support::{
+    Read, collect, extension_name, read_document, read_with, reopenable_sources, scan_document,
+    sources,
+};
 
 const WALL: &str = "0 0 0 1 0 0 1 0 1 0 0 1 0 0 0";
 const ROOF: &str = "0 0 1 1 0 1 1 1 1 0 1 1 0 0 1";
@@ -512,6 +516,196 @@ fn the_settings_give_the_reference_point_a_crs_and_the_template_none() {
     };
     assert!(has_crs("referencePoint"));
     assert!(!has_crs("relativeGMLGeometry"));
+    assert_eq!(
+        crs("lod2ImplicitRepresentation").as_deref(),
+        Some("urn:ogc:def:crs:EPSG::2177")
+    );
+    assert!(has_crs("lod2ImplicitRepresentation"));
+}
+
+// ---- implicit geometry placed --------------------------------------------------
+
+/// The trees of [`trees`] placed: the crown scaled by 2 at the reference
+/// point. The matrix's x and y are the reference point's as written,
+/// northing then easting here, so the placed crown is swapped with it.
+const PLACED_WKT: &str = "MULTIPOLYGON Z (((6427315.8 5808404.5 57.6,6427315.8 5808406.5 57.6,\
+     6427319.8 5808406.5 57.6,6427315.8 5808404.5 57.6)))";
+
+/// Read from a source that can be opened twice, as a file can.
+fn read_reopenable(document: &str, layer: &str, options: &ReadOptions) -> Read {
+    collect(read(reopenable_sources(document), layer, None, options).expect("a reader"))
+}
+
+fn template_warnings(read: &Read) -> Vec<String> {
+    read.report
+        .warnings
+        .iter()
+        .filter(|warning| warning.kind == WarningKind::ImplicitTemplate)
+        .map(|warning| warning.message.clone())
+        .collect()
+}
+
+/// A city furniture with an implicit geometry in EPSG:25832 (easting
+/// first): `matrix`, if any, and `template`.
+fn furniture(id: &str, matrix: Option<&str>, template: &str) -> String {
+    let matrix = matrix
+        .map(|matrix| format!("<core:transformationMatrix>{matrix}</core:transformationMatrix>"))
+        .unwrap_or_default();
+    format!(
+        "<frn:CityFurniture xmlns:frn=\"http://www.opengis.net/citygml/cityfurniture/2.0\" \
+         gml:id=\"{id}\"><frn:lod2ImplicitRepresentation><core:ImplicitGeometry>{matrix}{template}\
+         <core:referencePoint><gml:Point srsName=\"EPSG:25832\">\
+         <gml:pos srsDimension=\"3\">500000 5900000 10</gml:pos></gml:Point></core:referencePoint>\
+         </core:ImplicitGeometry></frn:lod2ImplicitRepresentation></frn:CityFurniture>"
+    )
+}
+
+#[test]
+fn an_implicit_geometry_is_its_template_placed_at_its_reference_point() {
+    // The second tree's template is in the first tree.
+    let read = read_reopenable(
+        &trees(),
+        "SolitaryVegetationObject",
+        &ReadOptions::default(),
+    );
+    let placed = read.geometries("lod2ImplicitRepresentation");
+    assert_eq!(placed.len(), 2);
+    for tree in &placed {
+        assert_wkt(tree.as_ref().expect("a placed tree"), PLACED_WKT);
+    }
+    assert_eq!(template_warnings(&read), Vec::<String>::new());
+    let metadata = read
+        .field("lod2ImplicitRepresentation")
+        .metadata()
+        .get("ARROW:extension:metadata")
+        .cloned()
+        .unwrap_or_default();
+    assert!(metadata.contains("2177"), "{metadata}");
+    // The parts are columns as before.
+    assert_wkt(
+        read.geometries("relativeGMLGeometry")[0]
+            .as_ref()
+            .expect("the template"),
+        CROWN_WKT,
+    );
+}
+
+#[test]
+fn a_template_later_in_the_file_is_found_whichever_thread_reads_the_tree() {
+    let document = gml::citygml2_city_model(&[
+        &tree("t1", "<core:relativeGMLGeometry xlink:href=\"#crown\"/>"),
+        &tree("t2", "<core:relativeGMLGeometry xlink:href=\"#crown\"/>"),
+        &tree("t3", CROWN),
+    ]);
+    for threads in [1, 4] {
+        let mut options = ReadOptions {
+            threads,
+            preserve_order: true,
+            ..ReadOptions::default()
+        };
+        // A chunk per tree.
+        options.splitter.target_chunk_bytes = 1;
+        let read = read_reopenable(&document, "SolitaryVegetationObject", &options);
+        let placed = read.geometries("lod2ImplicitRepresentation");
+        assert_eq!(placed.len(), 3, "{threads} threads");
+        for tree in &placed {
+            assert_wkt(tree.as_ref().expect("a placed tree"), PLACED_WKT);
+        }
+    }
+}
+
+#[test]
+fn a_template_in_a_feature_of_another_layer_is_found() {
+    // Without a matrix, the template is only moved.
+    let document = gml::citygml2_city_model(&[
+        &tree("t1", CROWN),
+        &furniture(
+            "f1",
+            None,
+            "<core:relativeGMLGeometry xlink:href=\"#crown\"/>",
+        ),
+    ]);
+    let read = read_reopenable(&document, "CityFurniture", &ReadOptions::default());
+    assert_wkt(
+        read.geometries("lod2ImplicitRepresentation")[0]
+            .as_ref()
+            .expect("placed"),
+        "MULTIPOLYGON Z (((500000 5900000 10,500001 5900000 10,500001 5900002 10,500000 5900000 10)))",
+    );
+}
+
+#[test]
+fn a_matrix_turns_the_template() {
+    // A quarter turn counterclockwise, in a CRS with easting first.
+    let document = gml::citygml2_city_model(&[&furniture(
+        "f1",
+        Some("0 -1 0 0  1 0 0 0  0 0 1 0  0 0 0 1"),
+        CROWN,
+    )]);
+    let read = read_reopenable(&document, "CityFurniture", &ReadOptions::default());
+    assert_wkt(
+        read.geometries("lod2ImplicitRepresentation")[0]
+            .as_ref()
+            .expect("placed"),
+        "MULTIPOLYGON Z (((500000 5900000 10,500000 5900001 10,499998 5900001 10,500000 5900000 10)))",
+    );
+}
+
+#[test]
+fn a_template_not_found_is_a_warning_not_an_error() {
+    let document = gml::citygml2_city_model(&[
+        &tree("t1", CROWN),
+        &tree("t2", "<core:relativeGMLGeometry xlink:href=\"#missing\"/>"),
+    ]);
+    let read = read_reopenable(
+        &document,
+        "SolitaryVegetationObject",
+        &ReadOptions::default(),
+    );
+    let placed = read.geometries("lod2ImplicitRepresentation");
+    assert!(placed[0].is_some());
+    assert!(placed[1].is_none(), "nothing to place");
+    let warnings = template_warnings(&read);
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(warnings[0].contains("#missing"), "{warnings:?}");
+}
+
+#[test]
+fn a_source_read_once_places_only_the_templates_inside_each_feature() {
+    // stdin can't be read a second time for the templates of other features.
+    let read = read_with(
+        &trees(),
+        "SolitaryVegetationObject",
+        None,
+        &ReadOptions::default(),
+    );
+    let placed = read.geometries("lod2ImplicitRepresentation");
+    assert_wkt(placed[0].as_ref().expect("the first tree"), PLACED_WKT);
+    assert!(placed[1].is_none());
+    let warnings = template_warnings(&read);
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(
+        warnings[0].contains("could not be looked up"),
+        "{warnings:?}"
+    );
+}
+
+#[test]
+fn a_placed_geometry_is_reprojected_and_its_template_is_not() {
+    let mut options = ReadOptions::default();
+    options.geometry.target_crs = Some("EPSG:4326".into());
+    let read = read_reopenable(&trees(), "SolitaryVegetationObject", &options);
+    for tree in read.geometries("lod2ImplicitRepresentation") {
+        let tree = tree.expect("a placed tree");
+        let lon = tree.first_vertex().expect("a vertex")[0];
+        assert!((16.0..18.0).contains(&lon), "{tree}");
+    }
+    assert_wkt(
+        read.geometries("relativeGMLGeometry")[0]
+            .as_ref()
+            .expect("the template"),
+        CROWN_WKT,
+    );
 }
 
 // ---- generic attributes ------------------------------------------------------

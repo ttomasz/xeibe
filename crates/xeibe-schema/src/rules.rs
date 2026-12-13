@@ -822,6 +822,15 @@ impl Engine<'_> {
             self.geometry_ids(stats, steps, anchor, out);
             return;
         }
+        if let Some(stats) = placed_stats(node) {
+            // The implicit geometry placed, then its parts as they are written.
+            let mut col = self.geometry_col(&stats, steps, anchor);
+            col.reasons.insert(
+                0,
+                "a CityGML implicit geometry: its template, placed by the transformationMatrix at the referencePoint".to_string(),
+            );
+            out.push(col);
+        }
         if node.truncated {
             out.push(leaf(
                 map_type(&string),
@@ -1940,4 +1949,38 @@ fn collect_namespaces(node: &ElementNode, uris: &mut IndexMap<Arc<str>, ()>) {
     for child in node.children.values() {
         collect_namespaces(child, uris);
     }
+}
+
+/// The geometry of a property that holds a CityGML implicit geometry, placed
+/// (`docs/geometry.md`, "Implicit geometry"): the kinds and dimensions of its
+/// template, the srsNames and axis evidence of its reference point. `None`
+/// for any other element.
+fn placed_stats(node: &ElementNode) -> Option<GeometryStats> {
+    use xeibe_geom::parse::{is_implicit_geometry, is_implicit_part, is_implicit_template};
+    let (_, implicit) = node
+        .children
+        .iter()
+        .find(|(name, _)| is_implicit_geometry(name))?;
+    let child = |found: &dyn Fn(&QName) -> bool| {
+        implicit
+            .children
+            .iter()
+            .find(|(name, _)| found(name))
+            .and_then(|(_, child)| child.geometry.as_ref())
+    };
+    let mut stats = GeometryStats {
+        count: implicit.instances,
+        ..GeometryStats::default()
+    };
+    if let Some(template) = child(&|name| is_implicit_template(name)) {
+        stats.kinds = template.kinds.clone();
+        stats.has_curves = template.has_curves;
+        stats.has_unsupported = template.has_unsupported;
+        stats.dims = template.dims.clone();
+    }
+    if let Some(reference) = child(&|name| is_implicit_part(name, "referencePoint")) {
+        stats.srs = reference.srs.clone();
+        stats.axis_evidence = reference.axis_evidence.clone();
+    }
+    Some(stats)
 }

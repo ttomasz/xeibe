@@ -56,6 +56,8 @@ pub struct ParsedGeometry {
     /// first one declared inside it.
     pub srs_name: Option<String>,
     pub dialect: Dialect,
+    /// Its first two axes were swapped by the axis decision.
+    pub swapped: bool,
     pub warnings: Vec<String>,
 }
 
@@ -121,7 +123,8 @@ impl<'o> GeometryParser<'o> {
 
         match parser.geometry(reader, root, scope) {
             Ok(mut geometry) => {
-                if parser.swap() {
+                let swapped = parser.swap();
+                if swapped {
                     swap_geometry(&mut geometry);
                 }
                 if let CurveMode::Linearize(linearize_options) = &self.options.curves {
@@ -132,6 +135,7 @@ impl<'o> GeometryParser<'o> {
                     source_kind,
                     dialect: parser.dialect.result(),
                     srs_name: parser.srs_name,
+                    swapped,
                     warnings: parser.warnings,
                 })
             }
@@ -343,6 +347,27 @@ pub fn is_implicit_template(name: &QName) -> bool {
         "relativeGeometry" => core(&ns::CITYGML_CORE[2..]),
         _ => false,
     }
+}
+
+/// A CityGML `ImplicitGeometry` (`docs/geometry.md`, "Implicit
+/// geometry"): a template placed by a matrix and a reference point. A name
+/// without a namespace matches by its local name.
+pub fn is_implicit_geometry(name: &QName) -> bool {
+    &*name.local == "ImplicitGeometry"
+        && name
+            .ns
+            .as_deref()
+            .is_none_or(|namespace| ns::CITYGML_CORE.contains(&namespace))
+}
+
+/// An element of a CityGML implicit geometry, by its local name, in a
+/// CityGML core namespace (`transformationMatrix`, `referencePoint`, …).
+pub fn is_implicit_part(name: &QName, local: &str) -> bool {
+    &*name.local == local
+        && name
+            .ns
+            .as_deref()
+            .is_some_and(|namespace| ns::CITYGML_CORE.contains(&namespace))
 }
 
 /// GML 3.3 compact encodings of surfaces (OGC 10-129r1 §7.3–7.5): a polygon

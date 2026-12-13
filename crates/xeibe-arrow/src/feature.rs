@@ -10,15 +10,18 @@
 //! entry per occurrence (`docs/schema-inference.md`, "Lists and alignment").
 
 use xeibe_core::reader::{Attributes, GmlReader, XmlEvent};
-use xeibe_core::{Dialect, Location, QName, ns};
-use xeibe_geom::{AxisResolver, FeatureRefs, Geometry, GeometryParser, ParseContext, SrsName};
+use xeibe_core::{Dialect, Location, QName, SourceId, ns};
+use xeibe_geom::{
+    AxisResolver, FeatureRefs, Geometry, GeometryParser, ParseContext, ParsedGeometry, SrsName,
+};
 use xeibe_schema::RouteValue;
 
 use crate::OnFeatureError;
 use crate::axis::AxisDecisions;
 use crate::builders::{LayerBatchBuilder, Value};
+use crate::implicit::{gml_id, parse_matrix, place, template_context};
 use crate::pipeline::ReadPlan;
-use crate::report::{ReadReport, Warning};
+use crate::report::{ReadReport, Warning, WarningKind};
 use crate::route::{Item, KeyFilter, RouteNode, Target};
 use crate::value::parse_scalar;
 
@@ -29,6 +32,8 @@ pub struct FeatureReader<'a> {
     axis: Vec<AxisDecisions>,
     /// What the collection's `boundedBy` hands down to every feature.
     inherited: ParseContext,
+    /// The chunk's source, for its implicit geometry templates.
+    source: SourceId,
 }
 
 /// What became of one feature.
@@ -111,7 +116,14 @@ impl<'a> FeatureReader<'a> {
             geometry,
             axis,
             inherited: ParseContext::default(),
+            source: SourceId(0),
         }
+    }
+
+    /// The features come from `source`.
+    pub fn with_source(mut self, source: SourceId) -> Self {
+        self.source = source;
+        self
     }
 
     /// The features are in a collection whose `boundedBy` hands `inherited`
@@ -373,6 +385,23 @@ impl<'a> FeatureReader<'a> {
                         });
                         continue;
                     }
+                    let attrs = if wants_geometry
+                        && name.ns.is_some()
+                        && xeibe_geom::parse::is_implicit_geometry(&name)
+                    {
+                        // A CityGML implicit geometry: placed, read ahead;
+                        // its parts may have columns of their own.
+                        drop(attrs);
+                        geometries += 1;
+                        let part = self.implicit(reader, nodes, state)?;
+                        parts = parts.zip(part).map(|(mut parts, part)| {
+                            parts.push(part);
+                            parts
+                        });
+                        reader.current_start().expect("the start tag just read").1
+                    } else {
+                        attrs
+                    };
                     let mut matched = Vec::new();
                     for node in nodes {
                         node.matching_children(&name, &mut matched);
@@ -519,8 +548,6 @@ impl<'a> FeatureReader<'a> {
 
     // ---- geometry -----------------------------------------------------------
 
-    /// The geometry element whose start the reader has just returned, inside
-    /// a property that `nodes` match: into each of their geometry targets.
     /// Parse the geometry element whose start the reader has just returned,
     /// inside a property that `nodes` match. `None` if it is a geometry error
     /// (recorded in `state`), or a CRS one of the columns can't take.
@@ -534,63 +561,60 @@ impl<'a> FeatureReader<'a> {
         state: &mut RowState,
         template: bool,
     ) -> crate::Result<Option<Geometry>> {
-        let columns = &self.plan.routes.columns;
-        let mut targets = geometry_targets(nodes);
-        let Some(Item::Geometry(_, axis)) =
-            targets.next().map(|target| &columns[target.column].item)
-        else {
+        let Some(axis) = self.geometry_axis(nodes) else {
             reader.skip_element()?;
             return Ok(None);
         };
         let context = if template {
-            ParseContext {
-                srs_name: None,
-                srs_dimension: state.srs_dimension,
-                axis: Some(xeibe_geom::AxisDecision {
-                    swap: false,
-                    reason: "an implicit geometry's template, in local coordinates".into(),
-                    conflicts: Vec::new(),
-                }),
-            }
+            template_context(state.srs_dimension)
         } else {
-            ParseContext {
-                srs_name: state.srs_name.clone(),
-                srs_dimension: state.srs_dimension,
-                axis: None,
-            }
+            state.inherited()
         };
+        let Some(parsed) = self.parse(reader, &context, axis, state)? else {
+            return Ok(None);
+        };
+        match parsed.geometry {
+            Some(geometry) if !template => {
+                self.finish(nodes, geometry, parsed.srs_name.as_deref(), state)
+            }
+            geometry => Ok(geometry),
+        }
+    }
+
+    /// The axis decisions of the first geometry column of `nodes`.
+    fn geometry_axis(&self, nodes: &[&RouteNode]) -> Option<&AxisDecisions> {
+        let columns = &self.plan.routes.columns;
+        match geometry_targets(nodes)
+            .next()
+            .map(|target| &columns[target.column].item)
+        {
+            Some(Item::Geometry(_, axis)) => Some(&self.axis[*axis]),
+            _ => None,
+        }
+    }
+
+    /// Parse the geometry element whose start the reader has just returned,
+    /// as written (swapped by the axis decision, not reprojected). `None`
+    /// if it is a geometry error, which is recorded in `state`.
+    fn parse(
+        &self,
+        reader: &mut GmlReader<'_>,
+        context: &ParseContext,
+        axis: &AxisDecisions,
+        state: &mut RowState,
+    ) -> crate::Result<Option<ParsedGeometry>> {
         match self
             .geometry
-            .parse_in_feature(reader, &context, &self.axis[*axis], Some(&state.refs))
+            .parse_in_feature(reader, context, axis, Some(&state.refs))
         {
             Ok(parsed) => {
-                for warning in parsed.warnings {
+                for warning in &parsed.warnings {
                     state.warnings.push(Warning::from_geometry(
-                        warning,
+                        warning.clone(),
                         Some(state.location.clone()),
                     ));
                 }
-                if template {
-                    return Ok(parsed.geometry);
-                }
-                for target in geometry_targets(nodes) {
-                    if let Some(message) =
-                        self.other_crs(&columns[target.column], parsed.srs_name.as_deref())
-                    {
-                        state.geometry_error.get_or_insert(message);
-                        return Ok(None);
-                    }
-                }
-                let mut geometry = parsed.geometry;
-                if let (Some(conversions), Some(geometry)) =
-                    (&self.plan.conversions, geometry.as_mut())
-                    && let Err(message) =
-                        conversions.convert(geometry, parsed.srs_name.as_deref())?
-                {
-                    state.geometry_error.get_or_insert(message);
-                    return Ok(None);
-                }
-                Ok(geometry)
+                Ok(Some(parsed))
             }
             Err(xeibe_geom::Error::Core(error)) => Err(error.into()),
             Err(error) => {
@@ -598,6 +622,270 @@ impl<'a> FeatureReader<'a> {
                 Ok(None)
             }
         }
+    }
+
+    /// A geometry of srsName `srs_name` for the columns of `nodes`: a CRS
+    /// one of them can't take is a geometry error; with `target_crs`, it is
+    /// converted.
+    fn finish(
+        &self,
+        nodes: &[&RouteNode],
+        mut geometry: Geometry,
+        srs_name: Option<&str>,
+        state: &mut RowState,
+    ) -> crate::Result<Option<Geometry>> {
+        let columns = &self.plan.routes.columns;
+        for target in geometry_targets(nodes) {
+            if let Some(message) = self.other_crs(&columns[target.column], srs_name) {
+                state.geometry_error.get_or_insert(message);
+                return Ok(None);
+            }
+        }
+        if let Some(conversions) = &self.plan.conversions
+            && let Err(message) = conversions.convert(&mut geometry, srs_name)?
+        {
+            state.geometry_error.get_or_insert(message);
+            return Ok(None);
+        }
+        Ok(Some(geometry))
+    }
+
+    /// The first geometry inside a property whose start the reader has just
+    /// returned, read up to the property's end.
+    fn first_geometry(
+        &self,
+        reader: &mut GmlReader<'_>,
+        context: &ParseContext,
+        axis: &AxisDecisions,
+        state: &mut RowState,
+    ) -> crate::Result<Option<ParsedGeometry>> {
+        let mut parsed = None;
+        let mut seen = false;
+        loop {
+            match reader.next_event()? {
+                XmlEvent::Start { name, attrs } => {
+                    drop(attrs);
+                    if !seen && (name.is_gml() || name.is_gml_33()) {
+                        seen = true;
+                        parsed = self.parse(reader, context, axis, state)?;
+                    } else {
+                        reader.skip_element()?;
+                    }
+                }
+                XmlEvent::Text(_) => {}
+                XmlEvent::End { .. } => return Ok(parsed),
+                XmlEvent::Eof => return Err(unexpected_eof(reader).into()),
+            }
+        }
+    }
+
+    /// A CityGML `ImplicitGeometry` whose start tag the reader has just
+    /// returned, inside a property that `nodes` match: its template placed by
+    /// its matrix at its reference point ([`crate::implicit`]). It is read
+    /// with a second reader, so that the reader still reads its parts for
+    /// their own columns. `None` if there is nothing to place: a geometry
+    /// error (recorded in `state`), or a template that isn't found (a
+    /// warning).
+    fn implicit(
+        &self,
+        reader: &GmlReader<'_>,
+        nodes: &[&RouteNode],
+        state: &mut RowState,
+    ) -> crate::Result<Option<Geometry>> {
+        let Some(axis) = self.geometry_axis(nodes) else {
+            return Ok(None);
+        };
+        let scope = reader.namespaces_in_scope();
+        let context = scope.as_ref().unwrap_or(reader.context());
+        let mut ahead = reader.reader_at(
+            reader.origin_position(reader.last_start_position()),
+            context,
+        );
+        ahead.next_event()?;
+        let mut matrix = None;
+        let mut template = None;
+        let mut reference = None;
+        loop {
+            match ahead.next_event()? {
+                XmlEvent::Start { name, attrs } => {
+                    let href = attrs
+                        .iter_raw()
+                        .find(|(namespace, local, _)| {
+                            *namespace == Some(ns::XLINK) && *local == "href"
+                        })
+                        .map(|(_, _, value)| value.to_string());
+                    drop(attrs);
+                    if xeibe_geom::parse::is_implicit_part(&name, "transformationMatrix") {
+                        match parse_matrix(&inner_text(&mut ahead)?) {
+                            Ok(parsed) => matrix = Some(parsed),
+                            Err(message) => {
+                                state.geometry_error.get_or_insert(message);
+                                return Ok(None);
+                            }
+                        }
+                    } else if name.ns.is_some() && xeibe_geom::parse::is_implicit_template(&name) {
+                        template = match href {
+                            Some(href) => {
+                                ahead.skip_element()?;
+                                self.referenced_template(&ahead, &href, axis, state)?
+                            }
+                            None => self.inline_template(&mut ahead, axis, state)?,
+                        };
+                    } else if xeibe_geom::parse::is_implicit_part(&name, "referencePoint") {
+                        reference =
+                            self.first_geometry(&mut ahead, &state.inherited(), axis, state)?;
+                    } else {
+                        ahead.skip_element()?;
+                    }
+                }
+                XmlEvent::Text(_) => {}
+                XmlEvent::End { .. } => break,
+                XmlEvent::Eof => return Err(unexpected_eof(&ahead).into()),
+            }
+        }
+        let Some(mut geometry) = template else {
+            return Ok(None);
+        };
+        let (origin, swapped, srs_name) = match reference {
+            Some(ParsedGeometry {
+                geometry: Some(Geometry::Point(point)),
+                swapped,
+                srs_name,
+                ..
+            }) => (point.coord, swapped, srs_name),
+            _ => (None, false, state.srs_name.clone()),
+        };
+        place(
+            &mut geometry,
+            &matrix.unwrap_or(IDENTITY),
+            swapped,
+            origin.as_deref(),
+        );
+        self.finish(nodes, geometry, srs_name.as_deref(), state)
+    }
+
+    /// The template an implicit geometry names by `href`: in the feature,
+    /// else in the source's template table. A template not found is a
+    /// warning.
+    fn referenced_template(
+        &self,
+        reader: &GmlReader<'_>,
+        href: &str,
+        axis: &AxisDecisions,
+        state: &mut RowState,
+    ) -> crate::Result<Option<Geometry>> {
+        let context = template_context(state.srs_dimension);
+        if let Some(mut target) = state.refs.open_geometry(reader, href)? {
+            return Ok(self
+                .parse(&mut target, &context, axis, state)?
+                .and_then(|parsed| parsed.geometry));
+        }
+        let href = href.trim();
+        let id = href.strip_prefix('#').unwrap_or(href);
+        let found = match &self.plan.templates {
+            Some(templates) => templates.find(self.source, id),
+            None => Err("the read keeps no template table".into()),
+        };
+        let template = match found {
+            Ok(Some(template)) => template,
+            Ok(None) => {
+                self.template_warning(
+                    state,
+                    format!("implicit geometry template {href:?} not found in the source: no placed geometry"),
+                );
+                return Ok(None);
+            }
+            Err(message) => {
+                self.template_warning(
+                    state,
+                    format!("implicit geometry template {href:?}: {message}"),
+                );
+                return Ok(None);
+            }
+        };
+        match template.geometry(&|reader, context| self.parse_template(reader, context, axis)) {
+            Ok(geometry) => Ok(Some(geometry.clone())),
+            Err(message) => {
+                state
+                    .geometry_error
+                    .get_or_insert(format!("implicit geometry template {href:?}: {message}"));
+                Ok(None)
+            }
+        }
+    }
+
+    /// The template written inside an implicit geometry, whose property's
+    /// start the reader has just returned, read up to the property's end.
+    /// Taken from the source's template table when that has been made, so
+    /// it isn't parsed twice.
+    fn inline_template(
+        &self,
+        reader: &mut GmlReader<'_>,
+        axis: &AxisDecisions,
+        state: &mut RowState,
+    ) -> crate::Result<Option<Geometry>> {
+        let mut template = None;
+        let mut seen = false;
+        loop {
+            match reader.next_event()? {
+                XmlEvent::Start { name, attrs } => {
+                    let id = gml_id(&attrs);
+                    drop(attrs);
+                    if seen || !(name.is_gml() || name.is_gml_33()) {
+                        reader.skip_element()?;
+                        continue;
+                    }
+                    seen = true;
+                    let made = self
+                        .plan
+                        .templates
+                        .as_ref()
+                        .and_then(|templates| templates.made(self.source, id.as_deref()?));
+                    let made = made.as_ref().map(|template| {
+                        template
+                            .geometry(&|reader, context| self.parse_template(reader, context, axis))
+                    });
+                    template = match made {
+                        Some(Ok(geometry)) => {
+                            reader.skip_element()?;
+                            Some(geometry.clone())
+                        }
+                        _ => self
+                            .parse(reader, &template_context(state.srs_dimension), axis, state)?
+                            .and_then(|parsed| parsed.geometry),
+                    };
+                }
+                XmlEvent::Text(_) => {}
+                XmlEvent::End { .. } => return Ok(template),
+                XmlEvent::Eof => return Err(unexpected_eof(reader).into()),
+            }
+        }
+    }
+
+    /// A template of the source's template table, from a reader that has
+    /// just returned its start tag. References inside it are followed.
+    fn parse_template(
+        &self,
+        reader: &mut GmlReader<'_>,
+        context: &ParseContext,
+        axis: &AxisDecisions,
+    ) -> Result<Geometry, String> {
+        let refs = FeatureRefs::new(reader);
+        match self
+            .geometry
+            .parse_in_feature(reader, context, axis, Some(&refs))
+        {
+            Ok(parsed) => parsed.geometry.ok_or_else(|| "no geometry".to_string()),
+            Err(error) => Err(error.to_string()),
+        }
+    }
+
+    fn template_warning(&self, state: &mut RowState, message: String) {
+        state.warnings.push(Warning {
+            kind: WarningKind::ImplicitTemplate,
+            location: Some(state.location.clone()),
+            message,
+        });
     }
 
     /// A property's geometry into each of its geometry columns, in the
@@ -781,7 +1069,15 @@ impl<'a> FeatureReader<'a> {
     }
 }
 
-/// The geometry targets of the nodes an element matched.
+/// A `transformationMatrix` that changes nothing, for an implicit geometry
+/// without one.
+const IDENTITY: [f64; 16] = [
+    1.0, 0.0, 0.0, 0.0, //
+    0.0, 1.0, 0.0, 0.0, //
+    0.0, 0.0, 1.0, 0.0, //
+    0.0, 0.0, 0.0, 1.0,
+];
+
 /// Some node takes the element's `xlink:href`.
 fn has_href_column(nodes: &[&RouteNode]) -> bool {
     let mut targets = Vec::new();

@@ -271,9 +271,9 @@ fn view_types_are_written_as_classic_ones() {
 
 #[test]
 fn the_primary_column_is_the_first_with_a_crs() {
-    // Poznań's trees: the implicit geometry's template (local coordinates,
-    // no CRS) comes before the reference point that places it.
-    let read = ReadOptions {
+    // Poznań's trees: the implicit geometry placed, then its template (local
+    // coordinates, no CRS), then the reference point.
+    let mut read = ReadOptions {
         geometry: xeibe_geom::GeometryOptions {
             axis: xeibe_geom::AxisOrderOptions {
                 mode: xeibe_geom::AxisOrderMode::XY,
@@ -283,16 +283,27 @@ fn the_primary_column_is_the_first_with_a_crs() {
         },
         ..ReadOptions::default()
     };
-    let file = write(
-        "pl/geopoz-poznan-citygml2-implicit-trees.gml",
-        "SolitaryVegetationObject",
-        &read,
-        ParquetOptions::default(),
-    )
-    .unwrap();
+    let sample = "pl/geopoz-poznan-citygml2-implicit-trees.gml";
+    let layer = "SolitaryVegetationObject";
+    let file = write(sample, layer, &read, ParquetOptions::default()).unwrap();
     let geo = geo(&metadata(&file));
-    assert_eq!(geo["primary_column"], "referencePoint", "{geo}");
-    assert_eq!(geo["columns"]["referencePoint"]["crs"]["id"]["code"], 2177);
+    assert_eq!(geo["primary_column"], "lod2ImplicitRepresentation", "{geo}");
+    let placed = &geo["columns"]["lod2ImplicitRepresentation"];
+    assert_eq!(placed["crs"]["id"]["code"], 2177, "{placed}");
     let template = &geo["columns"]["relativeGMLGeometry"];
     assert!(template["crs"].is_null(), "{template}");
+
+    // Without the placed geometry, the template is passed over.
+    read.projection = Some(vec![
+        "relativeGMLGeometry".into(),
+        "@href".into(),
+        "referencePoint".into(),
+    ]);
+    let file = write(sample, layer, &read, ParquetOptions::default()).unwrap();
+    let without = self::geo(&metadata(&file));
+    assert_eq!(without["primary_column"], "referencePoint", "{without}");
+    assert_eq!(
+        without["columns"]["referencePoint"]["crs"]["id"]["code"],
+        2177
+    );
 }
