@@ -128,6 +128,12 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
 - Following references within a feature is faster: the index of its ids is
   built from the start and end tags alone. A GUGiK LoD2 powiat converts
   about 15 % faster.
+- A geometry property whose name starts with a capital letter, inside
+  another property, is a geometry column. It was taken for a type wrapper,
+  and its geometry was dropped without a warning: IndoorGML's
+  `cellSpaceGeometry/Geometry3D` and `Geometry2D`, a room's solid or
+  polygon. A property whose child holds a geometry is no longer a wrapper
+  ([docs/schema-inference.md](docs/schema-inference.md#32-structure)).
 
 ## 0.4.0
 

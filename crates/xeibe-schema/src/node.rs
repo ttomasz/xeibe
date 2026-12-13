@@ -168,7 +168,9 @@ impl ElementNode {
     /// has no attributes but `gml:id`; the property has no text and no
     /// attributes but `xlink`/`nil` ones. Several child names (XPlanung's
     /// `XP_ExterneReferenz` or `XP_SpezExterneReferenz`) are several wrapper
-    /// types, merged by the rule engine.
+    /// types, merged by the rule engine. A child that holds a geometry is a
+    /// geometry property whatever its name's case (IndoorGML's `Geometry3D`
+    /// in `cellSpaceGeometry`), so its parent is no wrapper.
     pub fn is_type_wrapper(&self) -> bool {
         if self.children.is_empty()
             || self.geometry.is_some()
@@ -185,6 +187,7 @@ impl ElementNode {
         self.single_child == with_content
             && self.children.values().all(|child| {
                 child.name_shape == NameShape::UpperCamel
+                    && child.geometry.is_none()
                     && child.max_occurs == 1
                     && child.attributes.keys().all(is_gml_id)
             })

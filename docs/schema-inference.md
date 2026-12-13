@@ -375,7 +375,11 @@ properties:
 
 An element is a type wrapper when **all** of these hold:
 - each instance of the property contains exactly one child element;
-- every child name seen there has `name_shape == UpperCamel` and `max_occurs == 1`;
+- every child name seen there has `name_shape == UpperCamel` and `max_occurs == 1`,
+  and no child holds a geometry: a child that does is a geometry property,
+  whatever its case (IndoorGML's `cellSpaceGeometry` holds a `Geometry3D` or
+  a `Geometry2D`, of `gml:SolidPropertyType` and `gml:SurfacePropertyType`),
+  and becomes a geometry column (`cellSpaceGeometry/Geometry3D`);
 - the property has no text and no attributes other than `xlink`/`nil` attributes;
 - the wrapper has no attributes other than `@gml:id`.
 

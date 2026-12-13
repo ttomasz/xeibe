@@ -133,6 +133,28 @@ fn type_wrappers_are_recognised() {
 }
 
 #[test]
+fn a_capitalised_geometry_property_is_not_a_type_wrapper() {
+    // IndoorGML's `cellSpaceGeometry` holds a `Geometry3D` or a
+    // `Geometry2D`: properties (`gml:SolidPropertyType`,
+    // `gml:SurfacePropertyType`) with UpperCamel names. The child holds a
+    // geometry, so it is a property and its parent is no wrapper.
+    let document = xeibe_testkit::gml::gml32_collection(&[&xeibe_testkit::gml::feature(
+        "Parcel",
+        "p1",
+        concat!(
+            "<app:cellSpaceGeometry><app:Geometry2D><gml:Polygon srsName=\"EPSG:2180\">",
+            "<gml:exterior><gml:LinearRing><gml:posList>0 0 1 0 1 1 0 0</gml:posList>",
+            "</gml:LinearRing></gml:exterior></gml:Polygon></app:Geometry2D>",
+            "</app:cellSpaceGeometry>"
+        ),
+    )]);
+    let root = node(&document, "Parcel");
+    let property = child(&root, "cellSpaceGeometry");
+    assert_eq!(child(property, "Geometry2D").shape(), Shape::Geometry);
+    assert!(!property.is_type_wrapper());
+}
+
+#[test]
 fn merging_nodes_adds_counts_and_keeps_the_widest_shape() {
     let one = xeibe_testkit::gml::gml32_collection(&[&xeibe_testkit::gml::feature(
         "Parcel",

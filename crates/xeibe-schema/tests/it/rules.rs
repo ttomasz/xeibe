@@ -366,6 +366,38 @@ fn different_wrapper_types_under_one_property_are_merged() {
 }
 
 #[test]
+fn a_capitalised_geometry_property_inside_a_property_is_a_geometry_column() {
+    // IndoorGML's `cellSpaceGeometry` holds a `Geometry3D` or a `Geometry2D`,
+    // properties with UpperCamel names. They are not type wrappers, whose
+    // content would be skipped: each is a geometry column of its own.
+    let polygon = concat!(
+        "<gml:Polygon srsName=\"EPSG:2180\"><gml:exterior><gml:LinearRing>",
+        "<gml:posList>0 0 1 0 1 1 0 0</gml:posList></gml:LinearRing></gml:exterior>",
+        "</gml:Polygon>"
+    );
+    let document = many(&[
+        &format!(
+            "<app:cellSpaceGeometry><app:Geometry2D>{polygon}</app:Geometry2D></app:cellSpaceGeometry>"
+        ),
+        &format!(
+            "<app:cellSpaceGeometry><app:Geometry3D><gml:Solid srsName=\"EPSG:2180\"><gml:exterior><gml:Shell><gml:surfaceMember>{polygon}</gml:surfaceMember></gml:Shell></gml:exterior></gml:Solid></app:Geometry3D></app:cellSpaceGeometry>"
+        ),
+    ]);
+    let schema = schema(&document, "Parcel");
+    assert_eq!(column_names(&schema), ["@id", "Geometry2D", "Geometry3D"]);
+    assert_eq!(path(&schema, "Geometry2D"), "cellSpaceGeometry/Geometry2D");
+    assert_eq!(path(&schema, "Geometry3D"), "cellSpaceGeometry/Geometry3D");
+    assert_eq!(
+        extension_name(field(&schema, "Geometry2D")),
+        Some("geoarrow.polygon")
+    );
+    assert_eq!(
+        extension_name(field(&schema, "Geometry3D")),
+        Some("geoarrow.multipolygon")
+    );
+}
+
+#[test]
 fn a_single_wrapper_type_gets_no_name_column() {
     let document = one(concat!(
         "<app:idIIP><app:AD_IdentyfikatorIIP>",
