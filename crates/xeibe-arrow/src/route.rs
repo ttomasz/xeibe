@@ -233,6 +233,9 @@ pub struct RouteTree {
     pub anchors: usize,
     /// Names of the geometry and box columns, by axis-resolver index.
     pub geometry_columns: Vec<String>,
+    /// A CityGML nested type's columns that say where its element is
+    /// (`RouteValue::ParentId`, …): filled from the walk, not from a path.
+    pub context: Vec<Target>,
 }
 
 impl RouteTree {
@@ -250,6 +253,7 @@ impl RouteTree {
             .collect::<crate::Result<Vec<_>>>()?;
         let mut root = RouteNode::new(Step::Any, None);
         let mut anchors = 0;
+        let mut context = Vec::new();
         for route in &layer.routes {
             let Some(column) = route
                 .field_path
@@ -258,6 +262,16 @@ impl RouteTree {
             else {
                 continue;
             };
+            if matches!(
+                route.value,
+                RouteValue::ParentId | RouteValue::ParentType | RouteValue::FeatureId
+            ) {
+                context.push(Target {
+                    column,
+                    value: route.value,
+                });
+                continue;
+            }
             let mut node = &mut root;
             for (index, name) in route.source_path.iter().enumerate() {
                 node = node.child_mut(name);
@@ -283,6 +297,7 @@ impl RouteTree {
             columns: plans,
             anchors,
             geometry_columns,
+            context,
         })
     }
 }

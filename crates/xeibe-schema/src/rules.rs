@@ -101,6 +101,30 @@ pub enum RouteValue {
     /// The element's local name (a last `local-name()` step): which of a
     /// type wrapper's types an occurrence is, e.g. `RoofSurface`.
     LocalName,
+    /// A CityGML nested type's row: the `gml:id` of the city object it is in
+    /// ([`PARENT_ID_PATH`]).
+    ParentId,
+    /// … the local name of the city object it is in ([`PARENT_TYPE_PATH`]).
+    ParentType,
+    /// … the `gml:id` of the feature it is in ([`FEATURE_ID_PATH`]).
+    FeatureId,
+}
+
+/// The path of a nested type's [`RouteValue::ParentId`] column.
+pub const PARENT_ID_PATH: &str = "parent()/@id";
+/// The path of a nested type's [`RouteValue::ParentType`] column.
+pub const PARENT_TYPE_PATH: &str = "parent()/local-name()";
+/// The path of a nested type's [`RouteValue::FeatureId`] column.
+pub const FEATURE_ID_PATH: &str = "feature()/@id";
+
+/// What a path of a nested type's context column takes, if it is one.
+pub fn context_value(path: &str) -> Option<RouteValue> {
+    match path {
+        PARENT_ID_PATH => Some(RouteValue::ParentId),
+        PARENT_TYPE_PATH => Some(RouteValue::ParentType),
+        FEATURE_ID_PATH => Some(RouteValue::FeatureId),
+        _ => None,
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -135,6 +159,9 @@ pub fn infer_schema(
     let attributes = engine.attributes(root, &[], None);
     cols.extend(attributes.cols);
     cols.extend(attributes.constants.into_iter().map(|(_, _, col)| col));
+    if !layer_observation.nested_in.is_empty() {
+        cols.extend(engine.context_cols(&layer_observation.nested_in));
+    }
     engine.children(root, &[], None, &mut cols);
     engine.declared_only(root, &mut cols);
 
@@ -210,6 +237,8 @@ struct Col {
     /// The feature's GML 2 `fid`, or a geometry's `gid`: named `@id`, like
     /// a `gml:id`.
     feature_id: bool,
+    /// A nested type's context column: no steps, a path and a name of its own.
+    context: Option<RouteValue>,
     kind: ColKind,
     metadata: HashMap<String, String>,
     reasons: Vec<String>,
@@ -230,6 +259,7 @@ impl Col {
             anchor,
             by_reference: false,
             feature_id: false,
+            context: None,
             kind: ColKind::Scalar(data_type),
             metadata: HashMap::new(),
             reasons: Vec::new(),
@@ -257,6 +287,12 @@ impl Col {
     /// (unless a sibling differs only by namespace), and `@href` of a
     /// property given only by reference.
     fn name_steps(&self, prefixes: &Prefixes) -> Vec<String> {
+        match self.context {
+            Some(RouteValue::ParentId) => return vec!["parent.@id".into()],
+            Some(RouteValue::ParentType) => return vec!["parent.local-name()".into()],
+            Some(RouteValue::FeatureId) => return vec!["feature.@id".into()],
+            _ => {}
+        }
         let display = |name: &QName, prefixed: bool| {
             if prefixed {
                 prefixes.prefixed(name)
@@ -411,6 +447,12 @@ impl Engine<'_> {
     /// The path in the settings-file syntax: `idIIP/*/lokalnyId`,
     /// `adres[]/numer`, `miejscowosc/@href`, `app:code`.
     fn path_string(&self, col: &Col) -> String {
+        match col.context {
+            Some(RouteValue::ParentId) => return PARENT_ID_PATH.into(),
+            Some(RouteValue::ParentType) => return PARENT_TYPE_PATH.into(),
+            Some(RouteValue::FeatureId) => return FEATURE_ID_PATH.into(),
+            _ => {}
+        }
         let mut parts: Vec<String> = col
             .steps
             .iter()
@@ -441,6 +483,36 @@ impl Engine<'_> {
             parts.push(LOCAL_NAME_STEP.to_string());
         }
         parts.join("/")
+    }
+
+    /// A CityGML nested type's columns that say where each of its elements
+    /// is: the city object it is in (its id and type) and the feature.
+    fn context_cols(&self, nested_in: &IndexMap<QName, u64>) -> Vec<Col> {
+        let parents = nested_in
+            .iter()
+            .map(|(name, count)| format!("{} ({})", name.local, thousands(*count)))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let col = |value: RouteValue, reason: String| {
+            let mut col = Col::new(&[], None, self.string());
+            col.context = Some(value);
+            col.reasons.push(reason);
+            col
+        };
+        vec![
+            col(
+                RouteValue::ParentId,
+                format!("the gml:id of the city object each one is in: {parents}"),
+            ),
+            col(
+                RouteValue::ParentType,
+                "the type of the city object each one is in".to_string(),
+            ),
+            col(
+                RouteValue::FeatureId,
+                "the gml:id of the feature each one is in, a layer of its own".to_string(),
+            ),
+        ]
     }
 
     /// `(prefix, uri)` of the prefixed steps of a column's path.

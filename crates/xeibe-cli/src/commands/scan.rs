@@ -94,6 +94,14 @@ pub fn run(
     }
     for (info, (name, columns)) in layers.iter().zip(&saved.layers) {
         let mut line = format!("{name}: {} features", info.feature_count);
+        if !info.nested_in.is_empty() {
+            let parents: Vec<&str> = info
+                .nested_in
+                .iter()
+                .map(|(parent, _)| &*parent.local)
+                .collect();
+            line.push_str(&format!(" in {}", parents.join(", ")));
+        }
         if !info.geometry_columns.is_empty() {
             line.push_str(&format!(", geometry {}", info.geometry_columns.join(", ")));
         }

@@ -157,6 +157,8 @@ export interface Scan {
     geometry_columns: string[];
     crs: CrsInfo[];
     extent: [number, number, number, number] | null;
+    /** A CityGML nested type (a wall): [type, count] of the city objects its elements are in. */
+    nested_in: [string, number][];
   }[];
   axis_decisions: AxisDecision[];
 }

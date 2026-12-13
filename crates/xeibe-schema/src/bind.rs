@@ -156,6 +156,26 @@ pub fn bind_schema(
             .metadata()
             .get(meta::PATH)
             .map_or(field.name().as_str(), String::as_str);
+        if let Some(value) = crate::rules::context_value(text) {
+            // Where a CityGML nested type's element is: filled by the read.
+            if !matches!(
+                field.data_type(),
+                DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View
+            ) {
+                return Err(error(
+                    Some(field),
+                    format!("{text:?} gives text: the column must be text"),
+                ));
+            }
+            routes.push(FieldRoute {
+                source_path: Vec::new(),
+                attribute: None,
+                value,
+                field_path: vec![index],
+                anchor: None,
+            });
+            continue;
+        }
         let path =
             ColumnPath::parse(text, &namespaces).map_err(|message| error(Some(field), message))?;
         let (list, item) = match field.data_type() {

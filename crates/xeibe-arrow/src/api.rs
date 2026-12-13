@@ -69,7 +69,9 @@ pub fn read(
     let options = &options.effective();
     let mut selector = LayerSelector::parse(layer);
     let mut splitter = options.splitter.clone();
-    splitter.layers = Some(vec![selector.filter()]);
+    // A CityGML nested type (a wall) is inside features of other types.
+    let nested = xeibe_core::citygml::is_nested_type(&selector.filter());
+    splitter.layers = (!nested).then(|| vec![selector.filter()]);
     let contexts: SharedContexts = Arc::default();
     let stream = ChunkStream::new(sources.into(), splitter, contexts.clone());
     let source_warnings = stream.warnings();
@@ -275,6 +277,7 @@ pub fn read(
         empty_as_null: inference.types.empty_as_null,
         batch_size: options.batch_size.max(1),
         templates: places_implicit.then_some(templates),
+        nested,
     });
     let buffered = sample.map(|sample| sample.chunks).unwrap_or_default();
     let rest = chunks.rest(buffered.into_iter().map(Ok).collect());
@@ -353,6 +356,7 @@ fn take_sample(
     sample.chunks.extend(after);
     sample.observation.source_context = lock(contexts).clone();
     sample.observation.sampled = !sample.complete;
+    sample.observation.add_nested_layers();
     Ok(sample)
 }
 
@@ -639,6 +643,9 @@ pub struct LayerInfo {
     pub geometry_columns: Vec<String>,
     pub crs: Vec<String>,
     pub extent: Option<[f64; 4]>,
+    /// A CityGML nested type (a wall): the types of the city objects its
+    /// elements are in, with counts. Empty for top-level features.
+    pub nested_in: Vec<(QName, u64)>,
 }
 
 impl ScanResult {
@@ -700,6 +707,11 @@ impl ScanResult {
                     geometry_columns,
                     crs: crs.into_iter().map(|(name, _)| name).collect(),
                     extent: layer.extent,
+                    nested_in: layer
+                        .nested_in
+                        .iter()
+                        .map(|(name, count)| (name.clone(), *count))
+                        .collect(),
                 }
             })
             .collect()

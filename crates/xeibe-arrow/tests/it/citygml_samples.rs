@@ -1,6 +1,7 @@
 //! Reads of the real CityGML samples in `tests/data` (group `citygml`):
 //! feature counts, the verified axis order, solids and generic attributes
-//! against GDAL's, and implicit geometry placed (which GDAL doesn't do).
+//! against GDAL's, implicit geometry placed and nested city objects as
+//! layers (which GDAL doesn't do).
 
 use xeibe_arrow::{OnFeatureError, ReadOptions, read};
 use xeibe_geom::{AxisOrderMode, options::GeomEncoding};
@@ -475,4 +476,70 @@ fn every_implicit_geometry_is_placed_around_its_reference_point() {
         }
     }
     assert!(placed >= 2, "only {placed} implicit geometries placed");
+}
+
+#[test]
+fn every_nested_city_object_is_a_row_that_knows_where_it_is() {
+    // Walls and roofs in buildings, NRW's building parts, Ingolstadt's
+    // windows in their walls, relief components in their relief features.
+    let mut layers = Vec::new();
+    for sample in citygml_samples() {
+        let options = options(AxisOrderMode::Auto);
+        let scan = xeibe_arrow::scan(
+            file_sources(&sample.file),
+            xeibe_schema::ScanExtent::Full,
+            &options,
+        )
+        .unwrap_or_else(|e| panic!("{}: {e}", sample.name));
+        for layer in scan
+            .layers()
+            .into_iter()
+            .filter(|layer| !layer.nested_in.is_empty())
+        {
+            let name = layer.name.to_clark();
+            let read = read_layer(&sample, &name, &options);
+            assert_eq!(
+                read.rows() as u64,
+                layer.feature_count,
+                "{}: {name}",
+                sample.name
+            );
+            for column in ["parent.local-name()", "feature.@id"] {
+                assert!(
+                    read.strings(column).iter().all(Option::is_some),
+                    "{}: {name}: a row without {column}",
+                    sample.name
+                );
+            }
+            let parents = read.strings("parent.local-name()");
+            layers.push((sample.name.clone(), layer.name.local.to_string(), parents));
+        }
+    }
+    let parents_of = |sample: &str, layer: &str| {
+        layers
+            .iter()
+            .find(|(name, local, _)| name.contains(sample) && local == layer)
+            .map(|(_, _, parents)| parents.iter().flatten().cloned().collect::<Vec<_>>())
+            .unwrap_or_else(|| panic!("no {layer} layer in {sample}"))
+    };
+    assert!(
+        parents_of("ingolstadt", "WindowSurface")
+            .iter()
+            .all(|p| p == "WallSurface")
+    );
+    assert!(
+        parents_of("nrw", "BuildingPart")
+            .iter()
+            .all(|p| p == "Building")
+    );
+    assert!(
+        parents_of("nrw", "WallSurface")
+            .iter()
+            .any(|p| p == "BuildingPart")
+    );
+    assert!(
+        layers.len() >= 10,
+        "only {} nested layers read",
+        layers.len()
+    );
 }

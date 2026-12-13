@@ -14,6 +14,8 @@
 
 pub mod archive;
 pub mod chunk;
+pub mod citygml;
+pub mod citygml_types;
 pub mod decode;
 pub mod error;
 pub mod location;

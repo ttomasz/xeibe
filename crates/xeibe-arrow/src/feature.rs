@@ -36,6 +36,21 @@ pub struct FeatureReader<'a> {
     source: SourceId,
 }
 
+/// Where a row's element is, for a CityGML nested type's row (a wall in a
+/// building): the city object it is in and the feature. Empty for a
+/// top-level feature.
+#[derive(Debug, Clone, Default)]
+pub struct RowContext {
+    /// The `gml:id` and local name of the nearest city object around it.
+    pub parent_id: Option<String>,
+    pub parent_type: Option<String>,
+    /// The `gml:id` of the feature (the top-level element) around it.
+    pub feature_id: Option<String>,
+    /// What the feature's `boundedBy` hands down, instead of the
+    /// collection's.
+    pub inherited: Option<ParseContext>,
+}
+
 /// What became of one feature.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FeatureOutcome {
@@ -134,22 +149,25 @@ impl<'a> FeatureReader<'a> {
     }
 
     /// Reader positioned on the feature start element; consumes it and appends
-    /// one row (unless the feature is skipped).
+    /// one row (unless the feature is skipped). `context` says where a
+    /// nested type's element is.
     pub fn read_feature(
         &self,
         reader: &mut GmlReader<'_>,
         location: Location,
+        context: &RowContext,
         out: &mut LayerBatchBuilder,
         report: &mut ReadReport,
     ) -> crate::Result<FeatureOutcome> {
         let routes = &self.plan.routes;
+        let inherited = context.inherited.as_ref().unwrap_or(&self.inherited);
         let mut state = RowState {
             row: vec![Value::Null; routes.columns.len()],
             counts: vec![0; routes.anchors],
             error: None,
             geometry_error: None,
-            srs_name: self.inherited.srs_name.clone(),
-            srs_dimension: self.inherited.srs_dimension,
+            srs_name: inherited.srs_name.clone(),
+            srs_dimension: inherited.srs_dimension,
             bounded: false,
             location,
             warnings: Vec::new(),
@@ -175,7 +193,31 @@ impl<'a> FeatureReader<'a> {
             href: None,
         };
         self.content(reader, &nodes, opened, &mut state)?;
+        for target in &routes.context {
+            let value = match target.value {
+                RouteValue::ParentId => &context.parent_id,
+                RouteValue::ParentType => &context.parent_type,
+                _ => &context.feature_id,
+            };
+            if let Some(value) = value {
+                self.put_text(*target, value, &mut state);
+            }
+        }
         self.commit(state, out, report)
+    }
+
+    /// What a feature's `boundedBy`, whose start the reader has just
+    /// returned, hands down to the elements in the feature; read up to its
+    /// end.
+    pub fn bounded_by_context(&self, reader: &mut GmlReader<'_>) -> crate::Result<ParseContext> {
+        match self
+            .geometry
+            .parse_bounded_by_inherited(reader, &self.inherited)
+        {
+            Ok((_, inherited)) => Ok(inherited),
+            Err(xeibe_geom::Error::Core(error)) => Err(error.into()),
+            Err(_) => Ok(self.inherited.clone()),
+        }
     }
 
     fn commit(

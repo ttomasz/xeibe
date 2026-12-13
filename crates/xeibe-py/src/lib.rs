@@ -448,8 +448,10 @@ pub struct Scan {
 
 #[pymethods]
 impl Scan {
-    /// List of dicts: name, feature_count, geometry_columns, crs, extent.
-    /// `name` is the local name, `{uri}local` in `qname`.
+    /// List of dicts: name, feature_count, geometry_columns, crs, extent,
+    /// nested_in. `name` is the local name, `{uri}local` in `qname`.
+    /// `nested_in`: for a CityGML nested type (a wall), the local names of
+    /// the city objects its elements are in, with counts; empty otherwise.
     #[getter]
     fn layers<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let layers = PyList::empty(py);
@@ -461,6 +463,12 @@ impl Scan {
             info.set_item("geometry_columns", layer.geometry_columns)?;
             info.set_item("crs", layer.crs)?;
             info.set_item("extent", layer.extent.map(|[a, b, c, d]| (a, b, c, d)))?;
+            let nested_in: Vec<(&str, u64)> = layer
+                .nested_in
+                .iter()
+                .map(|(parent, count)| (&*parent.local, *count))
+                .collect();
+            info.set_item("nested_in", nested_in)?;
             layers.append(info)?;
         }
         Ok(layers.into_any())

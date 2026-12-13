@@ -144,6 +144,7 @@ both:
 | `a/b/c` | child elements by local name | `idIIP/AD_IdentyfikatorIIP/lokalnyId` |
 | `@name` | an attribute, as the last step | `miejscowosc/@href`, `@id` (the feature's `gml:id`) |
 | `*` | any one element. The scan writes it for [type wrappers](schema-inference.md#32-structure), which can differ between features (XPlanung's `externeReferenz` holds an `XP_ExterneReferenz` or an `XP_SpezExterneReferenz`) | `idIIP/*/lokalnyId` |
+| `parent()/@id`, `parent()/local-name()`, `feature()/@id` | where a CityGML nested city object is: the `gml:id` and the type of the nearest city object around it, and the `gml:id` of its feature; a whole path ([schema-inference.md](schema-inference.md#citygml-nested-city-objects)) | `parent()/@id` |
 | `local-name()` | the last element's local name, as the last step: which of several type wrappers an occurrence is. The scan writes it where it merges several wrapper types (CityGML's `boundedBy` holds a `WallSurface`, `RoofSurface`, `GroundSurface`, …) | `boundedBy[]/*/local-name()` |
 | `[@attr='value']`, `[path='value']` after a step | a **keyed** step: only the occurrences of the element whose attribute, or whose text at the relative `path` below it (`*` for any element), is `value`. Quote with `'` or `"`; a quote inside is doubled. The scan writes one for each name of a [CityGML generic attribute](schema-inference.md#citygml-generic-attributes) | `stringAttribute[@name='buildingId']/value`, `genericAttribute[*/name='height']/*/value` |
 | `[]` after a step | the **anchor** of a list column: the element whose occurrences the list follows (see [Lists](schema-inference.md#lists-and-alignment)). At most one per path | `externeReferenz[]/*/datum` |
@@ -849,9 +850,11 @@ in memory, outside the bounds in [Memory](#memory).
   that one feature. There is no document-wide index and nothing is fetched;
   every other link stays a string.
 - CityGML only as far as the [support matrix](support-matrix.md) says:
-  solids are MultiPolygons, and nested features (thematic surfaces, building
-  parts) are columns of the top-level feature's layer, with each thematic
-  surface's type in a `local-name()` column, and each generic attribute is a
-  column named after it.
+  solids are MultiPolygons, and nested city objects (thematic surfaces,
+  building parts, openings) are columns of the top-level feature's layer,
+  with each thematic surface's type in a `local-name()` column, and layers
+  of their own too, with their parent's and feature's ids
+  ([schema-inference.md](schema-inference.md#citygml-nested-city-objects)).
+  Each generic attribute is a column named after it.
 - No XSD-driven mapping. XSDs are used only as hints, and only a WFS
   `DescribeFeatureType` (see [wfs.md](wfs.md#schema-hint-from-describefeaturetype)).

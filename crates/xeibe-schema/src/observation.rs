@@ -37,6 +37,9 @@ pub struct DatasetObservation {
     /// `(name, count)`. A sampled scan counts those before its last feature.
     #[serde(default)]
     pub appearance_members: Vec<(String, u64)>,
+    /// [`DatasetObservation::add_nested_layers`] has run.
+    #[serde(default)]
+    pub nested_layers: bool,
 }
 
 /// Bound on [`DatasetObservation::prefixes`].
@@ -59,6 +62,11 @@ pub struct LayerObservation {
     /// Union of geometry bboxes (as written), for layer listings. Built from
     /// the first position of each geometry, which is what the scan reads.
     pub extent: Option<[f64; 4]>,
+    /// A CityGML nested type's layer: the types of the city objects its
+    /// elements are in (the nearest one), with counts. Empty for top-level
+    /// features.
+    #[serde(default)]
+    pub nested_in: IndexMap<QName, u64>,
 }
 
 impl DatasetObservation {
@@ -104,6 +112,31 @@ impl DatasetObservation {
         Ok(first)
     }
 
+    /// Add a layer for each CityGML nested type (a wall, a window, a
+    /// building part; [`xeibe_core::citygml::is_nested_type`]) found inside
+    /// the features, made of the subtrees of its elements, wherever they are
+    /// (`docs/schema-inference.md`, "CityGML nested features"). A nested
+    /// type that is also a top-level feature adds to that layer. Runs once,
+    /// on a whole scan's observation: what it adds must not be merged again.
+    pub fn add_nested_layers(&mut self) {
+        if std::mem::replace(&mut self.nested_layers, true) {
+            return;
+        }
+        let mut found: IndexMap<QName, LayerObservation> = IndexMap::new();
+        for (feature_type, layer) in &self.layers {
+            collect_nested(&layer.root, feature_type, &mut found);
+        }
+        for (name, mut nested) in found {
+            nested.root.parents_with = nested.root.instances;
+            match self.layers.get_mut(&name) {
+                Some(existing) => existing.merge(nested),
+                None => {
+                    self.layers.insert(name, nested);
+                }
+            }
+        }
+    }
+
     /// Remember the prefix of a namespace URI, if it has none yet.
     pub(crate) fn note_prefix(&mut self, uri: &str, prefix: &str) {
         if self.prefixes.len() < MAX_PREFIXES && !self.prefixes.contains_key(uri) {
@@ -147,5 +180,53 @@ impl Merge for LayerObservation {
         self.feature_count += other.feature_count;
         self.root.merge(other.root);
         self.extent = union_bbox(self.extent, other.extent);
+        for (parent, count) in other.nested_in {
+            *self.nested_in.entry(parent).or_default() += count;
+        }
     }
+}
+
+/// The nested types below `node`, which is in a city object of type
+/// `parent`, into `found`.
+fn collect_nested(
+    node: &ElementNode,
+    parent: &QName,
+    found: &mut IndexMap<QName, LayerObservation>,
+) {
+    for (name, child) in &node.children {
+        if !xeibe_core::citygml::is_nested_type(name) {
+            collect_nested(child, parent, found);
+            continue;
+        }
+        let layer = found
+            .entry(name.clone())
+            .or_insert_with(|| LayerObservation {
+                feature_count: 0,
+                root: ElementNode::new(&name.local, None),
+                extent: None,
+                nested_in: IndexMap::new(),
+            });
+        layer.feature_count += child.instances;
+        *layer.nested_in.entry(parent.clone()).or_default() += child.instances;
+        layer.root.merge(child.clone());
+        layer.extent = union_bbox(layer.extent, geometry_extent(child));
+        collect_nested(child, name, found);
+    }
+}
+
+/// The extent of the geometries below `node`: the first positions the scan
+/// read, as for a layer's extent.
+fn geometry_extent(node: &ElementNode) -> Option<[f64; 4]> {
+    let own = node.geometry.as_ref().and_then(|stats| {
+        stats
+            .axis_evidence
+            .values()
+            .map(|evidence| evidence.sampled_bbox)
+            .reduce(union_bbox)
+            .flatten()
+    });
+    node.children
+        .values()
+        .map(geometry_extent)
+        .fold(own, union_bbox)
 }

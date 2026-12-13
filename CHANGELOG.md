@@ -48,6 +48,15 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
   a warning, `ImplicitTemplate`. The template's own columns stay as they
   were. GeoParquet's primary column is now the placed one
   ([docs/geometry.md](docs/geometry.md#implicit-geometry)).
+- CityGML nested city objects are layers of their own: a scan lists each
+  type found inside the features (`WallSurface`, `RoofSurface`,
+  `BuildingPart`, `Window`, …, from the CityGML 1.0–3.0 schemas), and a
+  read of one has a row per element, wherever it is, with
+  `parent.@id`, `parent.local-name()` and `feature.@id` to join it to the
+  city object and the feature it is in. So walls and roofs draw on a map,
+  a window knows its wall and a building part's walls their part. The
+  feature's layer is unchanged
+  ([docs/schema-inference.md](docs/schema-inference.md#citygml-nested-city-objects)).
 - GeoParquet's primary column is the first geometry column with a CRS,
   else the first, so a template column no longer becomes the one QGIS
   draws.

@@ -6,6 +6,8 @@ use std::ops::ControlFlow;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use indexmap::IndexMap;
+
 use xeibe_core::decode::DecodeAhead;
 use xeibe_core::parallel::Streams;
 use xeibe_core::reader::{Attributes, GmlReader, XmlEvent};
@@ -184,6 +186,7 @@ impl Scanner {
             }
         }
         total.sampled = shared.sampled.load(Ordering::Relaxed);
+        total.add_nested_layers();
         Ok(total)
     }
 
@@ -833,6 +836,7 @@ impl<'o> TreeBuilder<'o> {
                             feature_count: 0,
                             root: ElementNode::new(&name.local, None),
                             extent: None,
+                            nested_in: IndexMap::new(),
                         });
                     layer.feature_count += 1;
                     layer.root.instances += 1;

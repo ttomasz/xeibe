@@ -1012,6 +1012,11 @@ fn scan_json(scan: &ScanResult, files: &[String]) -> Value {
                 "geometry_columns": layer.geometry_columns,
                 "crs": layer.crs.iter().map(|srs| crs_json(srs)).collect::<Vec<_>>(),
                 "extent": layer.extent,
+                "nested_in": layer
+                    .nested_in
+                    .iter()
+                    .map(|(parent, count)| json!([&*parent.local, count]))
+                    .collect::<Vec<_>>(),
             })
         })
         .collect();

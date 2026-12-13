@@ -133,6 +133,13 @@ export function overview(s: OverviewState): string {
       <dl>
         <dt>Name</dt><dd><code>${escape(layer.qname)}</code></dd>
         <dt>Features</dt><dd>${scan.complete || layer.counted ? '' : 'at least '}${number.format(layer.feature_count)}</dd>
+        ${
+          layer.nested_in.length
+            ? `<dt>Inside</dt><dd>${layer.nested_in
+                .map(([parent, count]) => `<code>${escape(parent)}</code> (${number.format(count)})`)
+                .join(', ')}</dd>`
+            : ''
+        }
         <dt>Geometry</dt><dd>${layer.geometry_columns.length ? layer.geometry_columns.map((c) => `<code>${escape(c)}</code>`).join(', ') : '<em>none</em>'}</dd>
         <dt>CRS</dt><dd>${layer.crs.length ? layer.crs.map(crs).join('<br>') : '<em>no srsName</em>'}</dd>
         <dt>Extent</dt><dd>${extent(layer.extent)} <span class="muted">as the collection's boundedBy says</span></dd>

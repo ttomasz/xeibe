@@ -158,6 +158,9 @@ One more was exported by hand from a web app, which has no file URL:
   against PROJ's import of the same release in `target/proj-oracle/`
   (`--operations`; skipped with a warning without that oracle). Run it
   before releasing.
+- `scripts/gen_citygml_types.py` regenerates
+  `crates/xeibe-core/src/citygml_types.rs`, CityGML's city object types,
+  from the CityGML schemas in `ogc_schemas/`.
 - `scripts/gen_reprojection_vectors.py` writes level-1 test vectors for
   `xeibe-reproject` (PROJ via pyproj, fed our PROJJSON);
   `scripts/build_proj_oracle.py` rebuilds PROJ's `proj.db` from our EPSG

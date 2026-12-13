@@ -30,7 +30,7 @@ use xeibe_geom::{GeometryParser, ParseContext};
 
 use crate::axis::{AxisDecisions, SharedContexts};
 use crate::builders::LayerBatchBuilder;
-use crate::feature::{FeatureOutcome, FeatureReader};
+use crate::feature::{FeatureOutcome, FeatureReader, RowContext};
 use crate::implicit::Templates;
 use crate::report::{ReadReport, Warning, WarningKind};
 use crate::route::RouteTree;
@@ -63,6 +63,9 @@ pub struct ReadPlan {
     /// The sources' implicit geometry templates, when a column places them
     /// ([`crate::implicit`]).
     pub(crate) templates: Option<Arc<Templates>>,
+    /// The layer is a CityGML nested type: its rows are its elements in
+    /// every feature, at any depth (`xeibe_core::citygml::is_nested_type`).
+    pub nested: bool,
 }
 
 impl ReadPlan {
@@ -143,6 +146,14 @@ impl LayerSelector {
             LayerSelector::Prefixed { local, .. } | LayerSelector::Local(local) => {
                 QName::new(None, local)
             }
+        }
+    }
+
+    /// The local name asked for.
+    pub fn local(&self) -> &str {
+        match self {
+            LayerSelector::Exact(name) => &name.local,
+            LayerSelector::Prefixed { local, .. } | LayerSelector::Local(local) => local,
         }
     }
 
@@ -478,65 +489,230 @@ impl Pipeline {
         let features = FeatureReader::new(plan, GeometryParser::new(&plan.geometry), axis)
             .with_inherited(inherited)
             .with_source(chunk.source);
-        let mut builder = LayerBatchBuilder::new(plan.built.clone(), plan.batch_size.min(4096))?;
-        let mut locations = Locations::default();
-        let mut report = ReadReport::default();
-        let mut batches = Vec::new();
+        let mut rows = ChunkRows {
+            plan,
+            chunk,
+            features,
+            builder: LayerBatchBuilder::new(plan.built.clone(), plan.batch_size.min(4096))?,
+            locations: Locations::default(),
+            report: ReadReport::default(),
+            batches: Vec::new(),
+            rows: 0,
+        };
+        // A nested type's elements are in other features: none in this chunk
+        // if its name isn't.
+        let nested = plan.nested.then(|| plan.selector.local().as_bytes());
+        if nested.is_none_or(|local| memchr::memmem::find(&chunk.bytes, local).is_some()) {
+            rows.read(nested.is_some())?;
+        }
+        rows.finish(&self.report)
+    }
+}
+
+/// The rows of one chunk being read.
+struct ChunkRows<'a> {
+    plan: &'a ReadPlan,
+    chunk: &'a FeatureChunk,
+    features: FeatureReader<'a>,
+    builder: LayerBatchBuilder,
+    locations: Locations,
+    report: ReadReport,
+    batches: Vec<RecordBatch>,
+    rows: u64,
+}
+
+/// One open element of a feature being walked for a nested type's elements:
+/// `Some((gml:id, local name))` for a city object.
+type Open = Option<(Option<String>, String)>;
+
+impl ChunkRows<'_> {
+    /// Every feature of the chunk; with `nested`, every element of the
+    /// layer's type in them, at any depth.
+    fn read(&mut self, nested: bool) -> crate::Result<()> {
+        let (plan, chunk) = (self.plan, self.chunk);
         let mut reader = GmlReader::for_chunk(chunk);
         let mut index = 0u64;
-        let mut rows = 0u64;
         loop {
             match reader.next_event()? {
                 XmlEvent::Start { name, attrs } => {
-                    if !plan.selector.accepts(&name, &chunk.namespaces) {
+                    let accepted = plan.selector.accepts(&name, &chunk.namespaces);
+                    if !accepted && !nested {
+                        drop(attrs);
                         reader.skip_element()?;
                         continue;
                     }
-                    let gml_id = attrs
-                        .iter_raw()
-                        .find(|(namespace, local, _)| {
-                            *local == "id" && matches!(*namespace, Some(ns::GML | ns::GML_32))
-                        })
-                        .map(|(_, _, value)| value.into_owned());
-                    let start_position = reader.last_start_position();
-                    let start = reader.stream_offset(start_position);
-                    let location = Location {
-                        source: chunk.source,
-                        byte_offset: reader.location().byte_offset,
-                        feature_seq: Some(chunk.first_feature_seq + index),
-                        gml_id,
-                    };
+                    let id = gml_id(&attrs);
+                    drop(attrs);
+                    let seq = chunk.first_feature_seq + index;
                     index += 1;
-                    if features.read_feature(&mut reader, location, &mut builder, &mut report)?
-                        == FeatureOutcome::Row
-                    {
-                        rows += 1;
-                        if plan.location {
-                            // A feature is as long in the chunk as in the
-                            // stream; its end is where the next one starts
-                            // in the chunk.
-                            let end = start + (reader.position() - start_position) as u64;
-                            locations.push(chunk.source.0, start, end);
-                        }
+                    if accepted {
+                        self.row(&mut reader, id, seq, &RowContext::default())?;
+                        continue;
                     }
-                    if builder.len() >= plan.batch_size {
-                        batches.push(plan.finish(&mut builder, &mut locations)?);
-                    }
+                    let mut open: Vec<Open> = vec![Some((id.clone(), name.local.to_string()))];
+                    let mut walk = Walk {
+                        feature_id: id,
+                        inherited: None,
+                        seq,
+                    };
+                    self.walk(&mut reader, &mut open, &mut walk)?;
                 }
                 XmlEvent::Text(_) | XmlEvent::End { .. } => {}
-                XmlEvent::Eof => break,
+                XmlEvent::Eof => return Ok(()),
             }
         }
-        if !builder.is_empty() {
-            batches.push(plan.finish(&mut builder, &mut locations)?);
+    }
+
+    /// The content of the elements in `open`, the last of which the reader
+    /// has just returned the start tag of, up to its end: a row for each
+    /// element of the layer's type.
+    fn walk(
+        &mut self,
+        reader: &mut GmlReader<'_>,
+        open: &mut Vec<Open>,
+        walk: &mut Walk,
+    ) -> crate::Result<()> {
+        let (plan, chunk) = (self.plan, self.chunk);
+        let base = open.len() - 1;
+        loop {
+            match reader.next_event()? {
+                XmlEvent::Start { name, attrs } => {
+                    if plan.selector.accepts(&name, &chunk.namespaces) {
+                        let id = gml_id(&attrs);
+                        drop(attrs);
+                        let parent = open.iter().rev().flatten().next();
+                        let context = RowContext {
+                            parent_id: parent.and_then(|(id, _)| id.clone()),
+                            parent_type: parent.map(|(_, local)| local.clone()),
+                            feature_id: walk.feature_id.clone(),
+                            inherited: walk.inherited.clone(),
+                        };
+                        let start = reader.origin_position(reader.last_start_position());
+                        self.row(reader, id.clone(), walk.seq, &context)?;
+                        // An element of the type inside one (a building part's
+                        // part): walk it again.
+                        let end = reader.origin_position(reader.position());
+                        let tag_end = memchr::memchr(b'>', &chunk.bytes[start..end])
+                            .map_or(end, |i| start + i);
+                        let local = plan.selector.local().as_bytes();
+                        if memchr::memmem::find(&chunk.bytes[tag_end..end], local).is_some() {
+                            let scope = reader.namespaces_in_scope();
+                            let mut again =
+                                reader.reader_at(start, scope.as_ref().unwrap_or(reader.context()));
+                            again.next_event()?;
+                            open.push(Some((id, name.local.to_string())));
+                            self.walk(&mut again, open, walk)?;
+                        }
+                        continue;
+                    }
+                    if open.len() == 1 && name.is_gml_named("boundedBy") && plan.has_geometry {
+                        // The feature's envelope gives its elements' geometries
+                        // their srsName.
+                        drop(attrs);
+                        walk.inherited = Some(self.features.bounded_by_context(reader)?);
+                        continue;
+                    }
+                    if name.is_gml() {
+                        // Geometry and other GML: no city object inside.
+                        drop(attrs);
+                        reader.skip_element()?;
+                        continue;
+                    }
+                    let city_object = xeibe_core::citygml::is_city_object(&name)
+                        .then(|| (gml_id(&attrs), name.local.to_string()));
+                    drop(attrs);
+                    open.push(city_object);
+                }
+                XmlEvent::End { .. } => {
+                    open.pop();
+                    if open.len() == base {
+                        return Ok(());
+                    }
+                }
+                XmlEvent::Text(_) => {}
+                XmlEvent::Eof => {
+                    return Err(xeibe_core::Error::Xml {
+                        location: reader.location(),
+                        message: "unexpected end of chunk inside a feature".into(),
+                    }
+                    .into());
+                }
+            }
         }
-        *report
+    }
+
+    /// The element whose start tag the reader has just returned, as a row.
+    fn row(
+        &mut self,
+        reader: &mut GmlReader<'_>,
+        gml_id: Option<String>,
+        seq: u64,
+        context: &RowContext,
+    ) -> crate::Result<()> {
+        let plan = self.plan;
+        let start_position = reader.last_start_position();
+        let start = reader.stream_offset(start_position);
+        let location = Location {
+            source: self.chunk.source,
+            byte_offset: reader.location().byte_offset,
+            feature_seq: Some(seq),
+            gml_id,
+        };
+        if self.features.read_feature(
+            reader,
+            location,
+            context,
+            &mut self.builder,
+            &mut self.report,
+        )? == FeatureOutcome::Row
+        {
+            self.rows += 1;
+            if plan.location {
+                // A feature is as long in the chunk as in the stream; its end
+                // is where the next one starts in the chunk.
+                let end = start + (reader.position() - start_position) as u64;
+                self.locations.push(self.chunk.source.0, start, end);
+            }
+        }
+        if self.builder.len() >= plan.batch_size {
+            self.batches
+                .push(plan.finish(&mut self.builder, &mut self.locations)?);
+        }
+        Ok(())
+    }
+
+    fn finish(mut self, report: &Mutex<ReadReport>) -> crate::Result<Vec<RecordBatch>> {
+        let plan = self.plan;
+        if !self.builder.is_empty() {
+            self.batches
+                .push(plan.finish(&mut self.builder, &mut self.locations)?);
+        }
+        *self
+            .report
             .features_per_layer
             .entry(plan.layer_name.clone())
-            .or_default() += rows;
-        lock(&self.report).merge(report);
-        Ok(batches)
+            .or_default() += self.rows;
+        lock(report).merge(self.report);
+        Ok(self.batches)
     }
+}
+
+/// The feature being walked for a nested type's elements.
+struct Walk {
+    feature_id: Option<String>,
+    /// What its `boundedBy` hands down.
+    inherited: Option<ParseContext>,
+    seq: u64,
+}
+
+/// A start tag's `gml:id` (GML 3.1 or 3.2).
+fn gml_id(attrs: &xeibe_core::reader::Attributes<'_>) -> Option<String> {
+    attrs
+        .iter_raw()
+        .find(|(namespace, local, _)| {
+            *local == "id" && matches!(*namespace, Some(ns::GML | ns::GML_32))
+        })
+        .map(|(_, _, value)| value.into_owned())
 }
 
 /// The location column (`ReadOptions::location_column`).

@@ -178,10 +178,19 @@ fn a_settings_file_may_ask_for_an_elements_name_anywhere() {
 #[test]
 fn a_scan_decides_once_per_srs_name_not_per_geometry_column() {
     // `lod2Solid` and `lod2MultiSurface` share the key (source, srsName,
-    // dialect): one decision, from the evidence of both.
+    // dialect): one decision, from the evidence of both. The walls and the
+    // roofs, layers of their own too, have theirs.
     let scan = crate::support::scan_document(&city_model());
     let decisions = scan.axis_decisions();
-    assert_eq!(decisions.len(), 1, "{decisions:?}");
+    let layers: Vec<&str> = decisions
+        .iter()
+        .map(|(layer, _, _)| &*layer.local)
+        .collect();
+    assert_eq!(
+        layers,
+        ["Building", "WallSurface", "RoofSurface"],
+        "{decisions:?}"
+    );
     assert_eq!(decisions[0].1.srs_name.as_deref(), Some("EPSG:2180"));
 }
 
@@ -706,6 +715,213 @@ fn a_placed_geometry_is_reprojected_and_its_template_is_not() {
             .expect("the template"),
         CROWN_WKT,
     );
+}
+
+// ---- nested city objects ------------------------------------------------------
+
+/// A wall surface `id`, with a window `window` in it if given (CityGML 2.0's
+/// `opening`).
+fn wall(id: &str, window: Option<&str>) -> String {
+    let surface = |property: &str, id: &str| {
+        format!(
+            "<bldg:{property}><gml:MultiSurface srsName=\"EPSG:2180\"><gml:surfaceMember>{}\
+             </gml:surfaceMember></gml:MultiSurface></bldg:{property}>",
+            polygon(&format!("{id}-polygon"), WALL)
+        )
+    };
+    let opening = window
+        .map(|window| {
+            format!(
+                "<bldg:opening><bldg:Window gml:id=\"{window}\">{}</bldg:Window></bldg:opening>",
+                surface("lod3MultiSurface", window)
+            )
+        })
+        .unwrap_or_default();
+    format!(
+        "<bldg:boundedBy><bldg:WallSurface gml:id=\"{id}\">{}{opening}</bldg:WallSurface></bldg:boundedBy>",
+        surface("lod2MultiSurface", id)
+    )
+}
+
+fn part(id: &str, body: &str) -> String {
+    format!(
+        "<bldg:consistsOfBuildingPart><bldg:BuildingPart gml:id=\"{id}\">{body}\
+         </bldg:BuildingPart></bldg:consistsOfBuildingPart>"
+    )
+}
+
+/// `b1`: a wall `w1` with a window, and a part `p1` with a wall `w2` and a
+/// part `p2` in it with a wall `w3`. `b2`: a wall `w4`.
+fn nested_city() -> String {
+    gml::citygml2_city_model(&[
+        &building(
+            "b1",
+            &(wall("w1", Some("window1"))
+                + &part("p1", &(wall("w2", None) + &part("p2", &wall("w3", None))))),
+        ),
+        &building("b2", &wall("w4", None)),
+    ])
+}
+
+fn some(values: &[&str]) -> Vec<Option<String>> {
+    values.iter().map(|value| Some(value.to_string())).collect()
+}
+
+/// A layer's local name, feature count and the types it is nested in.
+type Listed = (String, u64, Vec<(String, u64)>);
+
+#[test]
+fn a_scan_lists_nested_city_objects_as_layers() {
+    let scan = scan_document(&nested_city());
+    let layers: Vec<Listed> = scan
+        .layers()
+        .into_iter()
+        .map(|layer| {
+            let nested_in = layer
+                .nested_in
+                .iter()
+                .map(|(parent, count)| (parent.local.to_string(), *count))
+                .collect();
+            (layer.name.local.to_string(), layer.feature_count, nested_in)
+        })
+        .collect();
+    let named = |name: &str, count: u64, nested_in: &[(&str, u64)]| {
+        let nested_in = nested_in
+            .iter()
+            .map(|(parent, n)| (parent.to_string(), *n))
+            .collect();
+        (name.to_string(), count, nested_in)
+    };
+    assert_eq!(
+        layers,
+        [
+            named("Building", 2, &[]),
+            named("WallSurface", 4, &[("Building", 2), ("BuildingPart", 2)]),
+            named("Window", 1, &[("WallSurface", 1)]),
+            named("BuildingPart", 2, &[("Building", 1), ("BuildingPart", 1)]),
+        ]
+    );
+}
+
+#[test]
+fn a_nested_layer_has_a_row_per_element_and_says_where_it_is() {
+    let read = read_document(&nested_city(), "WallSurface");
+    assert_eq!(read.strings("@id"), some(&["w1", "w2", "w3", "w4"]));
+    assert_eq!(read.strings("parent.@id"), some(&["b1", "p1", "p2", "b2"]));
+    assert_eq!(
+        read.strings("parent.local-name()"),
+        some(&["Building", "BuildingPart", "BuildingPart", "Building"])
+    );
+    assert_eq!(read.strings("feature.@id"), some(&["b1", "b1", "b1", "b2"]));
+    for wall in read.native_geometries("lod2MultiSurface") {
+        assert_wkt(
+            &wall.expect("a wall"),
+            &format!("MULTIPOLYGON Z ({WALL_WKT})"),
+        );
+    }
+    // The wall's own window is in its row too.
+    assert_eq!(
+        read.strings("opening.@id"),
+        [Some("window1".to_string()), None, None, None]
+    );
+}
+
+#[test]
+fn a_building_part_in_a_building_part_is_a_row_of_its_own() {
+    let read = read_document(&nested_city(), "BuildingPart");
+    assert_eq!(read.strings("@id"), some(&["p1", "p2"]));
+    assert_eq!(read.strings("parent.@id"), some(&["b1", "p1"]));
+    assert_eq!(read.strings("feature.@id"), some(&["b1", "b1"]));
+}
+
+#[test]
+fn a_window_knows_its_wall() {
+    let read = read_document(&nested_city(), "Window");
+    assert_eq!(read.strings("@id"), some(&["window1"]));
+    assert_eq!(read.strings("parent.@id"), some(&["w1"]));
+    assert_eq!(read.strings("parent.local-name()"), some(&["WallSurface"]));
+    assert_eq!(read.strings("feature.@id"), some(&["b1"]));
+}
+
+#[test]
+fn the_building_layer_still_holds_its_walls_as_lists() {
+    let read = read_document(&nested_city(), "Building");
+    assert_eq!(read.rows(), 2);
+    assert!(
+        !read
+            .column_names()
+            .iter()
+            .any(|name| name.starts_with("parent."))
+    );
+}
+
+#[test]
+fn a_settings_file_reads_a_nested_layer_without_a_sample() {
+    let settings = scan_document(&nested_city())
+        .to_settings()
+        .expect("settings");
+    let schema = settings.schema("WallSurface").expect("a schema");
+    let field = schema
+        .field_with_name("parent.@id")
+        .expect("the parent's id");
+    assert_eq!(
+        field.metadata().get("gml:path").map(String::as_str),
+        Some("parent()/@id")
+    );
+    let read = read_with(
+        &nested_city(),
+        "WallSurface",
+        Some(schema),
+        &ReadOptions::default(),
+    );
+    assert_eq!(read.strings("parent.@id"), some(&["b1", "p1", "p2", "b2"]));
+    assert_eq!(read.strings("feature.@id"), some(&["b1", "b1", "b1", "b2"]));
+}
+
+#[test]
+fn a_nested_layer_reads_the_same_on_several_threads() {
+    let mut options = ReadOptions {
+        threads: 4,
+        preserve_order: true,
+        ..ReadOptions::default()
+    };
+    // A chunk per building.
+    options.splitter.target_chunk_bytes = 1;
+    let read = read_with(&nested_city(), "WallSurface", None, &options);
+    assert_eq!(read.strings("@id"), some(&["w1", "w2", "w3", "w4"]));
+    assert_eq!(read.strings("parent.@id"), some(&["b1", "p1", "p2", "b2"]));
+}
+
+#[test]
+fn a_nested_element_inherits_the_srs_name_of_its_features_envelope() {
+    // EPSG:2177 is northing first, and a URN promises it: the wall, which
+    // has no srsName of its own, is swapped as the building's envelope says.
+    let document = gml::citygml2_city_model(&[&building(
+        "b1",
+        "<gml:boundedBy><gml:Envelope srsName=\"urn:ogc:def:crs:EPSG::2177\" srsDimension=\"3\">\
+         <gml:lowerCorner>5808400 6427300 50</gml:lowerCorner>\
+         <gml:upperCorner>5808500 6427400 60</gml:upperCorner></gml:Envelope></gml:boundedBy>\
+         <bldg:boundedBy><bldg:WallSurface gml:id=\"w1\"><bldg:lod2MultiSurface><gml:MultiSurface>\
+         <gml:surfaceMember><gml:Polygon><gml:exterior><gml:LinearRing><gml:posList srsDimension=\"3\">\
+         5808400 6427300 50 5808401 6427300 50 5808401 6427300 51 5808400 6427300 50\
+         </gml:posList></gml:LinearRing></gml:exterior></gml:Polygon></gml:surfaceMember>\
+         </gml:MultiSurface></bldg:lod2MultiSurface></bldg:WallSurface></bldg:boundedBy>",
+    )]);
+    let read = read_document(&document, "WallSurface");
+    let wall = read.native_geometries("lod2MultiSurface")[0]
+        .clone()
+        .expect("a wall");
+    assert_eq!(
+        wall.first_vertex().expect("a vertex")[..2],
+        [6427300.0, 5808400.0]
+    );
+    let metadata = read
+        .field("lod2MultiSurface")
+        .metadata()
+        .get("ARROW:extension:metadata")
+        .cloned()
+        .unwrap_or_default();
+    assert!(metadata.contains("2177"), "{metadata}");
 }
 
 // ---- generic attributes ------------------------------------------------------
