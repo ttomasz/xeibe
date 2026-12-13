@@ -17,7 +17,12 @@ Small samples committed to the repository.
   (Montréal) have no srsName and therefore no `axis_order`. Extraction can `trim`
   long child lists (a TIN's `trianglePatches`), and CityModel-level appearances are
   pruned to the texture targets inside the kept features; both are recorded as
-  modifications in the BOM.
+  modifications in the BOM. Samples with `group = "indoorgml"` are listed under
+  `"indoorgml"`: three IndoorGML excerpts of STEMLab's sample data (MIT, see
+  `LICENSE-STEMLab.txt`), in local coordinates without an srsName, so with no
+  `axis_order`. Extraction takes IndoorGML's `cellSpaceMember`, `stateMember`,
+  … as feature members, each kind under its own parent, and an `id=` rule keeps
+  named features (a door and the one whose polygon it references).
 - `samples/**` – the extracted samples; `*.gdal.txt` next to each is GDAL 3.13's
   `ogrinfo -al` output (GDAL's *interpretation*, not ground truth — see the axis-order
   check in the BOM).
@@ -133,6 +138,8 @@ the whole original document when a few sampled features can't tell the readings 
 Every file must be one of:
 1. **Hand-written or generated** for this project — project licence.
 2. **Snippets from GDAL's test suite** (MIT) — keep the notice in `LICENSE-GDAL.txt`.
+   Excerpts of STEMLab's IndoorGML sample data (MIT) likewise keep theirs in
+   `LICENSE-STEMLab.txt`.
 3. **Excerpts of openly licensed data** — listed in `BOM.md` with licence and attribution.
 
 Licences are taken from the data owner's own terms (the dataset's ISO metadata, the terms

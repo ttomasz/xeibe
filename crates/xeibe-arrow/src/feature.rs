@@ -9,6 +9,8 @@
 //! when an anchor element starts, and a list is padded with nulls to one
 //! entry per occurrence (`docs/schema-inference.md`, "Lists and alignment").
 
+use std::rc::Rc;
+
 use xeibe_core::reader::{Attributes, GmlReader, XmlEvent};
 use xeibe_core::{Dialect, Location, QName, SourceId, ns};
 use xeibe_geom::{
@@ -36,12 +38,13 @@ pub struct FeatureReader<'a> {
     source: SourceId,
 }
 
-/// Where a row's element is, for a CityGML nested type's row (a wall in a
-/// building): the city object it is in and the feature. Empty for a
-/// top-level feature.
+/// Where a row's element is, for a nested type's row (a wall in a
+/// building, a room in an IndoorGML document): the object it is in and the
+/// feature. Empty for a top-level feature.
 #[derive(Debug, Clone, Default)]
 pub struct RowContext {
-    /// The `gml:id` and local name of the nearest city object around it.
+    /// The `gml:id` and local name of the nearest parent object around it
+    /// ([`xeibe_core::nested::is_parent_type`]).
     pub parent_id: Option<String>,
     pub parent_type: Option<String>,
     /// The `gml:id` of the feature (the top-level element) around it.
@@ -49,6 +52,10 @@ pub struct RowContext {
     /// What the feature's `boundedBy` hands down, instead of the
     /// collection's.
     pub inherited: Option<ParseContext>,
+    /// The ids of the feature around it: references are followed anywhere
+    /// in the feature (an IndoorGML room's solid into its boundaries'
+    /// polygons), and the index is built once for all its nested rows.
+    pub refs: Option<Rc<FeatureRefs>>,
 }
 
 /// What became of one feature.
@@ -80,7 +87,7 @@ struct RowState {
     /// Scratch space for attribute targets.
     targets: Vec<Target>,
     /// The feature's ids, for geometry members given by reference.
-    refs: FeatureRefs,
+    refs: Rc<FeatureRefs>,
 }
 
 /// An element whose start tag was read.
@@ -172,7 +179,10 @@ impl<'a> FeatureReader<'a> {
             location,
             warnings: Vec::new(),
             targets: Vec::new(),
-            refs: FeatureRefs::new(reader),
+            refs: context
+                .refs
+                .clone()
+                .unwrap_or_else(|| Rc::new(FeatureRefs::new(reader))),
         };
         let nodes = [&routes.root];
         let nil = {

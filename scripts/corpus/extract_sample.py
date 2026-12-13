@@ -12,7 +12,9 @@
 Streams SRC (optionally an entry inside a zip) and keeps:
   * the root element with all its attributes and namespace declarations,
   * the chain of container elements down to the feature members
-    (e.g. NAS: AX_Bestandsdatenauszug/enthaelt/wfs:FeatureCollection),
+    (e.g. NAS: AX_Bestandsdatenauszug/enthaelt/wfs:FeatureCollection; IndoorGML:
+    IndoorFeatures/primalSpaceFeatures/PrimalSpaceFeatures, whose cellSpaceMember,
+    stateMember, ... are taken as feature members, each kind under its own parent),
   * non-member siblings along that chain (e.g. gml:boundedBy, NAS metadata),
   * the features selected by the rules, in document order.
 
@@ -20,6 +22,7 @@ Rules (each keeps up to `count` features; a feature is kept if any rule with
 quota left matches it):
   contains=Name1,Name2   feature contains an element with one of these local names
   layer=LocalName        feature element local name
+  id=Id1,Id2             feature gml:id is one of these (e.g. a feature and the one it references)
   per_layer=N            N features for every feature type encountered
   max_bytes=N            feature serialized in at most N bytes (skip huge ones)
   count=N                quota (default 1)
@@ -64,12 +67,25 @@ def is_member_container(el) -> str | None:
     # http://www.opengis.net/citygml/{1.0,2.0,3.0}; some producers misspell it)
     if n.startswith("http://www.opengis.net/citygml") and local(el.tag) == "cityObjectMember":
         return "one"
+    # IndoorGML 1.0-1.1: the document is one feature (IndoorFeatures); its rooms,
+    # boundaries, nodes and edges are in these members, several levels down.
+    if n.startswith("http://www.opengis.net/indoorgml") and local(el.tag) in INDOORGML_MEMBERS:
+        return "one"
     return None
+
+
+INDOORGML_MEMBERS = {"cellSpaceMember", "cellSpaceBoundaryMember", "stateMember", "transitionMember",
+                     "interLayerConnectionMember"}
+
+
+def gml_id(el) -> str | None:
+    return el.get("{http://www.opengis.net/gml/3.2}id") or el.get("{http://www.opengis.net/gml}id")
 
 
 class Rule:
     def __init__(self, spec: str):
         self.contains, self.layer, self.per_layer, self.count, self.max_bytes = None, None, None, 1, None
+        self.ids = None
         for part in filter(None, spec.split(";")):
             k, _, v = part.partition("=")
             k = k.strip()
@@ -77,6 +93,9 @@ class Rule:
                 self.contains = set(v.split(","))
             elif k == "layer":
                 self.layer = v
+            elif k == "id":
+                self.ids = set(v.split(","))
+                self.count = len(self.ids)
             elif k == "per_layer":
                 self.per_layer = int(v)
             elif k == "count":
@@ -91,6 +110,8 @@ class Rule:
     def wants(self, feature) -> bool:
         name = local(feature.tag)
         if self.layer and name != self.layer:
+            return False
+        if self.ids is not None and gml_id(feature) not in self.ids:
             return False
         if self.per_layer is not None:
             return self.taken_per_layer.get(name, 0) < self.per_layer and self._contains_ok(feature)
@@ -185,8 +206,10 @@ def extract(fh, rules: list[Rule], max_bytes: int = 0, trim: dict[str, int] | No
     Each feature is inspected when it ends, then removed from the tree.
     """
     info = {"features_seen": 0, "features_kept": 0, "layers_seen": {}, "encoding": None, "changes": []}
-    insert_at = None          # (member parent element, child index) of the first member container
-    selected = []             # (kind, container element (one) or None (many), feature copy)
+    # (member parent element, child index of its first member container); one per parent:
+    # IndoorGML's members sit under several (PrimalSpaceFeatures, nodes, edges, ...)
+    inserts = []
+    selected = []             # (member parent, kind, container element (one) or None (many), feature copy)
     fh = _Head(fh)
     ctx = etree.iterparse(fh, events=("start", "end"), huge_tree=True, resolve_entities=False,
                           no_network=True, load_dtd=False)
@@ -195,9 +218,10 @@ def extract(fh, rules: list[Rule], max_bytes: int = 0, trim: dict[str, int] | No
         if event == "start":
             if root is None:
                 root = el
-            if insert_at is None and is_member_container(el):
+            if is_member_container(el):
                 parent = el.getparent()
-                insert_at = (parent, parent.index(el))
+                if not any(p is parent for p, _ in inserts):
+                    inserts.append((parent, parent.index(el)))
             continue
         parent = el.getparent()
         kind = is_member_container(parent) if parent is not None else None
@@ -213,7 +237,7 @@ def extract(fh, rules: list[Rule], max_bytes: int = 0, trim: dict[str, int] | No
                 feature = copy.deepcopy(el)
                 if trim:
                     trim_children(feature, trim, info["changes"])
-                selected.append((kind, container, feature))
+                selected.append((parent.getparent(), kind, container, feature))
                 info["features_kept"] += 1
             # Safe pattern for iterparse: clear the finished element, delete only
             # *previous* siblings (the parser may still attach text to this one).
@@ -238,23 +262,26 @@ def extract(fh, rules: list[Rule], max_bytes: int = 0, trim: dict[str, int] | No
     # the scan stops before the end of the document (with lxml 6).
     declared = re.match(rb'<\?xml[^>]*?encoding\s*=\s*["\']([^"\']+)', fh.head.lstrip(b"\xef\xbb\xbf"))
     info["encoding"] = declared.group(1).decode("ascii") if declared else root.getroottree().docinfo.encoding
-    member_parent, index = insert_at
-    for child in list(member_parent):
-        kind = is_member_container(child)
-        if kind == "one":
-            member_parent.remove(child)
-        elif kind == "many":
-            for feature in list(child):
-                child.remove(feature)
-    for kind, container, feature in selected:
-        if kind == "one":
-            container.append(feature)
-            member_parent.insert(index, container)
-            index += 1
-        else:
-            container.append(feature)
+    for member_parent, index in inserts:
+        for child in list(member_parent):
+            kind = is_member_container(child)
+            if kind == "one":
+                member_parent.remove(child)
+            elif kind == "many":
+                for feature in list(child):
+                    child.remove(feature)
+        for parent, kind, container, feature in selected:
+            if parent is not member_parent:
+                continue
+            if kind == "one":
+                container.append(feature)
+                member_parent.insert(index, container)
+                index += 1
+            else:
+                container.append(feature)
+    member_parent = inserts[0][0]
 
-    prune_appearances(root, [f for _, _, f in selected], info["changes"])
+    prune_appearances(root, [f for _, _, _, f in selected], info["changes"])
 
     # fix counts on the collection(s) and drop server paging links
     kept = info["features_kept"]

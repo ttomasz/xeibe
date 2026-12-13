@@ -82,7 +82,8 @@ pub struct SplitterOptions {
     ///
     /// The root counts as a feature when it is not a known collection and no
     /// member element turns up inside it. Until one does, the document is
-    /// held in memory.
+    /// held in memory. An IndoorGML root (`IndoorFeatures`) is one without
+    /// this option.
     pub allow_single_feature_root: bool,
     /// Only these feature types enter chunks; others are skipped unparsed.
     /// Set by every read (one layer); `None` for scans. An entry without a
@@ -524,7 +525,10 @@ impl<R: Read> FeatureSplitter<R> {
         if members || collection {
             self.saw_container = true;
             self.root_candidate = None;
-        } else if is_root && self.options.allow_single_feature_root {
+        } else if is_root
+            && (self.options.allow_single_feature_root || crate::indoorgml::is_root_feature(&name))
+        {
+            // An IndoorGML document is its one feature, whatever the option.
             self.root_candidate = Some(start);
         }
         if let Some(parent) = self.stack.last_mut() {

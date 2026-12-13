@@ -8,6 +8,7 @@ mod citygml_samples;
 mod geometry;
 mod gmlsf;
 mod hint;
+mod indoorgml;
 mod lists;
 mod mismatch;
 mod properties;

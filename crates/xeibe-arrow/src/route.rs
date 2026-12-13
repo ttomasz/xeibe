@@ -233,7 +233,7 @@ pub struct RouteTree {
     pub anchors: usize,
     /// Names of the geometry and box columns, by axis-resolver index.
     pub geometry_columns: Vec<String>,
-    /// A CityGML nested type's columns that say where its element is
+    /// A nested type's columns that say where its element is
     /// (`RouteValue::ParentId`, …): filled from the walk, not from a path.
     pub context: Vec<Target>,
 }

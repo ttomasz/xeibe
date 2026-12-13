@@ -320,9 +320,9 @@ def main() -> None:
     for s in spec.get("static", []):
         f = DATA / s["file"]
         statics.append({**s, "sha256": sha256(f), "bytes": f.stat().st_size})
-    # Samples with a `group` (e.g. "citygml", which xeibe does not read yet) are listed
-    # under that key instead of "samples", so the suites that run over every sample
-    # only see what they are meant to handle.
+    # Samples with a `group` ("citygml", "indoorgml") are listed under that key instead
+    # of "samples", so the suites that run over every sample only see what they are
+    # meant to handle; each group has its own tests.
     manifest = {"samples": [r for r in samples if not r.get("group")]}
     for rec in samples:
         if rec.get("group"):

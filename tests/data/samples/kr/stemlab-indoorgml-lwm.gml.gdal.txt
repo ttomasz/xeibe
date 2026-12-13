@@ -1,0 +1,84 @@
+Metadata:
+  DESCRIPTION=Section=Shopping:Floor=1
+  NAME=IFs
+
+Layer name: CellSpace
+Geometry: 3D PolyhedralSurface
+Feature Count: 2
+Extent: (-59.920000, 12.575000) - (59.230000, 15.325030)
+Layer SRS WKT:
+(unknown)
+Geometry Column = Geometry3D
+gml_id: String (0.0) NOT NULL
+description: String (24.0)
+name: String (5.0)
+boundedBy: String (0.0)
+OGRFeature(CellSpace):1642
+  gml_id (String) = C1642
+  description (String) = Section=Shopping:Floor=1
+  name (String) = C1642
+  boundedBy (String) = (null)
+  POLYHEDRALSURFACE Z (((59.23 12.65 3,59.23 15.32503 3,57.98 15.32503 3,57.98 12.65 3,59.23 12.65 3)),((59.23 12.65 0,59.23 15.32503 0,59.23 15.32503 3,59.23 12.65 3,59.23 12.65 0)),((59.23 15.32503 0,57.98 15.32503 0,57.98 15.32503 3,59.23 15.32503 3,59.23 15.32503 0)),((57.98 15.32503 0,57.98 12.65 0,57.98 12.65 3,57.98 15.32503 3,57.98 15.32503 0)),((57.98 12.65 0,59.23 12.65 0,59.23 12.65 3,57.98 12.65 3,57.98 12.65 0)),((59.23 12.65 0,57.98 12.65 0,57.98 15.32503 0,59.23 15.32503 0,59.23 12.65 0)))
+
+OGRFeature(CellSpace):1645
+  gml_id (String) = C1645
+  description (String) = Section=Shopping:Floor=1
+  name (String) = C1645
+  boundedBy (String) = (null)
+  POLYHEDRALSURFACE Z (((-58.92 12.575 3,-58.92 15.325 3,-59.92 15.325 3,-59.92 12.575 3,-58.92 12.575 3)),((-58.92 12.575 0,-58.92 15.325 0,-58.92 15.325 3,-58.92 12.575 3,-58.92 12.575 0)),((-58.92 15.325 0,-59.92 15.325 0,-59.92 15.325 3,-58.92 15.325 3,-58.92 15.325 0)),((-59.92 15.325 0,-59.92 12.575 0,-59.92 12.575 3,-59.92 15.325 3,-59.92 15.325 0)),((-59.92 12.575 0,-58.92 12.575 0,-58.92 12.575 3,-59.92 12.575 3,-59.92 12.575 0)),((-58.92 12.575 0,-59.92 12.575 0,-59.92 15.325 0,-58.92 15.325 0,-58.92 12.575 0)))
+
+
+Layer name: CellSpaceBoundary
+Geometry: 3D Polygon
+Feature Count: 2
+Extent: (-204.958900, -9.280650) - (-203.265260, -8.153880)
+Layer SRS WKT:
+(unknown)
+gml_id: String (0.0) NOT NULL
+description: String (34.0)
+name: String (7.0)
+boundedBy: String (0.0)
+OGRFeature(CellSpaceBoundary):4858
+  gml_id (String) = CB4858
+  description (String) = Usage=Door:Section=Avenuel:Floor=1
+  name (String) = CB4858
+  boundedBy (String) = (null)
+  POLYGON Z ((-204.9589 -8.15388 0,-203.26526 -9.28065 0,-203.26526 -9.28065 2,-204.9589 -8.15388 2,-204.9589 -8.15388 0))
+
+OGRFeature(CellSpaceBoundary):40481
+  gml_id (String) = CB40481
+  description (String) = Section=Avenuel:Floor=1
+  name (String) = CB40481
+  boundedBy (String) = (null)
+
+
+Layer name: SpaceLayer
+Geometry: 3D Line String
+Feature Count: 1
+Extent: (-220.921550, -92.868470) - (-220.844390, -90.289060)
+Layer SRS WKT:
+(unknown)
+Geometry Column = geometry
+gml_id: String (0.0) NOT NULL
+name: String (3.0)
+boundedBy: String (0.0)
+nodes|name: String (2.0)
+description: StringList (0.0)
+nodes|stateMember|State|name: StringList (0.0)
+edges|name: String (2.0)
+edges|transitionMember|Transition|description: StringList (0.0)
+edges|transitionMember|Transition|name: StringList (0.0)
+weight: RealList (0.0)
+OGRFeature(SpaceLayer):2
+  gml_id (String) = IS2
+  name (String) = IS2
+  boundedBy (String) = (null)
+  nodes|name (String) = N2
+  description (StringList) = (2:Section=Avenuel:Floor=1,Section=Avenuel:Floor=1)
+  nodes|stateMember|State|name (StringList) = (2:R3733,R3734)
+  edges|name (String) = E2
+  edges|transitionMember|Transition|description (StringList) = (2:Section=Avenuel:Floor=1,Section=Avenuel:Floor=1)
+  edges|transitionMember|Transition|name (StringList) = (2:T575,T576)
+  weight (RealList) = (2:1,1)
+  LINESTRING Z (-220.92155 -92.86847 0,-220.84439 -90.28906 0)
+

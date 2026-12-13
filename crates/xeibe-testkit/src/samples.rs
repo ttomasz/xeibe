@@ -67,6 +67,22 @@ struct Manifest {
     /// The two Montréal ones have no srsName, so no verified axis order.
     #[serde(default)]
     citygml: Vec<serde_json::Value>,
+    /// IndoorGML samples (group `indoorgml`): local coordinates without an
+    /// srsName, so no axis order to verify.
+    #[serde(default)]
+    indoorgml: Vec<GroupSample>,
+}
+
+/// A sample of a group without a verified axis order (IndoorGML's, in a
+/// building's local coordinates).
+#[derive(Debug, Clone, Deserialize)]
+pub struct GroupSample {
+    pub name: String,
+    /// Path relative to `tests/data`.
+    pub file: String,
+    /// What this sample is here for.
+    #[serde(default)]
+    pub covers: Vec<String>,
 }
 
 impl Sample {
@@ -121,6 +137,21 @@ pub fn citygml_samples() -> Vec<Sample> {
         .filter(|sample| sample.get("axis_order").is_some())
         .map(|sample| serde_json::from_value(sample).expect("a CityGML sample entry"))
         .collect()
+}
+
+/// The IndoorGML samples (group `indoorgml`).
+pub fn indoorgml_samples() -> Vec<GroupSample> {
+    let text = crate::read_data_str("samples.json");
+    let manifest: Manifest = serde_json::from_str(&text).expect("samples.json parses");
+    manifest.indoorgml
+}
+
+/// One IndoorGML sample by name; panics if it is not in the manifest.
+pub fn indoorgml_sample(name: &str) -> GroupSample {
+    indoorgml_samples()
+        .into_iter()
+        .find(|s| s.name == name)
+        .unwrap_or_else(|| panic!("no IndoorGML sample named {name:?} in samples.json"))
 }
 
 /// One sample by name; panics if it is not in the manifest.

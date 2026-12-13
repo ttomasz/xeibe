@@ -459,6 +459,27 @@ fn a_feature_as_the_document_root_is_a_one_feature_dataset() {
 }
 
 #[test]
+fn an_indoorgml_root_is_the_one_feature_without_the_option() {
+    // IndoorGML has no collection: `IndoorFeatures` is the feature, its
+    // rooms and nodes are inside it (`docs/schema-inference.md`, "Nested
+    // types").
+    for core in ns::INDOORGML_CORE {
+        let document = format!(
+            r#"<core:IndoorFeatures xmlns:core="{core}" xmlns:gml="http://www.opengis.net/gml/3.2" gml:id="IF1">
+<core:primalSpaceFeatures><core:PrimalSpaceFeatures gml:id="PS1">
+<core:cellSpaceMember><core:CellSpace gml:id="C1"/></core:cellSpaceMember>
+</core:PrimalSpaceFeatures></core:primalSpaceFeatures></core:IndoorFeatures>"#
+        );
+        let chunks = split(&document, one_feature_per_chunk());
+        assert_eq!(feature_names(&chunks), ["IndoorFeatures"], "{core}");
+    }
+    // Any other feature as the root still needs the option.
+    let document = gml::single_feature_document("Parcel", "p1", "<app:area>1</app:area>");
+    let error = try_split(&document, one_feature_per_chunk()).expect_err("no features");
+    assert!(matches!(error, Error::NoFeatures(_)), "got {error:?}");
+}
+
+#[test]
 fn a_document_without_features_is_an_error() {
     // e.g. ISO metadata in a zip member (`docs/architecture.md`, "Zip archives").
     let document = concat!(

@@ -62,9 +62,9 @@ pub struct LayerObservation {
     /// Union of geometry bboxes (as written), for layer listings. Built from
     /// the first position of each geometry, which is what the scan reads.
     pub extent: Option<[f64; 4]>,
-    /// A CityGML nested type's layer: the types of the city objects its
-    /// elements are in (the nearest one), with counts. Empty for top-level
-    /// features.
+    /// A nested type's layer (a CityGML wall, an IndoorGML room): the types
+    /// of the objects its elements are in (the nearest one), with counts.
+    /// Empty for top-level features.
     #[serde(default)]
     pub nested_in: IndexMap<QName, u64>,
 }
@@ -112,8 +112,9 @@ impl DatasetObservation {
         Ok(first)
     }
 
-    /// Add a layer for each CityGML nested type (a wall, a window, a
-    /// building part; [`xeibe_core::citygml::is_nested_type`]) found inside
+    /// Add a layer for each nested type (a CityGML wall, window or
+    /// building part, an IndoorGML room or node;
+    /// [`xeibe_core::nested::is_nested_type`]) found inside
     /// the features, made of the subtrees of its elements, wherever they are
     /// (`docs/schema-inference.md`, "CityGML nested features"). A nested
     /// type that is also a top-level feature adds to that layer. Runs once,
@@ -186,7 +187,7 @@ impl Merge for LayerObservation {
     }
 }
 
-/// The nested types below `node`, which is in a city object of type
+/// The nested types below `node`, which is in an object of type
 /// `parent`, into `found`.
 fn collect_nested(
     node: &ElementNode,
@@ -194,7 +195,7 @@ fn collect_nested(
     found: &mut IndexMap<QName, LayerObservation>,
 ) {
     for (name, child) in &node.children {
-        if !xeibe_core::citygml::is_nested_type(name) {
+        if !xeibe_core::nested::is_nested_type(name) {
             collect_nested(child, parent, found);
             continue;
         }

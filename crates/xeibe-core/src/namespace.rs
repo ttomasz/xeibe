@@ -56,6 +56,19 @@ pub mod ns {
         "http://www.opengis.net/citygml/generics/2.0",
         "http://www.opengis.net/citygml/generics/3.0",
     ];
+    /// IndoorGML's core module: 1.0.0, 1.0.1–1.0.3, 1.1 (the 1.0.0 schemas
+    /// had another URI pattern, which 1.0.1 changed).
+    pub const INDOORGML_CORE: [&str; 3] = [
+        "http://www.opengis.net/indoorgml/core/1.0",
+        "http://www.opengis.net/indoorgml/1.0/core",
+        "http://www.opengis.net/indoorgml/1.1/core",
+    ];
+    /// IndoorGML's navigation module, the same versions.
+    pub const INDOORGML_NAVIGATION: [&str; 3] = [
+        "http://www.opengis.net/indoorgml/navigation/1.0",
+        "http://www.opengis.net/indoorgml/1.0/navigation",
+        "http://www.opengis.net/indoorgml/1.1/navigation",
+    ];
     /// Presence on the root element marks FME-produced GML (axis-order quirk).
     pub const FME: &str = "http://www.safe.com/gml/fme";
 }

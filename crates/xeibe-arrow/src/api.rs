@@ -69,8 +69,9 @@ pub fn read(
     let options = &options.effective();
     let mut selector = LayerSelector::parse(layer);
     let mut splitter = options.splitter.clone();
-    // A CityGML nested type (a wall) is inside features of other types.
-    let nested = xeibe_core::citygml::is_nested_type(&selector.filter());
+    // A nested type (a CityGML wall, an IndoorGML room) is inside features
+    // of other types.
+    let nested = xeibe_core::nested::is_nested_type(&selector.filter());
     splitter.layers = (!nested).then(|| vec![selector.filter()]);
     let contexts: SharedContexts = Arc::default();
     let stream = ChunkStream::new(sources.into(), splitter, contexts.clone());
@@ -643,8 +644,9 @@ pub struct LayerInfo {
     pub geometry_columns: Vec<String>,
     pub crs: Vec<String>,
     pub extent: Option<[f64; 4]>,
-    /// A CityGML nested type (a wall): the types of the city objects its
-    /// elements are in, with counts. Empty for top-level features.
+    /// A nested type (a CityGML wall, an IndoorGML room): the types of the
+    /// objects its elements are in, with counts. Empty for top-level
+    /// features.
     pub nested_in: Vec<(QName, u64)>,
 }
 

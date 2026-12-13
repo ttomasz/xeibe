@@ -11,6 +11,7 @@
 
 use std::collections::VecDeque;
 use std::io::Read;
+use std::rc::Rc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -26,7 +27,7 @@ use xeibe_core::{
     FeatureChunk, FeatureSplitter, Location, NamespaceContext, QName, SourceId, Sources, ns,
 };
 use xeibe_geom::options::GeometryOptions;
-use xeibe_geom::{GeometryParser, ParseContext};
+use xeibe_geom::{FeatureRefs, GeometryParser, ParseContext};
 
 use crate::axis::{AxisDecisions, SharedContexts};
 use crate::builders::LayerBatchBuilder;
@@ -63,8 +64,9 @@ pub struct ReadPlan {
     /// The sources' implicit geometry templates, when a column places them
     /// ([`crate::implicit`]).
     pub(crate) templates: Option<Arc<Templates>>,
-    /// The layer is a CityGML nested type: its rows are its elements in
-    /// every feature, at any depth (`xeibe_core::citygml::is_nested_type`).
+    /// The layer is a nested type (a CityGML wall, an IndoorGML room): its
+    /// rows are its elements in every feature, at any depth
+    /// (`xeibe_core::nested::is_nested_type`).
     pub nested: bool,
 }
 
@@ -553,6 +555,7 @@ impl ChunkRows<'_> {
                     let mut walk = Walk {
                         feature_id: id,
                         inherited: None,
+                        refs: Rc::new(FeatureRefs::new(&reader)),
                         seq,
                     };
                     self.walk(&mut reader, &mut open, &mut walk)?;
@@ -586,6 +589,7 @@ impl ChunkRows<'_> {
                             parent_type: parent.map(|(_, local)| local.clone()),
                             feature_id: walk.feature_id.clone(),
                             inherited: walk.inherited.clone(),
+                            refs: Some(walk.refs.clone()),
                         };
                         let start = reader.origin_position(reader.last_start_position());
                         self.row(reader, id.clone(), walk.seq, &context)?;
@@ -618,10 +622,10 @@ impl ChunkRows<'_> {
                         reader.skip_element()?;
                         continue;
                     }
-                    let city_object = xeibe_core::citygml::is_city_object(&name)
+                    let parent = xeibe_core::nested::is_parent_type(&name)
                         .then(|| (gml_id(&attrs), name.local.to_string()));
                     drop(attrs);
-                    open.push(city_object);
+                    open.push(parent);
                 }
                 XmlEvent::End { .. } => {
                     open.pop();
@@ -702,6 +706,8 @@ struct Walk {
     feature_id: Option<String>,
     /// What its `boundedBy` hands down.
     inherited: Option<ParseContext>,
+    /// Its ids, for references from its nested elements.
+    refs: Rc<FeatureRefs>,
     seq: u64,
 }
 

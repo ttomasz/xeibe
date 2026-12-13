@@ -4078,6 +4078,190 @@
    }
   }
  ],
+ "indoorgml": [
+  {
+   "name": "kr-stemlab-indoorgml-navigation",
+   "group": "indoorgml",
+   "file": "samples/kr/stemlab-indoorgml-201-navigation.gml",
+   "source": "example_data/downloads/github.com/STEMLab_indoorgml-dev/201-2019-05-24-corrected.gml",
+   "covers": [
+    "IndoorGML 1.0.3 with the core: and navi: prefixes, the root IndoorFeatures being the one feature",
+    "navi:GeneralSpace and navi:TransitionSpace (substitutes of CellSpace) with navi:class/function/usage",
+    "cellSpaceGeometry/Geometry3D (a property with a capitalised name) holding a gml:Solid",
+    "CellSpaceBoundary with geometry3D Polygon, State (Point) and Transition (LineString) in a SpaceLayer",
+    "duality, connects and partialboundedBy as xlink:href to other features of the document",
+    "gml:pos with no srsName and no srsDimension (3D from the count of values)"
+   ],
+   "publisher": "STEMLab (Pusan National University)",
+   "dataset": "IndoorGML sample data, 201-2019-05-24-corrected.gml (navigation module 1.0.3)",
+   "dataset_url": "https://github.com/STEMLab/indoorgml-dev/tree/9862a3a57c0a8b0d8bdf6b9322db5c68cab90b3b/sample-data",
+   "licence": "mit-stemlab",
+   "licence_evidence": "LICENSE in the repository (MIT, Copyright (c) 2018 STEMLab); the repository is the sample data that http://indoorgml.net/resources/ links",
+   "attribution": "Copyright (c) 2018 STEMLab, MIT License; excerpt of 201-2019-05-24-corrected.gml",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "layer=GeneralSpace;max_bytes=8300;count=1",
+     "layer=TransitionSpace;max_bytes=8300;count=1",
+     "layer=CellSpaceBoundary;count=2",
+     "layer=State;count=2",
+     "layer=Transition;count=2"
+    ],
+    "features_kept": 8,
+    "features_scanned": 354,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 8 of 354 features scanned"
+    ],
+    "original_encoding": null
+   },
+   "provenance": {
+    "download_url": "https://raw.githubusercontent.com/STEMLab/indoorgml-dev/9862a3a57c0a8b0d8bdf6b9322db5c68cab90b3b/sample-data/201-2019-05-24-corrected.gml",
+    "retrieved": "2026-12-13T20:58:46",
+    "portal": "github.com"
+   },
+   "sha256": "65eb84a8ad223abf1eb6abb5f6b7221ddd1c071ce4c84800b68f0abf022eace4",
+   "bytes": 25823,
+   "validation": {
+    "status": "valid",
+    "validator": "xmllint (libxml2)"
+   },
+   "gdal": {
+    "file": "samples/kr/stemlab-indoorgml-201-navigation.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 4,
+    "feature_counts": [
+     1,
+     1,
+     2,
+     1
+    ],
+    "stderr": []
+   },
+   "axis": null
+  },
+  {
+   "name": "kr-stemlab-indoorgml-lotte-world-mall",
+   "group": "indoorgml",
+   "file": "samples/kr/stemlab-indoorgml-lwm.gml",
+   "source": "example_data/downloads/github.com/STEMLab_indoorgml-dev/SAMPLE_DATA_LWM_3D_1.0.3.gml",
+   "covers": [
+    "IndoorGML 1.0.3 in the default namespace (no core: prefix)",
+    "a CellSpaceBoundary whose geometry is an OrientableSurface (orientation=\"-\") whose baseSurface is xlink:href to another boundary's Polygon (CB40481 to CB4858's POLY5092): a reference between two nested features of the one feature",
+    "CellSpace solids, State and Transition from a large real building (Lotte World Mall, 47 MB, 18,137 nested features)"
+   ],
+   "publisher": "STEMLab (Pusan National University)",
+   "dataset": "IndoorGML sample data, SAMPLE_DATA_LWM_3D_1.0.3.gml (Lotte World Mall)",
+   "dataset_url": "https://github.com/STEMLab/indoorgml-dev/tree/9862a3a57c0a8b0d8bdf6b9322db5c68cab90b3b/sample-data",
+   "licence": "mit-stemlab",
+   "licence_evidence": "LICENSE in the repository (MIT, Copyright (c) 2018 STEMLab); the repository is the sample data that http://indoorgml.net/resources/ links",
+   "attribution": "Copyright (c) 2018 STEMLab, MIT License; excerpt of SAMPLE_DATA_LWM_3D_1.0.3.gml",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "id=CB4858,CB40481",
+     "layer=CellSpace;max_bytes=7000;count=2",
+     "layer=State;count=2",
+     "layer=Transition;count=2"
+    ],
+    "features_kept": 8,
+    "features_scanned": 12779,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 8 of 12779 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://raw.githubusercontent.com/STEMLab/indoorgml-dev/9862a3a57c0a8b0d8bdf6b9322db5c68cab90b3b/sample-data/SAMPLE_DATA_LWM_3D_1.0.3.gml",
+    "retrieved": "2026-12-13T20:58:49",
+    "portal": "github.com"
+   },
+   "sha256": "5718c820a0911365706afa1e415ab6c75f1b845fcae5e4e4b4c8b37d290707b8",
+   "bytes": 20462,
+   "validation": {
+    "status": "schema unavailable",
+    "messages": [
+     "warning: failed to load external entity \"file://tests/data/samples/kr/indoorgmlcore.xsd\"",
+     "/tmp/tmpux0se465.xsd:3: element import: Schemas parser warning : Element '{http://www.w3.org/2001/XMLSchema}import': Failed to locate a schema at location 'file://tests/data/samples/kr/indoorgmlcore.xsd'. Skipping the import.",
+     "ERROR 3: Cannot resolve samples/kr/indoorgmlcore.xsd"
+    ]
+   },
+   "gdal": {
+    "file": "samples/kr/stemlab-indoorgml-lwm.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 3,
+    "feature_counts": [
+     2,
+     2,
+     1
+    ],
+    "stderr": []
+   },
+   "axis": null
+  },
+  {
+   "name": "kr-stemlab-indoorgml-fjk-haus",
+   "group": "indoorgml",
+   "file": "samples/kr/stemlab-indoorgml-fjk-haus.gml",
+   "source": "example_data/downloads/github.com/STEMLab_indoorgml-dev/FJK-Haus_IndoorGML_withEXR-corrected_1_0_3.gml",
+   "covers": [
+    "IndoorGML 1.0.3, KIT's FZK-Haus as rooms in the default namespace",
+    "CellSpace with externalReference (informationSystem, externalObject/name) to its CityGML room",
+    "a single SpaceLayer of States and Transitions, no CellSpaceBoundary"
+   ],
+   "publisher": "STEMLab (Pusan National University), from KIT's FZK-Haus",
+   "dataset": "IndoorGML sample data, FJK-Haus_IndoorGML_withEXR-corrected_1_0_3.gml",
+   "dataset_url": "https://github.com/STEMLab/indoorgml-dev/tree/9862a3a57c0a8b0d8bdf6b9322db5c68cab90b3b/sample-data",
+   "licence": "mit-stemlab",
+   "licence_evidence": "LICENSE in the repository (MIT, Copyright (c) 2018 STEMLab); the repository is the sample data that http://indoorgml.net/resources/ links",
+   "attribution": "Copyright (c) 2018 STEMLab, MIT License; excerpt of FJK-Haus_IndoorGML_withEXR-corrected_1_0_3.gml",
+   "companions": [],
+   "extraction": {
+    "rules": [
+     "layer=CellSpace;max_bytes=9000;count=1",
+     "layer=State;count=2",
+     "layer=Transition;count=1"
+    ],
+    "features_kept": 4,
+    "features_scanned": 29,
+    "changes": [
+     "stopped scanning once all rules were satisfied (rest of document dropped)",
+     "kept 4 of 29 features scanned"
+    ],
+    "original_encoding": "UTF-8"
+   },
+   "provenance": {
+    "download_url": "https://raw.githubusercontent.com/STEMLab/indoorgml-dev/9862a3a57c0a8b0d8bdf6b9322db5c68cab90b3b/sample-data/FJK-Haus_IndoorGML_withEXR-corrected_1_0_3.gml",
+    "retrieved": "2026-12-13T20:58:46",
+    "portal": "github.com"
+   },
+   "sha256": "13c72b041bc5880837100c72d106ba802b1174a211f6cad571384111a09041c5",
+   "bytes": 11589,
+   "validation": {
+    "status": "schema unavailable",
+    "messages": [
+     "warning: failed to load external entity \"file://tests/data/samples/kr/indoorgmlcore.xsd\"",
+     "/tmp/tmpiah0esk4.xsd:3: element import: Schemas parser warning : Element '{http://www.w3.org/2001/XMLSchema}import': Failed to locate a schema at location 'file://tests/data/samples/kr/indoorgmlcore.xsd'. Skipping the import.",
+     "ERROR 3: Cannot resolve samples/kr/indoorgmlcore.xsd"
+    ]
+   },
+   "gdal": {
+    "file": "samples/kr/stemlab-indoorgml-fjk-haus.gml.gdal.txt",
+    "driver": "GML",
+    "exit_code": 0,
+    "layers": 2,
+    "feature_counts": [
+     1,
+     1
+    ],
+    "stderr": []
+   },
+   "axis": null
+  }
+ ],
  "static": [
   {
    "name": "gdal-gml-geometry-cases",
@@ -4141,6 +4325,10 @@
   "sitg-open": {
    "name": "SITG – conditions générales d'utilisation des données et produits du SITG en libre accès (version of 19 May 2026; level A open data; source and modifications must be stated, § 5.3)",
    "url": "https://opendata.swiss/en/terms-of-use#terms_open"
+  },
+  "mit-stemlab": {
+   "name": "MIT License, Copyright (c) 2018 STEMLab – keep the notice (tests/data/LICENSE-STEMLab.txt)",
+   "url": "https://github.com/STEMLab/indoorgml-dev/blob/9862a3a57c0a8b0d8bdf6b9322db5c68cab90b3b/LICENSE"
   },
   "pzgik": {
    "name": "Public domain in effect – Polish official material (art. 4 pkt 2 ustawy o prawie autorskim), PZGiK data made available free of charge (Prawo geodezyjne i kartograficzne)",

@@ -175,13 +175,19 @@ feature** when its href names an element of the same top-level feature:
 
 - The href is `#id`, or a bare `id` (some producers leave out the `#`) that is
   a `gml:id` in the feature. The feature is everything in its member element,
-  so building parts and boundary surfaces are in it.
+  so building parts and boundary surfaces are in it. A row of a
+  [nested type](schema-inference.md#citygml-nested-city-objects) (a wall, an
+  IndoorGML room) follows references anywhere in its top-level feature, not
+  only inside its own element: an IndoorGML document is one feature, in which
+  a door's far side is an `OrientableSurface` over the near side's polygon,
+  in another boundary.
 - The element is read in place of the member, by a second reader over the same
   bytes. Orientation, the axis decision, linearization and reprojection apply
   to it as to inline geometry. It inherits the srsName and srsDimension of the
   reference, and its own srsName follows the usual rule.
 - The feature's ids are indexed on the first reference followed in it, by one
-  pass over its bytes. Features without references don't pay for it.
+  pass over its bytes. Features without references don't pay for it. The rows
+  of a nested type share their feature's index, built once.
 - References are followed inside followed geometries, up to 8 deep
   (`xeibe_geom::refs::MAX_REFERENCE_DEPTH`). A cycle, or a deeper chain, is an
   invalid geometry.

@@ -57,6 +57,10 @@ url = "https://www.citygmlwiki.org/index.php?title=KIT_CityGML_Examples"
 name = "SITG – conditions générales d'utilisation des données et produits du SITG en libre accès (version of 19 May 2026; level A open data; source and modifications must be stated, § 5.3)"
 url = "https://opendata.swiss/en/terms-of-use#terms_open"
 
+[licences.mit-stemlab]
+name = "MIT License, Copyright (c) 2018 STEMLab – keep the notice (tests/data/LICENSE-STEMLab.txt)"
+url = "https://github.com/STEMLab/indoorgml-dev/blob/9862a3a57c0a8b0d8bdf6b9322db5c68cab90b3b/LICENSE"
+
 # Polish PZGiK data (PRG, BDOT10k, EGiB, RCN, ...) are official materials, excluded from
 # copyright by art. 4 pkt 2 of the copyright act (cf. NSA II FSK 369/16: geodetic maps are
 # official materials). dane.gov.pl labels some datasets "CC BY 4.0" and asks for the PZGiK
@@ -715,6 +719,60 @@ dataset_url = "https://geodienste.bfn.de/ogc/wfs/INSPIRE_SD_DE_distribution?SERV
 licence = "geonutzv"
 licence_evidence = "GeoNutzV (§ 3: keep the source notice, add a modification notice); GetCapabilities Fees 'Die Nutzung des Dienstes ist entgeltfrei.', AccessConstraints: 'Dieser Dienst und die darin verfügbaren Daten können gemäß der Nutzungsbestimmungen für die Bereitstellung von Geodaten des Bundes genutzt werden. Quelle: Bundesamt für Naturschutz (BfN) Jahr.'"
 attribution = "Quelle: Bundesamt für Naturschutz (BfN) 2026; Daten verändert (Auszug) – Veränderungshinweis nach § 3 Nr. 2 GeoNutzV"
+
+# ---------------------------------------------------------------- IndoorGML (scripts/corpus/fetch_indoorgml.py)
+# No srsName in any of them (local building coordinates), so no axis_order.
+[[sample]]
+name = "kr-stemlab-indoorgml-navigation"
+group = "indoorgml"  # samples.json lists it under "indoorgml", not "samples"
+file = "samples/kr/stemlab-indoorgml-201-navigation.gml"
+source = "example_data/downloads/github.com/STEMLab_indoorgml-dev/201-2019-05-24-corrected.gml"
+rules = ["layer=GeneralSpace;max_bytes=8300;count=1", "layer=TransitionSpace;max_bytes=8300;count=1",
+         "layer=CellSpaceBoundary;count=2", "layer=State;count=2", "layer=Transition;count=2"]
+covers = ["IndoorGML 1.0.3 with the core: and navi: prefixes, the root IndoorFeatures being the one feature",
+          "navi:GeneralSpace and navi:TransitionSpace (substitutes of CellSpace) with navi:class/function/usage",
+          "cellSpaceGeometry/Geometry3D (a property with a capitalised name) holding a gml:Solid",
+          "CellSpaceBoundary with geometry3D Polygon, State (Point) and Transition (LineString) in a SpaceLayer",
+          "duality, connects and partialboundedBy as xlink:href to other features of the document",
+          "gml:pos with no srsName and no srsDimension (3D from the count of values)"]
+publisher = "STEMLab (Pusan National University)"
+dataset = "IndoorGML sample data, 201-2019-05-24-corrected.gml (navigation module 1.0.3)"
+dataset_url = "https://github.com/STEMLab/indoorgml-dev/tree/9862a3a57c0a8b0d8bdf6b9322db5c68cab90b3b/sample-data"
+licence = "mit-stemlab"
+licence_evidence = "LICENSE in the repository (MIT, Copyright (c) 2018 STEMLab); the repository is the sample data that http://indoorgml.net/resources/ links"
+attribution = "Copyright (c) 2018 STEMLab, MIT License; excerpt of 201-2019-05-24-corrected.gml"
+
+[[sample]]
+name = "kr-stemlab-indoorgml-lotte-world-mall"
+group = "indoorgml"
+file = "samples/kr/stemlab-indoorgml-lwm.gml"
+source = "example_data/downloads/github.com/STEMLab_indoorgml-dev/SAMPLE_DATA_LWM_3D_1.0.3.gml"
+rules = ["id=CB4858,CB40481", "layer=CellSpace;max_bytes=7000;count=2", "layer=State;count=2", "layer=Transition;count=2"]
+covers = ["IndoorGML 1.0.3 in the default namespace (no core: prefix)",
+          "a CellSpaceBoundary whose geometry is an OrientableSurface (orientation=\"-\") whose baseSurface is xlink:href to another boundary's Polygon (CB40481 to CB4858's POLY5092): a reference between two nested features of the one feature",
+          "CellSpace solids, State and Transition from a large real building (Lotte World Mall, 47 MB, 18,137 nested features)"]
+publisher = "STEMLab (Pusan National University)"
+dataset = "IndoorGML sample data, SAMPLE_DATA_LWM_3D_1.0.3.gml (Lotte World Mall)"
+dataset_url = "https://github.com/STEMLab/indoorgml-dev/tree/9862a3a57c0a8b0d8bdf6b9322db5c68cab90b3b/sample-data"
+licence = "mit-stemlab"
+licence_evidence = "LICENSE in the repository (MIT, Copyright (c) 2018 STEMLab); the repository is the sample data that http://indoorgml.net/resources/ links"
+attribution = "Copyright (c) 2018 STEMLab, MIT License; excerpt of SAMPLE_DATA_LWM_3D_1.0.3.gml"
+
+[[sample]]
+name = "kr-stemlab-indoorgml-fjk-haus"
+group = "indoorgml"
+file = "samples/kr/stemlab-indoorgml-fjk-haus.gml"
+source = "example_data/downloads/github.com/STEMLab_indoorgml-dev/FJK-Haus_IndoorGML_withEXR-corrected_1_0_3.gml"
+rules = ["layer=CellSpace;max_bytes=9000;count=1", "layer=State;count=2", "layer=Transition;count=1"]
+covers = ["IndoorGML 1.0.3, KIT's FZK-Haus as rooms in the default namespace",
+          "CellSpace with externalReference (informationSystem, externalObject/name) to its CityGML room",
+          "a single SpaceLayer of States and Transitions, no CellSpaceBoundary"]
+publisher = "STEMLab (Pusan National University), from KIT's FZK-Haus"
+dataset = "IndoorGML sample data, FJK-Haus_IndoorGML_withEXR-corrected_1_0_3.gml"
+dataset_url = "https://github.com/STEMLab/indoorgml-dev/tree/9862a3a57c0a8b0d8bdf6b9322db5c68cab90b3b/sample-data"
+licence = "mit-stemlab"
+licence_evidence = "LICENSE in the repository (MIT, Copyright (c) 2018 STEMLab); the repository is the sample data that http://indoorgml.net/resources/ links"
+attribution = "Copyright (c) 2018 STEMLab, MIT License; excerpt of FJK-Haus_IndoorGML_withEXR-corrected_1_0_3.gml"
 
 # ---------------------------------------------------------------- static (not extracted)
 [[static]]

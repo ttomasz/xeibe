@@ -128,6 +128,26 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
 - Following references within a feature is faster: the index of its ids is
   built from the start and end tags alone. A GUGiK LoD2 powiat converts
   about 15 % faster.
+- IndoorGML 1.0 and 1.1 reads. An IndoorGML document has no collection: its
+  root `IndoorFeatures` is now read as the document's one feature without
+  `allow_single_feature_root`, where before the read failed with "no
+  feature collection or feature member". Its rooms (`CellSpace` and the
+  navigation module's spaces), boundaries, nodes (`State`), edges
+  (`Transition`), space layers, inter-layer connections and routes are
+  layers of their own, as CityGML's nested city objects are, with
+  `parent.@id` (a node's `SpaceLayer`), `parent.local-name()` and
+  `feature.@id`. A room's `Geometry3D` solid is a MultiPolygon Z, its
+  `Geometry2D` a polygon. The whole document is one chunk, held in memory
+  and read on one thread: Lotte World Mall (47 MB) reads a layer in
+  0.6–0.7 s. Extension types in other namespaces that stand for a core type
+  are not layers
+  ([docs/schema-inference.md](docs/schema-inference.md#indoorgml)).
+- A row of a nested type (a CityGML wall, an IndoorGML room) follows a
+  geometry reference anywhere in its top-level feature, not only inside its
+  own element, and the rows of one feature share its id index, built once.
+  IndoorGML needs this, since a door's far side is a reference to the near
+  side's polygon in another boundary
+  ([docs/geometry.md](docs/geometry.md#geometry-by-reference)).
 - A geometry property whose name starts with a capital letter, inside
   another property, is a geometry column. It was taken for a type wrapper,
   and its geometry was dropped without a warning: IndoorGML's

@@ -555,6 +555,59 @@ On Opole's 19,336 LoD2 buildings (36 files, 262 MB), the 192,361 walls read in
 and 1.6 s); the scan and the read of the buildings take as long as before.
 GDAL's GML driver makes no layer of nested features.
 
+#### IndoorGML
+
+IndoorGML (1.0 and 1.1) is read with the same machinery. A document has no
+collection: its root, `IndoorFeatures`, is a feature, and the rooms
+(`CellSpace`), their boundaries (`CellSpaceBoundary`), the graph's nodes
+(`State`) and edges (`Transition`) are nested in it, several levels down, in
+`cellSpaceMember`, `stateMember` and so on. So:
+
+- **The root is the one feature.** An `IndoorFeatures` root in one of
+  IndoorGML's core namespaces (`…/indoorgml/core/1.0` of 1.0.0,
+  `…/indoorgml/1.0/core`, `…/indoorgml/1.1/core`) is read as the document's
+  single feature without `allow_single_feature_root`. The whole document is
+  then one chunk: held in memory and parsed on one thread, and a read of any
+  layer parses all of it. Its layer holds everything as lists. An
+  `IndoorFeatures` in a WFS `wfs:member` is an ordinary feature.
+- **Nested types** (`xeibe_core::indoorgml`): the feature types of the core
+  and navigation schemas, which are the same in 1.0 and 1.1:
+  `CellSpace`, `CellSpaceBoundary`, `State`, `Transition`, `SpaceLayer`,
+  `InterLayerConnection`, the navigation module's `GeneralSpace`,
+  `TransferSpace`, `ConnectionSpace`, `AnchorSpace`, `TransitionSpace`,
+  `NavigableSpace`, their boundaries, and `Route`, `RouteNode`,
+  `RouteSegment`. `PrimalSpaceFeatures` and `MultiLayeredGraph`, which only
+  hold the others, are no layers and no parents. Each type is its own layer,
+  as CityGML's `WallSurface` and `RoofSurface` are: the navigation module's
+  `GeneralSpace` is not in the `CellSpace` layer.
+- **Parents.** `parent.@id` is the nearest nested type around the element,
+  else the document: a node's or an edge's `SpaceLayer`, a room's or a
+  boundary's `IndoorFeatures`. The graph's links (`duality`, `connects`,
+  `partialboundedBy`, `interConnects`) are `@href` columns, which join with
+  the layers' `@id`.
+- **References.** A room's or a boundary's geometry may be a reference to a
+  polygon elsewhere in the document (Lotte World Mall's doors: the far side
+  is an `OrientableSurface` with `orientation="-"` over the near side's
+  polygon). It is followed, as the whole document is one feature
+  ([geometry.md](geometry.md#geometry-by-reference)).
+- `cellSpaceGeometry` holds a `Geometry3D` (a solid: a MultiPolygon Z of its
+  faces) or a `Geometry2D` (a surface), properties despite their capitalised
+  names (see `collapse_type_wrappers` above): two geometry columns.
+
+Not read as layers: types of other namespaces that stand for a core type,
+such as KU Central Plaza's `nonnavi:NonNavigableSpace` (a `CellSpace`),
+`PSExt:PublicSafetyDoor` (a `CellSpaceBoundary`) and
+`PSExt:PublicSafetyFirePump` (a `State`). Like a CityGML ADE's types, they
+stay in the columns of the feature they are in. A `SpaceLayer` written
+`core:spaceLayer`, against the schema (two of the seven files in the corpus),
+is no parent either: its nodes' parent is the document.
+
+Lotte World Mall (47 MB, 3,496 rooms, 4,388 boundaries, 4,893 nodes, 5,360
+edges, 2,194 faces by reference): each layer reads in 0.6–0.7 s with about
+100 MB of memory. GDAL (3.13) makes layers of the rooms and boundaries too,
+with the same geometries, but none of the nodes and edges (its `SpaceLayer`
+layer holds them), and leaves a geometry given by reference empty.
+
 ### 3.3 Types
 
 ```rust

@@ -462,8 +462,9 @@ pub struct Scan {
 impl Scan {
     /// List of dicts: name, feature_count, geometry_columns, crs, extent,
     /// nested_in. `name` is the local name, `{uri}local` in `qname`.
-    /// `nested_in`: for a CityGML nested type (a wall), the local names of
-    /// the city objects its elements are in, with counts; empty otherwise.
+    /// `nested_in`: for a nested type (a CityGML wall, an IndoorGML room),
+    /// the local names of the objects its elements are in, with counts;
+    /// empty otherwise.
     #[getter]
     fn layers<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let layers = PyList::empty(py);

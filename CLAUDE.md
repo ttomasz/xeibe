@@ -82,6 +82,7 @@ scripts/corpus/downloads.py download      # example_data/downloads/: selected GM
 scripts/corpus/fetch_gugik_3d.py inventory  # example_data/_inventory/gugik_3d.jsonl: GUGiK 3D models (CityGML) per powiat
 scripts/corpus/fetch_gugik_3d.py download   # its fixed selection into example_data/downloads/geoportal.gov.pl/
 scripts/corpus/fetch_citygml.py download    # CityGML from outside Poland (OGC/KIT examples, PLATEAU, NRW, Helsinki, Espoo WFS, …), ~370 MB
+scripts/corpus/fetch_indoorgml.py download  # IndoorGML samples (STEMLab's, val3dity's), ~51 MB
 for l in geoportal-pl eu; do              # example_data/wfs/: capabilities + small GetFeature responses
   scripts/corpus/fetch_capabilities.py example_data/wfs/endpoints-$l.txt 16
   scripts/corpus/fetch_wfs_samples.py example_data/wfs/endpoints-$l.summary.json

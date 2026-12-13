@@ -157,7 +157,7 @@ pub fn bind_schema(
             .get(meta::PATH)
             .map_or(field.name().as_str(), String::as_str);
         if let Some(value) = crate::rules::context_value(text) {
-            // Where a CityGML nested type's element is: filled by the read.
+            // Where a nested type's element is: filled by the read.
             if !matches!(
                 field.data_type(),
                 DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View
