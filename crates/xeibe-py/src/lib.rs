@@ -60,6 +60,13 @@ create_exception!(
     "CityGML appearances (appearanceMember: textures and materials) were not read."
 );
 
+create_exception!(
+    xeibe,
+    TemplateWarning,
+    PyUserWarning,
+    "A CityGML implicit geometry's template was not found or not read: its placed geometry is null."
+);
+
 /// [`error`], but an unknown layer is an [`UnknownLayerError`] and an input
 /// without features a [`NoFeaturesError`].
 fn read_error(error: xeibe_arrow::Error) -> PyErr {
@@ -224,8 +231,9 @@ struct Stream {
 }
 
 impl Stream {
-    /// Warn once about every skipped source, and every source's appearances
-    /// that weren't read. A warning filter that makes the warning an error
+    /// Warn once about every skipped source, every source's appearances
+    /// that weren't read and every implicit geometry template that wasn't
+    /// placed (once per message, not per feature). A warning filter that makes the warning an error
     /// makes it the stream's error.
     fn finish(&mut self) -> Option<Result<arrow_array::RecordBatch, arrow_schema::ArrowError>> {
         use xeibe_arrow::report::WarningKind;
@@ -240,9 +248,13 @@ impl Stream {
         };
         let skipped = messages(WarningKind::SkippedSource);
         let appearances = messages(WarningKind::SkippedAppearance);
+        let mut templates = messages(WarningKind::ImplicitTemplate);
+        let mut seen = std::collections::HashSet::new();
+        templates.retain(|message| seen.insert(message.clone()));
         let error = Python::attach(|py| {
             warn_all(&py.get_type::<SkippedSourceWarning>(), &skipped)?;
-            warn_all(&py.get_type::<AppearanceWarning>(), &appearances)
+            warn_all(&py.get_type::<AppearanceWarning>(), &appearances)?;
+            warn_all(&py.get_type::<TemplateWarning>(), &templates)
         })
         .err()?;
         Some(Err(arrow_schema::ArrowError::ExternalError(Box::new(
@@ -536,6 +548,7 @@ fn _xeibe(m: &Bound<'_, PyModule>) -> PyResult<()> {
         m.py().get_type::<SkippedSourceWarning>(),
     )?;
     m.add("AppearanceWarning", m.py().get_type::<AppearanceWarning>())?;
+    m.add("TemplateWarning", m.py().get_type::<TemplateWarning>())?;
     Ok(())
 }
 

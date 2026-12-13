@@ -762,7 +762,7 @@ which no source holds features `NoFeaturesError`, both subclasses of
 `XeibeError`.
 
 The public API is `scan()`, `read()`, `Scan`, the three errors,
-`SkippedSourceWarning` and `AppearanceWarning`; `xeibe.sedona` adds
+`SkippedSourceWarning`, `AppearanceWarning` and `TemplateWarning`; `xeibe.sedona` adds
 `read_gml()` and `GmlFormat`.
 
 A source without features is skipped, as in every read, and the stream issues a
@@ -771,7 +771,9 @@ Python form of the read report's skipped sources.
 `warnings.simplefilter("error", xeibe.SkippedSourceWarning)` makes a skip the
 stream's error instead. Likewise an `AppearanceWarning` for each source with
 CityGML appearances, which are not read (`Scan.appearance_members` lists
-them).
+them), and a `TemplateWarning` for each CityGML implicit geometry template
+that was not placed (not found in the source, or not read), once per
+template however many features link to it.
 
 The package uses maturin's mixed layout: the native module is `xeibe._xeibe`, and
 `python/xeibe` holds the Python modules. `xeibe.sedona` needs the `sedona` extra

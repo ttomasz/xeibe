@@ -131,6 +131,44 @@ def main() -> None:
     assert [w.category for w in caught] == [xeibe.AppearanceWarning], caught
     assert "1 CityGML appearance" in str(caught[0].message)
 
+    # An implicit geometry whose template isn't in the source isn't placed:
+    # one TemplateWarning per template, however many features link to it.
+    furniture = "".join(
+        f'<core:cityObjectMember><frn:CityFurniture gml:id="f{n}">'
+        "<frn:lod2ImplicitRepresentation><core:ImplicitGeometry>"
+        '<core:relativeGMLGeometry xlink:href="#missing"/>'
+        '<core:referencePoint><gml:Point srsName="EPSG:25832">'
+        '<gml:pos srsDimension="3">500000 5900000 10</gml:pos></gml:Point></core:referencePoint>'
+        "</core:ImplicitGeometry></frn:lod2ImplicitRepresentation></frn:CityFurniture>"
+        "</core:cityObjectMember>"
+        for n in range(2)
+    )
+    city = (
+        '<core:CityModel xmlns:core="http://www.opengis.net/citygml/2.0"'
+        ' xmlns:frn="http://www.opengis.net/citygml/cityfurniture/2.0"'
+        ' xmlns:gml="http://www.opengis.net/gml" xmlns:xlink="http://www.w3.org/1999/xlink">'
+        f"{furniture}</core:CityModel>"
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "furniture.gml")
+        Path(path).write_text(city)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            table = pa.table(xeibe.read([path], "CityFurniture"))
+        assert table.column("lod2ImplicitRepresentation").to_pylist() == [None, None]
+        assert [w.category for w in caught] == [xeibe.TemplateWarning], caught
+        assert '"#missing"' in str(caught[0].message)
+
+    # CityGML nested city objects are layers of their own, which say what
+    # they are in.
+    poznan = str(ROOT / "tests/data/samples/pl/geopoz-poznan-citygml2-buildings.gml")
+    nested = {layer["name"]: layer for layer in xeibe.scan([poznan]).layers}
+    walls = next(layer for name, layer in nested.items() if name.endswith("WallSurface"))
+    assert [name.split(":")[-1] for name, _ in walls["nested_in"]] == ["Building"], walls
+    table = pa.table(xeibe.read([poznan], "WallSurface"))
+    assert {"parent.@id", "parent.local-name()", "feature.@id"} <= set(table.column_names)
+    assert set(table.column("parent.local-name()").to_pylist()) == {"Building"}
+
     # The public API is scan, read, Scan and the errors and warnings.
     assert sorted(xeibe.__all__) == sorted(
         [
@@ -142,6 +180,7 @@ def main() -> None:
             "NoFeaturesError",
             "SkippedSourceWarning",
             "AppearanceWarning",
+            "TemplateWarning",
         ]
     ), xeibe.__all__
 

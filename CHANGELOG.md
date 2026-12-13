@@ -45,8 +45,12 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
   any layer and before or after the tree, is found by a second pass over
   the source, made only when such a column is read; one not found (or in
   a source read once, such as stdin) leaves the placed geometry null with
-  a warning, `ImplicitTemplate`. The template's own columns stay as they
-  were. GeoParquet's primary column is now the placed one
+  a warning, `ImplicitTemplate` (in Python a `TemplateWarning`, once per
+  template). The template's own columns stay as they
+  were. GeoParquet's primary column is now the placed one. The second pass
+  and the placing about double the read time of a layer with such a
+  column (Hamburg's wind turbines: 0.45 s → 0.91 s on one thread);
+  other layers read as before
   ([docs/geometry.md](docs/geometry.md#implicit-geometry)).
 - CityGML nested city objects are layers of their own: a scan lists each
   type found inside the features (`WallSurface`, `RoofSurface`,
@@ -55,7 +59,15 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
   `parent.@id`, `parent.local-name()` and `feature.@id` to join it to the
   city object and the feature it is in. So walls and roofs draw on a map,
   a window knows its wall and a building part's walls their part. The
-  feature's layer is unchanged
+  feature's layer is unchanged and still holds them as list columns. A
+  scan of CityGML therefore lists more layers than before, and
+  `xeibe gml scan -o` writes their schemas to the settings file too;
+  settings files written earlier read as they did. Where a nested layer
+  sits is in `LayerInfo::nested_in` (Rust), `nested_in` in Python's
+  `Scan.layers`, `in Building, BuildingPart` in `xeibe gml scan` and an
+  "Inside" line on the web page. A name that several CityGML 2.0 modules
+  share, such as `WallSurface` in a file of buildings and bridges, needs
+  its prefix (`bldg:WallSurface`)
   ([docs/schema-inference.md](docs/schema-inference.md#citygml-nested-city-objects)).
 - GeoParquet's primary column is the first geometry column with a CRS,
   else the first, so a template column no longer becomes the one QGIS

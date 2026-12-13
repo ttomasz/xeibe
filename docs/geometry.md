@@ -279,8 +279,9 @@ reads, the result is the same. A template is parsed once per read, the
 first time a feature needs it, and its XML is then let go.
 
 - A link to a template the source doesn't have gives no placed geometry
-  and a warning (`ImplicitTemplate`), not a feature error: the template's
-  own columns are still read.
+  and a warning (`ImplicitTemplate`; in Python a `TemplateWarning`, once
+  per template), not a feature error: the template's own columns are
+  still read.
 - A source that can't be read twice (stdin) has no table: only templates
   inside each feature are placed, and the others are warned about the same
   way.
