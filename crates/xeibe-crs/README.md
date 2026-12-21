@@ -262,6 +262,7 @@ releases embedded in each.
 
 ### 0.6.0
 
+- EPSG Dataset v13.112 (2026-12-18); see [`CHANGELOG.md`](CHANGELOG.md).
 - EPSG Dataset v13.111 (2026-12-11), with v13.109; see
   [`CHANGELOG.md`](CHANGELOG.md): Norwegian and Swiss data, 9775 CRSs as
   before. The regeneration ran with the WKT cross-check (8941 of 8941
