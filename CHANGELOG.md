@@ -8,6 +8,8 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
 
 ## Unreleased
 
+- EPSG Dataset 13.112 (`xeibe-crs` 0.6.0); see
+  [crates/xeibe-crs/CHANGELOG.md](crates/xeibe-crs/CHANGELOG.md).
 - EPSG Dataset 13.111 (`xeibe-crs` 0.6.0), with 13.109; see
   [crates/xeibe-crs/CHANGELOG.md](crates/xeibe-crs/CHANGELOG.md):
   Norwegian and Swiss data, and a corrected name of a Swiss
