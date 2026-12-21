@@ -246,6 +246,15 @@ One more was exported by hand from a web app, which has no file URL:
   `.github/workflows/epsg.yml` runs it daily; on a new release it downloads,
   regenerates, verifies and opens a PR. `gen_crs_tables.py` also writes
   `crates/xeibe-crs/CHANGELOG.md` from EPSG's own release notes.
+- `scripts/gen_epsg_vectors.sh SQL_ZIP WKT_ZIP` regenerates every committed
+  vector set that PROJ writes from EPSG's data (`tests/data/crs-objects`,
+  `crs-wkt`, `proj-string`, `reprojection/*.jsonl`) for the release
+  `xeibe-crs` is at: it rebuilds the oracle from the PostgreSQL archive,
+  fetches Esri's CSVs (`gen_esri_tables.py --fetch-only`) and runs each
+  generator, then fails if any file's header names another release. The
+  EPSG workflow runs it after regenerating the tables, since tests that
+  compare the tables with vectors of an older release fail wherever EPSG
+  changed an object they hold.
 - `scripts/corpus/build_samples.py` rebuilds `tests/data/samples/**`,
   `samples.json` and `BOM.md` from `samples.toml`. It needs `example_data/`,
   Docker and `reference_data.py` to have run.

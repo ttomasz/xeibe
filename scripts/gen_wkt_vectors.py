@@ -529,12 +529,11 @@ def select(crs_info: dict[int, pyproj.database.CRSInfo], everything: bool) -> li
     return sorted(set(chosen))
 
 
-def epsg_wkt(version: str, chosen: list[int] | None) -> list[dict] | None:
+def epsg_wkt(archive: Path, chosen: list[int] | None) -> list[dict] | None:
     """EPSG's own WKT for its CRSs, from the archive of the same release:
     all of them, or `chosen` plus a few per construct in `EPSG_FEATURES`."""
-    archive = ROOT / "example_data" / f"EPSG-v{version.replace('.', '_')}-WKT.Zip"
     if not archive.exists():
-        print(f"{archive.relative_to(ROOT)} is missing: no epsg.jsonl", file=sys.stderr)
+        print(f"{archive} is missing: no epsg.jsonl", file=sys.stderr)
         return None
     texts = {}
     with zipfile.ZipFile(archive) as z:
@@ -610,12 +609,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--all", action="store_true", help="every EPSG CRS, into target/")
     parser.add_argument("--jobs", type=int, default=os.cpu_count(), help="worker processes (default: all CPUs)")
+    parser.add_argument(
+        "--wkt",
+        type=Path,
+        help="EPSG's WKT archive of xeibe-crs's release (default: example_data/EPSG-v<version>-WKT.Zip)",
+    )
     args = parser.parse_args()
     if not (ORACLE / "proj.db").exists():
         sys.exit("target/proj-oracle/proj.db is missing; run scripts/build_proj_oracle.py")
     want, have = epsg_versions()
     if want != have:
         sys.exit(f"the oracle has EPSG {have}, xeibe-crs {want}: rerun scripts/build_proj_oracle.py")
+    wkt_archive = args.wkt or ROOT / "example_data" / f"EPSG-v{want.replace('.', '_')}-WKT.Zip"
     init_worker()
     # PROJ lists a CRS once per area of use: one entry per code.
     crs_info = {int(i.code): i for i in pyproj.database.query_crs_info(auth_name="EPSG", allow_deprecated=True)}
@@ -633,7 +638,7 @@ def main() -> int:
     out = ALL if args.all else COMMITTED
     write(out / "wkt.jsonl", records)
     write(out / "identify.jsonl", ids)
-    epsg = epsg_wkt(want, None if args.all else codes)
+    epsg = epsg_wkt(wkt_archive, None if args.all else codes)
     if epsg is not None:
         write(
             out / "epsg.jsonl",

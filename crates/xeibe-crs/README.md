@@ -101,8 +101,10 @@ with `HEAD`'s, so run it before committing the regenerated crate
 `.github/workflows/epsg.yml` runs daily. Its `check` job asks the public EPSG
 API (no account) whether a newer release exists; if so the `update` job
 downloads it, regenerates, bumps the version (`release.py epsg-update`),
-runs the regression diff, the independent verification and the tests, and
-opens a pull request whose description carries EPSG's own release notes. The
+runs the regression diff and the independent verification, regenerates the
+committed PROJ test vectors from the same release
+(`scripts/gen_epsg_vectors.sh`), runs the tests, and opens a pull request
+whose description carries EPSG's own release notes. The
 changelog lines it adds only name the EPSG releases: say what changed in them
 before merging.
 

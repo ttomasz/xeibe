@@ -296,8 +296,25 @@ jobs:
       # generator's own gate cannot see them.
       - name: Verify the regenerated tables
         run: |
+          # pipefail, or tee's exit status would stand in for the script's: a
+          # step's default shell is `bash -e`, without it.
+          set -euo pipefail
           ./scripts/verify_crs_tables.py --self --schema --pyproj \
             --markdown verify.md | tee verify.log
+
+      # The committed test vectors are PROJ's reading of EPSG's data, and
+      # the tests compare the regenerated tables with them. Left at the
+      # release they were written for, they fail the tests wherever EPSG
+      # changed an object they hold (13.112 moved datum 6136's area of use),
+      # and the update stops here with no PR. So they are rewritten from the
+      # same release: PROJ's database rebuilt from the PostgreSQL archive
+      # (~1 min), then every generator whose output depends on it. A failing
+      # test after this is our disagreement with PROJ on the new data.
+      - name: Regenerate the PROJ test vectors
+        run: |
+          set -euo pipefail
+          scripts/gen_epsg_vectors.sh \
+            example_data/EPSG-PostgreSQL.zip example_data/EPSG-WKT.Zip | tee vectors.log
 
       - name: Install Rust
         # The runner image ships a stable toolchain, but which one drifts with
@@ -335,10 +352,13 @@ jobs:
           # left out would ship stale next to the rest. The workspace's
           # Cargo.toml and the changelogs are the bump step's. Cargo.lock
           # records the crate version; the Test step's cargo runs have already
-          # rewritten it.
+          # rewritten it. The test vectors are gen_epsg_vectors.sh's: the
+          # reprojection ones by name, as grids/ beside them is not its.
           git add Cargo.lock Cargo.toml CHANGELOG.md \
                   crates/xeibe-crs \
-                  crates/xeibe-proj-py/CHANGELOG.md
+                  crates/xeibe-proj-py/CHANGELOG.md \
+                  tests/data/crs-objects tests/data/crs-wkt tests/data/proj-string \
+                  tests/data/reprojection/*.jsonl
           if git diff --cached --quiet; then
             echo "already at EPSG v${VERSION}; nothing to do"
             exit 0
@@ -360,6 +380,9 @@ jobs:
             "An EPSG update is a minor bump of xeibe-crs (docs/releasing.md):" \
             "xeibe-crs ${CRATE}, by scripts/release.py epsg-update, which also" \
             "adds the update to the changelogs." \
+            "" \
+            "The test vectors in tests/data that PROJ writes from EPSG's data" \
+            "are regenerated from the same release by scripts/gen_epsg_vectors.sh." \
             "" \
             "Opened by the EPSG Dataset workflow, run ${GITHUB_RUN_ID}." \
             | git commit -F -
@@ -419,6 +442,16 @@ jobs:
             echo
             echo "Covers the ~836 deprecated CRSs that EPSG publishes no WKT for, so the"
             echo "generator's own gate cannot check them."
+            echo
+            echo "## Test vectors"
+            echo
+            echo "PROJ's reading of the same release, rewritten by \`scripts/gen_epsg_vectors.sh\`"
+            echo "(PROJ's database rebuilt from the archive). The tests above passed on them;"
+            echo "what moved is EPSG's change as PROJ sees it:"
+            echo
+            echo '```'
+            git show --stat=100 --format= HEAD -- tests/data
+            echo '```'
             echo
             echo "## Review notes"
             echo

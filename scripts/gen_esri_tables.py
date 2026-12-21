@@ -165,9 +165,18 @@ workspace. EPSG codes are identifiers of the EPSG Dataset, which IOGP owns;
 
 
 def main() -> None:
-    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument(
+        "--fetch-only",
+        action="store_true",
+        help="download the CSVs into example_data/esri-pedb/ and write nothing else "
+        "(what scripts/gen_wkt_vectors.py needs for esri.jsonl)",
+    )
+    args = parser.parse_args()
     directory = REPO / "example_data" / "esri-pedb" / COMMIT
     fetch(directory)
+    if args.fetch_only:
+        return
     (CRATE / "src").mkdir(parents=True, exist_ok=True)
     counts = emit(directory)
     for name, n in counts.items():
