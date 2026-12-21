@@ -147,16 +147,21 @@ def sql_file_order(src: Path) -> list[str]:
 
 
 def epsg_version(sql_zip: Path) -> tuple[str, str]:
-    """Version and date of the archive, from its version history table."""
-    m = re.search(r"EPSG-v(\d+)_(\d+)", sql_zip.name)
-    version = f"v{m.group(1)}.{m.group(2)}" if m else "unknown"
-    date = "unknown"
+    """Version and date of the archive: the newest release in its version
+    history table, as `gen_crs_tables.py` reads it. Not from the file name,
+    which the EPSG workflow doesn't keep (`EPSG-PostgreSQL.zip`); a name
+    that has a version must agree."""
     with zipfile.ZipFile(sql_zip) as z:
         name = next(n for n in z.namelist() if n.endswith("PostgreSQL_Data_Script.sql"))
         data = z.read(name).decode("utf-8-sig")
-    for row in re.finditer(r"INSERT INTO epsg_versionhistory [^;]*?VALUES \(\d+, '([\d-]+)', '([\d.]+)'", data):
-        if f"v{row.group(2)}" == version:
-            date = row.group(1)
+    rows = re.findall(r"INSERT INTO epsg_versionhistory [^;]*?VALUES \(\d+, '([\d-]+)', '([\d.]+)'", data)
+    if not rows:
+        sys.exit(f"{sql_zip.name}: no epsg_versionhistory rows")
+    date, number = max(rows, key=lambda r: (r[0], tuple(int(p) for p in r[1].split("."))))
+    version = f"v{number}"
+    m = re.search(r"EPSG-v(\d+)_(\d+)", sql_zip.name)
+    if m and f"v{m.group(1)}.{m.group(2)}" != version:
+        sys.exit(f"{sql_zip.name} holds EPSG {version} ({date}), not what its name says")
     return version, date
 
 
