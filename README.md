@@ -23,6 +23,7 @@ tracks what is supported.
 |---|---|
 | `xeibe-core` | Streaming XML, namespaces, feature splitting, byte sources, zip |
 | `xeibe-crs` | EPSG CRS facts, PROJJSON and coordinate operations, generated from the EPSG dataset |
+| `xeibe-esri` | Esri's names of EPSG CRSs and datums, for reading ESRI WKT, generated from Esri's data |
 | `xeibe-reproject` | Pure-Rust coordinate conversion between CRSs |
 | `xeibe-geom` | GML geometry, WKB, CRS and axis order |
 | `xeibe-schema` | Scanning and schema inference |
@@ -33,32 +34,55 @@ tracks what is supported.
 | `xeibe-datafusion` | DataFusion table provider and `read_gml()` |
 | `xeibe-cli` | The `xeibe` command: `gml scan`, `gml convert`, `wfs layers`/`count`/`convert` |
 | `xeibe-py` | Python module `xeibe` |
-| `xeibe-wasm` | Bindings for the web page in [`web/`](web/) (not published) |
+| `xeibe-proj-py` | Python package `xeibe_proj`, with a pyproj-compatible API |
+| `xeibe-wasm` | Bindings for the GML page in [`web/`](web/) (not published) |
+| `xeibe-wasm-reproject` | Bindings for the reproject page in [`web/`](web/) (not published) |
 | `xeibe-testkit` | Test support for the suites (not published) |
 
 Setting up a development environment is described in [`CLAUDE.md`](CLAUDE.md).
 
 ## Licensing
 
-**The code and documentation** are released under **CC0 1.0** (public domain
-dedication, see [`LICENSE`](LICENSE)).
+**Not everything in this repository is under the same licence.** xeibe's own
+code and documentation are released under **CC0 1.0** (public domain
+dedication, see [`LICENSE`](LICENSE)). The parts below come from other
+projects and keep their licences.
 
-**The test data in [`tests/data/`](tests/data/) is not CC0.** It holds small
-excerpts of real datasets, and each keeps its publisher's licence:
+### Third-party code and data in the crates
 
-- Polish official material (GUGiK/PZGiK): public domain in effect;
-- Creative Commons Attribution 4.0;
-- **Creative Commons Attribution-ShareAlike 3.0 Estonia**: excerpts stay under
-  this licence;
-- Datenlizenz Deutschland – Namensnennung 2.0; GeoNutzV (German federal data);
-- Licence Ouverte / Open Licence 2.0 (Etalab);
-- SITG open-data terms (Geneva);
-- GDAL test-suite snippets in `tests/data/gdal/`: MIT, see
-  [`tests/data/LICENSE-GDAL.txt`](tests/data/LICENSE-GDAL.txt).
+| Where | What | Licence | Notice |
+|---|---|---|---|
+| `xeibe-reproject` | Code ported from [PROJ](https://proj.org) (projections, grids, geodesics and more) and tables taken from it; each ported module names its PROJ source file | MIT | [`PROJ-NOTICE.md`](crates/xeibe-reproject/PROJ-NOTICE.md) |
+| `xeibe-crs` | Data from the EPSG Geodetic Parameter Dataset, owned by IOGP | [EPSG Terms of Use](https://epsg.org/terms-of-use.html) | [`EPSG-NOTICE.md`](crates/xeibe-crs/EPSG-NOTICE.md) |
+| `xeibe-esri` | Esri's names and codes for EPSG objects | Apache 2.0 | [`ESRI-NOTICE.md`](crates/xeibe-esri/ESRI-NOTICE.md) |
+| `xeibe-proj-py` | Python code that follows [pyproj](https://github.com/pyproj4/pyproj) | MIT | [`NOTICE.md`](crates/xeibe-proj-py/NOTICE.md) |
 
-Every file, its source, its licence and the attribution it requires are listed
-in [`tests/data/BOM.md`](tests/data/BOM.md). Keep that attribution when you
-redistribute the files.
+These licences apply alongside CC0, not as alternatives to it: if you
+redistribute one of these crates, or something built with it, pass its notice
+on. The `xeibe` command, the Python packages and the web pages all include the
+PROJ code and the EPSG data; only the `xeibe-proj` Python package also includes
+Esri's names.
+
+### Test data
+
+**The test data in [`tests/data/`](tests/data/) is not all CC0 either.** Much of
+it is excerpts of real datasets, and each keeps its publisher's licence. Most
+are public domain or need only attribution (such as CC BY 4.0, Licence Ouverte
+and Datenlizenz Deutschland), but some are **share-alike** (CC BY-SA 3.0
+Estonia and CC BY-SA 4.0). Keep the required attribution when you redistribute
+the files. The details are in:
+
+- [`tests/data/BOM.md`](tests/data/BOM.md): the source, licence and attribution
+  of every dataset excerpt;
+- [`tests/data/reprojection/grids/README.md`](tests/data/reprojection/grids/README.md):
+  the same for the datum and geoid grids;
+- [`tests/data/README.md`](tests/data/README.md): everything else, including
+  test vectors that contain EPSG and Esri data;
+- [`LICENSE-GDAL.txt`](tests/data/LICENSE-GDAL.txt) and
+  [`LICENSE-STEMLab.txt`](tests/data/LICENSE-STEMLab.txt): the MIT licences of
+  the GDAL test-suite snippets and the IndoorGML samples.
+
+### Downloaded data
 
 Some data is downloaded by scripts and never committed: the raw test corpus
 (`example_data/`, sources and licences in
