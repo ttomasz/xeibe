@@ -1,4 +1,4 @@
-{"generator": "scripts/gen_object_vectors.py", "pyproj": "3.8.0", "proj": "9.8.1", "epsg": "v13.112", "notice": "EPSG Dataset (IOGP) rendered by PROJ; see crates/xeibe-crs/EPSG-NOTICE.md"}
+{"generator": "scripts/gen_object_vectors.py", "pyproj": "3.8.0", "proj": "9.8.1", "epsg": "v13.113", "notice": "EPSG Dataset (IOGP) rendered by PROJ; see crates/xeibe-crs/EPSG-NOTICE.md"}
 {"kind":"ellipsoid","name":"ATS_1977","of":7041,"source":"ESRI","found":["EPSG",7041]}
 {"kind":"ellipsoid","name":"ats_1977","of":7041,"source":"ESRI","found":["EPSG",7041]}
 {"kind":"ellipsoid","name":"Airy 1830","of":7001,"source":"name","found":["EPSG",7001]}
@@ -249,96 +249,88 @@
 {"kind":"prime_meridian","name":"rOME","of":8906,"source":"name","found":["EPSG",8906]}
 {"kind":"prime_meridian","name":"Stockholm","of":8911,"source":"name","found":["EPSG",8911]}
 {"kind":"prime_meridian","name":"sTOCKHOLM","of":8911,"source":"name","found":["EPSG",8911]}
-{"kind":"datum","name":"1975 Mapping Adjustment","of":6300,"source":"EPSG","found":["EPSG",6300]}
-{"kind":"datum","name":"1975 mAPPING aDJUSTMENT","of":6300,"source":"EPSG","found":["EPSG",6300]}
-{"kind":"datum","name":"AGD66","of":6202,"source":"EPSG","found":["EPSG",6202]}
-{"kind":"datum","name":"agd66","of":6202,"source":"EPSG","found":["EPSG",6202]}
 {"kind":"datum","name":"AGRS2010 (ETRF2000)","of":1427,"source":"name","found":["EPSG",1427]}
 {"kind":"datum","name":"agrs2010 (etrf2000)","of":1427,"source":"name","found":["EPSG",1427]}
+{"kind":"datum","name":"AHD (Tasmania)","of":5112,"source":"EPSG","found":["EPSG",5112]}
+{"kind":"datum","name":"ahd (tASMANIA)","of":5112,"source":"EPSG","found":["EPSG",5112]}
+{"kind":"datum","name":"ATF (Paris)","of":6901,"source":"EPSG","found":["EPSG",6901]}
+{"kind":"datum","name":"atf (pARIS)","of":6901,"source":"EPSG","found":["EPSG",6901]}
 {"kind":"datum","name":"ATRF2014","of":1291,"source":"EPSG","found":["EPSG",1291]}
 {"kind":"datum","name":"atrf2014","of":1291,"source":"EPSG","found":["EPSG",1291]}
-{"kind":"datum","name":"Abidjan 1987","of":6143,"source":"name","found":["EPSG",6143]}
-{"kind":"datum","name":"aBIDJAN 1987","of":6143,"source":"name","found":["EPSG",6143]}
+{"kind":"datum","name":"Admiralty Chart Datum","of":5136,"source":"EPSG","found":["EPSG",5136]}
+{"kind":"datum","name":"aDMIRALTY cHART dATUM","of":5136,"source":"EPSG","found":["EPSG",5136]}
 {"kind":"datum","name":"Alboran","of":1363,"source":"name","found":["EPSG",1363]}
 {"kind":"datum","name":"aLBORAN","of":1363,"source":"name","found":["EPSG",1363]}
+{"kind":"datum","name":"Amersfoort","of":6289,"source":"name","found":["EPSG",6289]}
+{"kind":"datum","name":"aMERSFOORT","of":6289,"source":"name","found":["EPSG",6289]}
+{"kind":"datum","name":"Ancienne Triangulation Francaise (Paris)","of":6901,"source":"name","found":["EPSG",6901]}
+{"kind":"datum","name":"aNCIENNE tRIANGULATION fRANCAISE (pARIS)","of":6901,"source":"name","found":["EPSG",6901]}
+{"kind":"datum","name":"Anguilla 1957","of":6600,"source":"name","found":["EPSG",6600]}
+{"kind":"datum","name":"aNGUILLA 1957","of":6600,"source":"name","found":["EPSG",6600]}
 {"kind":"datum","name":"Approximate Lowest Astronomical Tide","of":1080,"source":"EPSG","found":["EPSG",1080]}
 {"kind":"datum","name":"aPPROXIMATE lOWEST aSTRONOMICAL tIDE","of":1080,"source":"EPSG","found":["EPSG",1080]}
 {"kind":"datum","name":"Approximate Mean High Water Spring Tides","of":1088,"source":"EPSG","found":["EPSG",1088]}
 {"kind":"datum","name":"aPPROXIMATE mEAN hIGH wATER sPRING tIDES","of":1088,"source":"EPSG","found":["EPSG",1088]}
-{"kind":"datum","name":"Arc 1960","of":6210,"source":"name","found":["EPSG",6210]}
-{"kind":"datum","name":"aRC 1960","of":6210,"source":"name","found":["EPSG",6210]}
-{"kind":"datum","name":"Australian Geodetic Datum 1966","of":6202,"source":"name","found":["EPSG",6202]}
-{"kind":"datum","name":"aUSTRALIAN gEODETIC dATUM 1966","of":6202,"source":"name","found":["EPSG",6202]}
+{"kind":"datum","name":"Aratu","of":6208,"source":"name","found":["EPSG",6208]}
+{"kind":"datum","name":"aRATU","of":6208,"source":"name","found":["EPSG",6208]}
+{"kind":"datum","name":"Australian Height Datum (Tasmania)","of":5112,"source":"name","found":["EPSG",5112]}
+{"kind":"datum","name":"aUSTRALIAN hEIGHT dATUM (tASMANIA)","of":5112,"source":"name","found":["EPSG",5112]}
 {"kind":"datum","name":"Australian Terrestrial Reference Frame 2014","of":1291,"source":"name","found":["EPSG",1291]}
 {"kind":"datum","name":"aUSTRALIAN tERRESTRIAL rEFERENCE fRAME 2014","of":1291,"source":"name","found":["EPSG",1291]}
+{"kind":"datum","name":"Australian_Height_Datum_Tasmania","of":5112,"source":"ESRI","found":["EPSG",5112]}
+{"kind":"datum","name":"aUSTRALIAN_hEIGHT_dATUM_tASMANIA","of":5112,"source":"ESRI","found":["EPSG",5112]}
 {"kind":"datum","name":"Australian_Terrestrial_Reference_Frame_2014","of":1291,"source":"ESRI","found":["EPSG",1291]}
 {"kind":"datum","name":"aUSTRALIAN_tERRESTRIAL_rEFERENCE_fRAME_2014","of":1291,"source":"ESRI","found":["EPSG",1291]}
-{"kind":"datum","name":"Azores Oriental 1940","of":6184,"source":"EPSG","found":["EPSG",6184]}
-{"kind":"datum","name":"aZORES oRIENTAL 1940","of":6184,"source":"EPSG","found":["EPSG",6184]}
-{"kind":"datum","name":"Azores Oriental Islands 1940","of":6184,"source":"name","found":["EPSG",6184]}
-{"kind":"datum","name":"aZORES oRIENTAL iSLANDS 1940","of":6184,"source":"name","found":["EPSG",6184]}
+{"kind":"datum","name":"Azores Occidental 1939","of":6182,"source":"EPSG","found":["EPSG",6182]}
+{"kind":"datum","name":"aZORES oCCIDENTAL 1939","of":6182,"source":"EPSG","found":["EPSG",6182]}
+{"kind":"datum","name":"Azores Occidental Islands 1939","of":6182,"source":"name","found":["EPSG",6182]}
+{"kind":"datum","name":"aZORES oCCIDENTAL iSLANDS 1939","of":6182,"source":"name","found":["EPSG",6182]}
+{"kind":"datum","name":"BT68","of":6298,"source":"EPSG","found":["EPSG",6298]}
+{"kind":"datum","name":"bt68","of":6298,"source":"EPSG","found":["EPSG",6298]}
 {"kind":"datum","name":"BVD22","of":1451,"source":"EPSG","found":["EPSG",1451]}
 {"kind":"datum","name":"bvd22","of":1451,"source":"EPSG","found":["EPSG",1451]}
 {"kind":"datum","name":"Balboa","of":1072,"source":"EPSG","found":["EPSG",1072]}
 {"kind":"datum","name":"bALBOA","of":1072,"source":"EPSG","found":["EPSG",1072]}
-{"kind":"datum","name":"Baltic","of":5105,"source":"EPSG","found":["EPSG",5105]}
-{"kind":"datum","name":"bALTIC","of":5105,"source":"EPSG","found":["EPSG",5105]}
-{"kind":"datum","name":"Baltic 1977","of":5105,"source":"name","found":["EPSG",5105]}
-{"kind":"datum","name":"bALTIC 1977","of":5105,"source":"name","found":["EPSG",5105]}
-{"kind":"datum","name":"Baltic Sea","of":5105,"source":"EPSG","found":["EPSG",5105]}
-{"kind":"datum","name":"bALTIC sEA","of":5105,"source":"EPSG","found":["EPSG",5105]}
-{"kind":"datum","name":"Baltic_Sea","of":5105,"source":"ESRI","found":["EPSG",5105]}
-{"kind":"datum","name":"bALTIC_sEA","of":5105,"source":"ESRI","found":["EPSG",5105]}
-{"kind":"datum","name":"Bas Congo 1955","of":6701,"source":"EPSG","found":["EPSG",6701]}
-{"kind":"datum","name":"bAS cONGO 1955","of":6701,"source":"EPSG","found":["EPSG",6701]}
+{"kind":"datum","name":"Baltic 1982","of":5184,"source":"name","found":["EPSG",5184]}
+{"kind":"datum","name":"bALTIC 1982","of":5184,"source":"name","found":["EPSG",5184]}
+{"kind":"datum","name":"Baltic_1982","of":5184,"source":"ESRI","found":["EPSG",5184]}
+{"kind":"datum","name":"bALTIC_1982","of":5184,"source":"ESRI","found":["EPSG",5184]}
+{"kind":"datum","name":"Bermuda 1957","of":6216,"source":"name","found":["EPSG",6216]}
+{"kind":"datum","name":"bERMUDA 1957","of":6216,"source":"name","found":["EPSG",6216]}
 {"kind":"datum","name":"Bhutan Vertical Datum 2022","of":1451,"source":"name","found":["EPSG",1451]}
 {"kind":"datum","name":"bHUTAN vERTICAL dATUM 2022","of":1451,"source":"name","found":["EPSG",1451]}
 {"kind":"datum","name":"Bioko","of":1136,"source":"name","found":["EPSG",1136]}
 {"kind":"datum","name":"bIOKO","of":1136,"source":"name","found":["EPSG",1136]}
-{"kind":"datum","name":"Bora Bora 2001","of":5202,"source":"EPSG","found":["EPSG",5202]}
-{"kind":"datum","name":"bORA bORA 2001","of":5202,"source":"EPSG","found":["EPSG",5202]}
-{"kind":"datum","name":"Bora Bora SAU 2001","of":5202,"source":"name","found":["EPSG",5202]}
-{"kind":"datum","name":"bORA bORA sau 2001","of":5202,"source":"name","found":["EPSG",5202]}
-{"kind":"datum","name":"Bora_Bora_SAU_2001","of":5202,"source":"ESRI","found":["EPSG",5202]}
-{"kind":"datum","name":"bORA_bORA_sau_2001","of":5202,"source":"ESRI","found":["EPSG",5202]}
-{"kind":"datum","name":"Bukit Rimpah","of":6219,"source":"name","found":["EPSG",6219]}
-{"kind":"datum","name":"bUKIT rIMPAH","of":6219,"source":"name","found":["EPSG",6219]}
+{"kind":"datum","name":"Bissau","of":6165,"source":"name","found":["EPSG",6165]}
+{"kind":"datum","name":"bISSAU","of":6165,"source":"name","found":["EPSG",6165]}
+{"kind":"datum","name":"Borneo Triangulation of 1968","of":6298,"source":"EPSG","found":["EPSG",6298]}
+{"kind":"datum","name":"bORNEO tRIANGULATION OF 1968","of":6298,"source":"EPSG","found":["EPSG",6298]}
 {"kind":"datum","name":"CD UK & Ireland VORF08","of":1331,"source":"EPSG","found":["EPSG",1331]}
 {"kind":"datum","name":"cd uk & iRELAND vorf08","of":1331,"source":"EPSG","found":["EPSG",1331]}
 {"kind":"datum","name":"CGRS93","of":1112,"source":"EPSG","found":["EPSG",1112]}
 {"kind":"datum","name":"cgrs93","of":1112,"source":"EPSG","found":["EPSG",1112]}
-{"kind":"datum","name":"CGVD28","of":5114,"source":"EPSG","found":["EPSG",5114]}
-{"kind":"datum","name":"cgvd28","of":5114,"source":"EPSG","found":["EPSG",5114]}
-{"kind":"datum","name":"CHTRS95","of":6151,"source":"EPSG","found":["EPSG",6151]}
-{"kind":"datum","name":"chtrs95","of":6151,"source":"EPSG","found":["EPSG",6151]}
-{"kind":"datum","name":"CVD28","of":5114,"source":"EPSG","found":["EPSG",5114]}
-{"kind":"datum","name":"cvd28","of":5114,"source":"EPSG","found":["EPSG",5114]}
+{"kind":"datum","name":"CH1903","of":6149,"source":"name","found":["EPSG",6149]}
+{"kind":"datum","name":"ch1903","of":6149,"source":"name","found":["EPSG",6149]}
 {"kind":"datum","name":"Cagliari 1956","of":1307,"source":"name","found":["EPSG",1307]}
 {"kind":"datum","name":"cAGLIARI 1956","of":1307,"source":"name","found":["EPSG",1307]}
 {"kind":"datum","name":"Cagliari_1956","of":1307,"source":"ESRI","found":["EPSG",1307]}
 {"kind":"datum","name":"cAGLIARI_1956","of":1307,"source":"ESRI","found":["EPSG",1307]}
-{"kind":"datum","name":"Canadian Geodetic Vertical Datum of 1928","of":5114,"source":"name","found":["EPSG",5114]}
-{"kind":"datum","name":"cANADIAN gEODETIC vERTICAL dATUM OF 1928","of":5114,"source":"name","found":["EPSG",5114]}
-{"kind":"datum","name":"Canadian Vertical Datum of 1928","of":5114,"source":"EPSG","found":["EPSG",5114]}
-{"kind":"datum","name":"cANADIAN vERTICAL dATUM OF 1928","of":5114,"source":"EPSG","found":["EPSG",5114]}
-{"kind":"datum","name":"Canadian_Geodetic_Vertical_Datum_of_1928","of":5114,"source":"ESRI","found":["EPSG",5114]}
-{"kind":"datum","name":"cANADIAN_gEODETIC_vERTICAL_dATUM_OF_1928","of":5114,"source":"ESRI","found":["EPSG",5114]}
-{"kind":"datum","name":"Cape Canaveral","of":6717,"source":"name","found":["EPSG",6717]}
-{"kind":"datum","name":"cAPE cANAVERAL","of":6717,"source":"name","found":["EPSG",6717]}
-{"kind":"datum","name":"Cascais","of":5178,"source":"name","found":["EPSG",5178]}
-{"kind":"datum","name":"cASCAIS","of":5178,"source":"name","found":["EPSG",5178]}
+{"kind":"datum","name":"Camp Area Astro","of":6715,"source":"name","found":["EPSG",6715]}
+{"kind":"datum","name":"cAMP aREA aSTRO","of":6715,"source":"name","found":["EPSG",6715]}
 {"kind":"datum","name":"Chart Datum UK & Ireland VORF08","of":1331,"source":"name","found":["EPSG",1331]}
 {"kind":"datum","name":"cHART dATUM uk & iRELAND vorf08","of":1331,"source":"name","found":["EPSG",1331]}
 {"kind":"datum","name":"Chart_Datum_UK_Ireland_VORF08","of":1331,"source":"ESRI","found":["EPSG",1331]}
 {"kind":"datum","name":"cHART_dATUM_uk_iRELAND_vorf08","of":1331,"source":"ESRI","found":["EPSG",1331]}
+{"kind":"datum","name":"Conakry 1905","of":6315,"source":"name","found":["EPSG",6315]}
+{"kind":"datum","name":"cONAKRY 1905","of":6315,"source":"name","found":["EPSG",6315]}
+{"kind":"datum","name":"Corrego Alegre","of":6225,"source":"EPSG","found":["EPSG",6225]}
+{"kind":"datum","name":"cORREGO aLEGRE","of":6225,"source":"EPSG","found":["EPSG",6225]}
+{"kind":"datum","name":"Corrego Alegre 1970-72","of":6225,"source":"name","found":["EPSG",6225]}
+{"kind":"datum","name":"cORREGO aLEGRE 1970-72","of":6225,"source":"name","found":["EPSG",6225]}
 {"kind":"datum","name":"Cyprus Geodetic Reference System 1993","of":1112,"source":"name","found":["EPSG",1112]}
 {"kind":"datum","name":"cYPRUS gEODETIC rEFERENCE sYSTEM 1993","of":1112,"source":"name","found":["EPSG",1112]}
-{"kind":"datum","name":"Côte d'Ivoire (Ivory Coast)","of":6143,"source":"EPSG","found":["EPSG",6142]}
-{"kind":"datum","name":"cÔTE D'iVOIRE (iVORY cOAST)","of":6143,"source":"EPSG","found":null}
-{"kind":"datum","name":"D96","of":6765,"source":"EPSG","found":["EPSG",6765]}
-{"kind":"datum","name":"d96","of":6765,"source":"EPSG","found":["EPSG",6765]}
-{"kind":"datum","name":"D96-17","of":6765,"source":"EPSG","found":["EPSG",6765]}
-{"kind":"datum","name":"d96-17","of":6765,"source":"EPSG","found":["EPSG",6765]}
+{"kind":"datum","name":"DGN95","of":6755,"source":"EPSG","found":["EPSG",6755]}
+{"kind":"datum","name":"dgn95","of":6755,"source":"EPSG","found":["EPSG",6755]}
 {"kind":"datum","name":"DIBA15 Intermediate Reference Frame","of":1339,"source":"name","found":["EPSG",1339]}
 {"kind":"datum","name":"diba15 iNTERMEDIATE rEFERENCE fRAME","of":1339,"source":"name","found":["EPSG",1339]}
 {"kind":"datum","name":"DIBA15-IRF","of":1339,"source":"EPSG","found":["EPSG",1339]}
@@ -347,215 +339,229 @@
 {"kind":"datum","name":"diba15_iNTERMEDIATE_rEFERENCE_fRAME","of":1339,"source":"ESRI","found":["EPSG",1339]}
 {"kind":"datum","name":"DVR90 ensemble","of":1371,"source":"EPSG","found":["EPSG",1371]}
 {"kind":"datum","name":"dvr90 ENSEMBLE","of":1371,"source":"EPSG","found":["EPSG",1371]}
-{"kind":"datum","name":"D_Abidjan_1987","of":6143,"source":"ESRI","found":["EPSG",6143]}
-{"kind":"datum","name":"d_aBIDJAN_1987","of":6143,"source":"ESRI","found":["EPSG",6143]}
-{"kind":"datum","name":"D_Arc_1960","of":6210,"source":"ESRI","found":["EPSG",6210]}
-{"kind":"datum","name":"d_aRC_1960","of":6210,"source":"ESRI","found":["EPSG",6210]}
-{"kind":"datum","name":"D_Australian","of":6003,"source":"ESRI","found":["EPSG",6003]}
-{"kind":"datum","name":"d_aUSTRALIAN","of":6003,"source":"ESRI","found":["EPSG",6003]}
-{"kind":"datum","name":"D_Australian (deprecated)","of":6003,"source":"ESRI","found":["EPSG",6003]}
-{"kind":"datum","name":"D_Australian_1966","of":6202,"source":"ESRI","found":["EPSG",6202]}
-{"kind":"datum","name":"d_aUSTRALIAN_1966","of":6202,"source":"ESRI","found":["EPSG",6202]}
-{"kind":"datum","name":"D_Azores_Oriental_Islands_1940","of":6184,"source":"ESRI","found":["EPSG",6184]}
-{"kind":"datum","name":"d_aZORES_oRIENTAL_iSLANDS_1940","of":6184,"source":"ESRI","found":["EPSG",6184]}
-{"kind":"datum","name":"D_Beacon_E_1945","of":6709,"source":"ESRI","found":["EPSG",6709]}
-{"kind":"datum","name":"d_bEACON_e_1945","of":6709,"source":"ESRI","found":["EPSG",6709]}
+{"kind":"datum","name":"D_ATF","of":6901,"source":"ESRI","found":["EPSG",6901]}
+{"kind":"datum","name":"d_atf","of":6901,"source":"ESRI","found":["EPSG",6901]}
+{"kind":"datum","name":"D_Airy_1830","of":6001,"source":"ESRI","found":["EPSG",6001]}
+{"kind":"datum","name":"d_aIRY_1830","of":6001,"source":"ESRI","found":["EPSG",6001]}
+{"kind":"datum","name":"D_Airy_1830 (deprecated)","of":6001,"source":"ESRI","found":["EPSG",6001]}
+{"kind":"datum","name":"D_Amersfoort","of":6289,"source":"ESRI","found":["EPSG",6289]}
+{"kind":"datum","name":"d_aMERSFOORT","of":6289,"source":"ESRI","found":["EPSG",6289]}
+{"kind":"datum","name":"D_Anguilla_1957","of":6600,"source":"ESRI","found":["EPSG",6600]}
+{"kind":"datum","name":"d_aNGUILLA_1957","of":6600,"source":"ESRI","found":["EPSG",6600]}
+{"kind":"datum","name":"D_Aratu","of":6208,"source":"ESRI","found":["EPSG",6208]}
+{"kind":"datum","name":"d_aRATU","of":6208,"source":"ESRI","found":["EPSG",6208]}
+{"kind":"datum","name":"D_Azores_Occidental_Islands_1939","of":6182,"source":"ESRI","found":["EPSG",6182]}
+{"kind":"datum","name":"d_aZORES_oCCIDENTAL_iSLANDS_1939","of":6182,"source":"ESRI","found":["EPSG",6182]}
+{"kind":"datum","name":"D_Bermuda_1957","of":6216,"source":"ESRI","found":["EPSG",6216]}
+{"kind":"datum","name":"d_bERMUDA_1957","of":6216,"source":"ESRI","found":["EPSG",6216]}
 {"kind":"datum","name":"D_Bioko","of":1136,"source":"ESRI","found":["EPSG",1136]}
 {"kind":"datum","name":"d_bIOKO","of":1136,"source":"ESRI","found":["EPSG",1136]}
-{"kind":"datum","name":"D_Bukit_Rimpah","of":6219,"source":"ESRI","found":["EPSG",6219]}
-{"kind":"datum","name":"d_bUKIT_rIMPAH","of":6219,"source":"ESRI","found":["EPSG",6219]}
-{"kind":"datum","name":"D_Cape_Canaveral","of":6717,"source":"ESRI","found":["EPSG",6717]}
-{"kind":"datum","name":"d_cAPE_cANAVERAL","of":6717,"source":"ESRI","found":["EPSG",6717]}
-{"kind":"datum","name":"D_Clarke_1880_IGN","of":6011,"source":"ESRI","found":["EPSG",6011]}
-{"kind":"datum","name":"d_cLARKE_1880_ign","of":6011,"source":"ESRI","found":["EPSG",6011]}
-{"kind":"datum","name":"D_Clarke_1880_IGN (deprecated)","of":6011,"source":"ESRI","found":["EPSG",6011]}
+{"kind":"datum","name":"D_Bissau","of":6165,"source":"ESRI","found":["EPSG",6165]}
+{"kind":"datum","name":"d_bISSAU","of":6165,"source":"ESRI","found":["EPSG",6165]}
+{"kind":"datum","name":"D_CH1903","of":6149,"source":"ESRI","found":["EPSG",6149]}
+{"kind":"datum","name":"d_ch1903","of":6149,"source":"ESRI","found":["EPSG",6149]}
+{"kind":"datum","name":"D_Camp_Area","of":6715,"source":"ESRI","found":["EPSG",6715]}
+{"kind":"datum","name":"d_cAMP_aREA","of":6715,"source":"ESRI","found":["EPSG",6715]}
+{"kind":"datum","name":"D_Clarke_1866_Michigan","of":6009,"source":"ESRI","found":["EPSG",6009]}
+{"kind":"datum","name":"d_cLARKE_1866_mICHIGAN","of":6009,"source":"ESRI","found":["EPSG",6009]}
+{"kind":"datum","name":"D_Clarke_1866_Michigan (deprecated)","of":6009,"source":"ESRI","found":["EPSG",6009]}
+{"kind":"datum","name":"D_Conakry_1905","of":6315,"source":"ESRI","found":["EPSG",6315]}
+{"kind":"datum","name":"d_cONAKRY_1905","of":6315,"source":"ESRI","found":["EPSG",6315]}
+{"kind":"datum","name":"D_Corrego_Alegre","of":6225,"source":"ESRI","found":["EPSG",6225]}
+{"kind":"datum","name":"d_cORREGO_aLEGRE","of":6225,"source":"ESRI","found":["EPSG",6225]}
 {"kind":"datum","name":"D_Cyprus_Geodetic_Reference_System_1993","of":1112,"source":"ESRI","found":["EPSG",1112]}
 {"kind":"datum","name":"d_cYPRUS_gEODETIC_rEFERENCE_sYSTEM_1993","of":1112,"source":"ESRI","found":["EPSG",1112]}
-{"kind":"datum","name":"D_Dealul_Piscului_1970","of":6317,"source":"ESRI","found":["EPSG",6317]}
-{"kind":"datum","name":"d_dEALUL_pISCULUI_1970","of":6317,"source":"ESRI","found":["EPSG",6317]}
-{"kind":"datum","name":"D_Dealul_Piscului_1970 (deprecated)","of":6317,"source":"ESRI","found":["EPSG",6317]}
-{"kind":"datum","name":"D_Deir_ez_Zor","of":6227,"source":"ESRI","found":["EPSG",6227]}
-{"kind":"datum","name":"d_dEIR_EZ_zOR","of":6227,"source":"ESRI","found":["EPSG",6227]}
-{"kind":"datum","name":"D_Dominica_1945","of":6602,"source":"ESRI","found":["EPSG",6602]}
-{"kind":"datum","name":"d_dOMINICA_1945","of":6602,"source":"ESRI","found":["EPSG",6602]}
-{"kind":"datum","name":"D_European_1979","of":6668,"source":"ESRI","found":["EPSG",6668]}
-{"kind":"datum","name":"d_eUROPEAN_1979","of":6668,"source":"ESRI","found":["EPSG",6668]}
-{"kind":"datum","name":"D_European_Libyan_1979","of":6159,"source":"ESRI","found":["EPSG",6159]}
-{"kind":"datum","name":"d_eUROPEAN_lIBYAN_1979","of":6159,"source":"ESRI","found":["EPSG",6159]}
-{"kind":"datum","name":"D_Everest_1830","of":6042,"source":"ESRI","found":["EPSG",6042]}
-{"kind":"datum","name":"d_eVEREST_1830","of":6042,"source":"ESRI","found":["EPSG",6042]}
-{"kind":"datum","name":"D_Everest_1830 (deprecated)","of":6042,"source":"ESRI","found":["EPSG",6042]}
-{"kind":"datum","name":"D_Faroe_Datum_1954","of":6741,"source":"ESRI","found":["EPSG",6741]}
-{"kind":"datum","name":"d_fAROE_dATUM_1954","of":6741,"source":"ESRI","found":["EPSG",6741]}
-{"kind":"datum","name":"D_GDA_1994","of":6283,"source":"ESRI","found":["EPSG",6283]}
-{"kind":"datum","name":"d_gda_1994","of":6283,"source":"ESRI","found":["EPSG",6283]}
+{"kind":"datum","name":"D_Datum_Geodesi_Nasional_1995","of":6755,"source":"ESRI","found":["EPSG",6755]}
+{"kind":"datum","name":"d_dATUM_gEODESI_nASIONAL_1995","of":6755,"source":"ESRI","found":["EPSG",6755]}
+{"kind":"datum","name":"D_Douala_1948","of":6192,"source":"ESRI","found":["EPSG",6192]}
+{"kind":"datum","name":"d_dOUALA_1948","of":6192,"source":"ESRI","found":["EPSG",6192]}
+{"kind":"datum","name":"D_Estonia_1992","of":6133,"source":"ESRI","found":["EPSG",6133]}
+{"kind":"datum","name":"d_eSTONIA_1992","of":6133,"source":"ESRI","found":["EPSG",6133]}
+{"kind":"datum","name":"D_Everest_Modified","of":6018,"source":"ESRI","found":["EPSG",6018]}
+{"kind":"datum","name":"d_eVEREST_mODIFIED","of":6018,"source":"ESRI","found":["EPSG",6018]}
+{"kind":"datum","name":"D_Everest_Modified (deprecated)","of":6018,"source":"ESRI","found":["EPSG",6018]}
+{"kind":"datum","name":"D_Fort_Desaix","of":6625,"source":"ESRI","found":["EPSG",6625]}
+{"kind":"datum","name":"d_fORT_dESAIX","of":6625,"source":"ESRI","found":["EPSG",6625]}
 {"kind":"datum","name":"D_GDBD2009","of":1056,"source":"ESRI","found":["EPSG",1056]}
 {"kind":"datum","name":"d_gdbd2009","of":1056,"source":"ESRI","found":["EPSG",1056]}
-{"kind":"datum","name":"D_Guyane_Francaise","of":6235,"source":"ESRI","found":["EPSG",6235]}
-{"kind":"datum","name":"d_gUYANE_fRANCAISE","of":6235,"source":"ESRI","found":["EPSG",6235]}
-{"kind":"datum","name":"D_Guyane_Francaise (deprecated)","of":6235,"source":"ESRI","found":["EPSG",6235]}
-{"kind":"datum","name":"D_Helmert_1906","of":6020,"source":"ESRI","found":["EPSG",6020]}
-{"kind":"datum","name":"d_hELMERT_1906","of":6020,"source":"ESRI","found":["EPSG",6020]}
-{"kind":"datum","name":"D_Helmert_1906 (deprecated)","of":6020,"source":"ESRI","found":["EPSG",6020]}
+{"kind":"datum","name":"D_GRS_1967","of":6036,"source":"ESRI","found":["EPSG",6036]}
+{"kind":"datum","name":"d_grs_1967","of":6036,"source":"ESRI","found":["EPSG",6036]}
+{"kind":"datum","name":"D_GRS_1967 (deprecated)","of":6036,"source":"ESRI","found":["EPSG",6036]}
+{"kind":"datum","name":"D_Gandajika_1970","of":6233,"source":"ESRI","found":["EPSG",6233]}
+{"kind":"datum","name":"d_gANDAJIKA_1970","of":6233,"source":"ESRI","found":["EPSG",6233]}
+{"kind":"datum","name":"D_Gandajika_1970 (deprecated)","of":6233,"source":"ESRI","found":["EPSG",6233]}
+{"kind":"datum","name":"D_Grand_Cayman_1959","of":6723,"source":"ESRI","found":["EPSG",6723]}
+{"kind":"datum","name":"d_gRAND_cAYMAN_1959","of":6723,"source":"ESRI","found":["EPSG",6723]}
+{"kind":"datum","name":"D_Greenland_1996","of":6747,"source":"ESRI","found":["EPSG",6747]}
+{"kind":"datum","name":"d_gREENLAND_1996","of":6747,"source":"ESRI","found":["EPSG",6747]}
+{"kind":"datum","name":"D_Greenland_1996 (deprecated)","of":6747,"source":"ESRI","found":["EPSG",6747]}
+{"kind":"datum","name":"D_Guam_1963","of":6675,"source":"ESRI","found":["EPSG",6675]}
+{"kind":"datum","name":"d_gUAM_1963","of":6675,"source":"ESRI","found":["EPSG",6675]}
+{"kind":"datum","name":"D_Hong_Kong_1963_67","of":6739,"source":"ESRI","found":["EPSG",6739]}
+{"kind":"datum","name":"d_hONG_kONG_1963_67","of":6739,"source":"ESRI","found":["EPSG",6739]}
 {"kind":"datum","name":"D_Hungarian_Datum_1909","of":1024,"source":"ESRI","found":["EPSG",1024]}
 {"kind":"datum","name":"d_hUNGARIAN_dATUM_1909","of":1024,"source":"ESRI","found":["EPSG",1024]}
-{"kind":"datum","name":"D_ITRF_1992","of":6651,"source":"ESRI","found":["EPSG",6651]}
-{"kind":"datum","name":"d_itrf_1992","of":6651,"source":"ESRI","found":["EPSG",6651]}
-{"kind":"datum","name":"D_Institut_Geographique_du_Congo_Belge_1955","of":6701,"source":"ESRI","found":["EPSG",6701]}
-{"kind":"datum","name":"d_iNSTITUT_gEOGRAPHIQUE_DU_cONGO_bELGE_1955","of":6701,"source":"ESRI","found":["EPSG",6701]}
-{"kind":"datum","name":"D_Islands_Network_1993","of":6659,"source":"ESRI","found":["EPSG",6659]}
-{"kind":"datum","name":"d_iSLANDS_nETWORK_1993","of":6659,"source":"ESRI","found":["EPSG",6659]}
+{"kind":"datum","name":"D_IGN53_Mare","of":6641,"source":"ESRI","found":["EPSG",6641]}
+{"kind":"datum","name":"d_ign53_mARE","of":6641,"source":"ESRI","found":["EPSG",6641]}
+{"kind":"datum","name":"D_IGN56_Lifou","of":6633,"source":"ESRI","found":["EPSG",6633]}
+{"kind":"datum","name":"d_ign56_lIFOU","of":6633,"source":"ESRI","found":["EPSG",6633]}
+{"kind":"datum","name":"D_IRENET95","of":6173,"source":"ESRI","found":["EPSG",6173]}
+{"kind":"datum","name":"d_irenet95","of":6173,"source":"ESRI","found":["EPSG",6173]}
+{"kind":"datum","name":"D_ITRF_1990","of":6649,"source":"ESRI","found":["EPSG",6649]}
+{"kind":"datum","name":"d_itrf_1990","of":6649,"source":"ESRI","found":["EPSG",6649]}
+{"kind":"datum","name":"D_Israel","of":6141,"source":"ESRI","found":["EPSG",6141]}
+{"kind":"datum","name":"d_iSRAEL","of":6141,"source":"ESRI","found":["EPSG",6141]}
 {"kind":"datum","name":"D_JGD_2011","of":1128,"source":"ESRI","found":["EPSG",1128]}
 {"kind":"datum","name":"d_jgd_2011","of":1128,"source":"ESRI","found":["EPSG",1128]}
-{"kind":"datum","name":"D_Johnston_Island_1961","of":6725,"source":"ESRI","found":["EPSG",6725]}
-{"kind":"datum","name":"d_jOHNSTON_iSLAND_1961","of":6725,"source":"ESRI","found":["EPSG",6725]}
-{"kind":"datum","name":"D_Kalianpur_1880","of":6243,"source":"ESRI","found":["EPSG",6243]}
-{"kind":"datum","name":"d_kALIANPUR_1880","of":6243,"source":"ESRI","found":["EPSG",6243]}
+{"kind":"datum","name":"D_Jamaica_1875","of":6241,"source":"ESRI","found":["EPSG",6241]}
+{"kind":"datum","name":"d_jAMAICA_1875","of":6241,"source":"ESRI","found":["EPSG",6241]}
 {"kind":"datum","name":"D_Kyrgyz_Republic_2006","of":1160,"source":"ESRI","found":["EPSG",1160]}
 {"kind":"datum","name":"d_kYRGYZ_rEPUBLIC_2006","of":1160,"source":"ESRI","found":["EPSG",1160]}
-{"kind":"datum","name":"D_Lao_1993","of":6677,"source":"ESRI","found":["EPSG",6677]}
-{"kind":"datum","name":"d_lAO_1993","of":6677,"source":"ESRI","found":["EPSG",6677]}
-{"kind":"datum","name":"D_Liberia_1964","of":6251,"source":"ESRI","found":["EPSG",6251]}
-{"kind":"datum","name":"d_lIBERIA_1964","of":6251,"source":"ESRI","found":["EPSG",6251]}
+{"kind":"datum","name":"D_Lake","of":6249,"source":"ESRI","found":["EPSG",6249]}
+{"kind":"datum","name":"d_lAKE","of":6249,"source":"ESRI","found":["EPSG",6249]}
+{"kind":"datum","name":"D_Le_Pouce_1934","of":6699,"source":"ESRI","found":["EPSG",6699]}
+{"kind":"datum","name":"d_lE_pOUCE_1934","of":6699,"source":"ESRI","found":["EPSG",6699]}
+{"kind":"datum","name":"D_Lisbon_1890","of":6666,"source":"ESRI","found":["EPSG",6666]}
+{"kind":"datum","name":"d_lISBON_1890","of":6666,"source":"ESRI","found":["EPSG",6666]}
 {"kind":"datum","name":"D_MOLDREF99","of":1032,"source":"ESRI","found":["EPSG",1032]}
 {"kind":"datum","name":"d_moldref99","of":1032,"source":"ESRI","found":["EPSG",1032]}
-{"kind":"datum","name":"D_Madrid_1870","of":6903,"source":"ESRI","found":["EPSG",6903]}
-{"kind":"datum","name":"d_mADRID_1870","of":6903,"source":"ESRI","found":["EPSG",6903]}
-{"kind":"datum","name":"D_Malongo_1987","of":6259,"source":"ESRI","found":["EPSG",6259]}
-{"kind":"datum","name":"d_mALONGO_1987","of":6259,"source":"ESRI","found":["EPSG",6259]}
+{"kind":"datum","name":"D_Makassar","of":6257,"source":"ESRI","found":["EPSG",6257]}
+{"kind":"datum","name":"d_mAKASSAR","of":6257,"source":"ESRI","found":["EPSG",6257]}
 {"kind":"datum","name":"D_Mexico_ITRF2008","of":1120,"source":"ESRI","found":["EPSG",1120]}
 {"kind":"datum","name":"d_mEXICO_itrf2008","of":1120,"source":"ESRI","found":["EPSG",1120]}
-{"kind":"datum","name":"D_NTF","of":6275,"source":"ESRI","found":["EPSG",6275]}
-{"kind":"datum","name":"d_ntf","of":6275,"source":"ESRI","found":["EPSG",6275]}
-{"kind":"datum","name":"D_NZGD_2000","of":6167,"source":"ESRI","found":["EPSG",6167]}
-{"kind":"datum","name":"d_nzgd_2000","of":6167,"source":"ESRI","found":["EPSG",6167]}
-{"kind":"datum","name":"D_Nakhl-e_Ghanem","of":6693,"source":"ESRI","found":["EPSG",6693]}
-{"kind":"datum","name":"d_nAKHL-E_gHANEM","of":6693,"source":"ESRI","found":["EPSG",6693]}
-{"kind":"datum","name":"D_North_American_1927","of":6267,"source":"ESRI","found":["EPSG",6267]}
-{"kind":"datum","name":"d_nORTH_aMERICAN_1927","of":6267,"source":"ESRI","found":["EPSG",6267]}
-{"kind":"datum","name":"D_Old_Hawaiian","of":6135,"source":"ESRI","found":["EPSG",6135]}
-{"kind":"datum","name":"d_oLD_hAWAIIAN","of":6135,"source":"ESRI","found":["EPSG",6135]}
+{"kind":"datum","name":"D_Monte_Mario","of":6265,"source":"ESRI","found":["EPSG",6265]}
+{"kind":"datum","name":"d_mONTE_mARIO","of":6265,"source":"ESRI","found":["EPSG",6265]}
+{"kind":"datum","name":"D_Moorea_1987","of":6691,"source":"ESRI","found":["EPSG",6691]}
+{"kind":"datum","name":"d_mOOREA_1987","of":6691,"source":"ESRI","found":["EPSG",6691]}
+{"kind":"datum","name":"D_Mount_Dillon","of":6157,"source":"ESRI","found":["EPSG",6157]}
+{"kind":"datum","name":"d_mOUNT_dILLON","of":6157,"source":"ESRI","found":["EPSG",6157]}
+{"kind":"datum","name":"D_NAD_1927_Definition_1976","of":6608,"source":"ESRI","found":["EPSG",6608]}
+{"kind":"datum","name":"d_nad_1927_dEFINITION_1976","of":6608,"source":"ESRI","found":["EPSG",6608]}
+{"kind":"datum","name":"D_NGO_1948","of":6273,"source":"ESRI","found":["EPSG",6273]}
+{"kind":"datum","name":"d_ngo_1948","of":6273,"source":"ESRI","found":["EPSG",6273]}
+{"kind":"datum","name":"D_Nord_Sahara_1959","of":6307,"source":"ESRI","found":["EPSG",6307]}
+{"kind":"datum","name":"d_nORD_sAHARA_1959","of":6307,"source":"ESRI","found":["EPSG",6307]}
+{"kind":"datum","name":"D_Palestine_1923","of":6281,"source":"ESRI","found":["EPSG",6281]}
+{"kind":"datum","name":"d_pALESTINE_1923","of":6281,"source":"ESRI","found":["EPSG",6281]}
 {"kind":"datum","name":"D_Panama-Colon-1911","of":1072,"source":"ESRI","found":["EPSG",1072]}
 {"kind":"datum","name":"d_pANAMA-cOLON-1911","of":1072,"source":"ESRI","found":["EPSG",1072]}
-{"kind":"datum","name":"D_Qornoq_1927","of":6194,"source":"ESRI","found":["EPSG",6194]}
-{"kind":"datum","name":"d_qORNOQ_1927","of":6194,"source":"ESRI","found":["EPSG",6194]}
-{"kind":"datum","name":"D_RGR_1992","of":6627,"source":"ESRI","found":["EPSG",6627]}
-{"kind":"datum","name":"d_rgr_1992","of":6627,"source":"ESRI","found":["EPSG",6627]}
-{"kind":"datum","name":"D_Reseau_Geodesique_de_Nouvelle_Caledonie_1991-93","of":6749,"source":"ESRI","found":["EPSG",6749]}
-{"kind":"datum","name":"d_rESEAU_gEODESIQUE_DE_nOUVELLE_cALEDONIE_1991-93","of":6749,"source":"ESRI","found":["EPSG",6749]}
+{"kind":"datum","name":"D_Philippine_Reference_System_1992","of":6683,"source":"ESRI","found":["EPSG",6683]}
+{"kind":"datum","name":"d_pHILIPPINE_rEFERENCE_sYSTEM_1992","of":6683,"source":"ESRI","found":["EPSG",6683]}
+{"kind":"datum","name":"D_Phillipine_Reference_System_1992","of":6683,"source":"ESRI_OLD","found":["EPSG",6683]}
+{"kind":"datum","name":"d_pHILLIPINE_rEFERENCE_sYSTEM_1992","of":6683,"source":"ESRI_OLD","found":["EPSG",6683]}
+{"kind":"datum","name":"D_Pitcairn_2006","of":6763,"source":"ESRI","found":["EPSG",6763]}
+{"kind":"datum","name":"d_pITCAIRN_2006","of":6763,"source":"ESRI","found":["EPSG",6763]}
+{"kind":"datum","name":"D_Pulkovo_1995","of":6200,"source":"ESRI","found":["EPSG",6200]}
+{"kind":"datum","name":"d_pULKOVO_1995","of":6200,"source":"ESRI","found":["EPSG",6200]}
+{"kind":"datum","name":"D_Reykjavik_1900","of":6657,"source":"ESRI","found":["EPSG",6657]}
+{"kind":"datum","name":"d_rEYKJAVIK_1900","of":6657,"source":"ESRI","found":["EPSG",6657]}
 {"kind":"datum","name":"D_SIRGAS-Chile","of":1064,"source":"ESRI_OLD","found":["EPSG",1064]}
 {"kind":"datum","name":"d_sirgas-cHILE","of":1064,"source":"ESRI_OLD","found":["EPSG",1064]}
-{"kind":"datum","name":"D_ST71_Belep","of":6643,"source":"ESRI","found":["EPSG",6643]}
-{"kind":"datum","name":"d_st71_bELEP","of":6643,"source":"ESRI","found":["EPSG",6643]}
-{"kind":"datum","name":"D_SVY21","of":6757,"source":"ESRI","found":["EPSG",6757]}
-{"kind":"datum","name":"d_svy21","of":6757,"source":"ESRI","found":["EPSG",6757]}
-{"kind":"datum","name":"D_SWEREF99","of":6619,"source":"ESRI","found":["EPSG",6619]}
-{"kind":"datum","name":"d_sweref99","of":6619,"source":"ESRI","found":["EPSG",6619]}
-{"kind":"datum","name":"D_Sapper_Hill_1943","of":6292,"source":"ESRI","found":["EPSG",6292]}
-{"kind":"datum","name":"d_sAPPER_hILL_1943","of":6292,"source":"ESRI","found":["EPSG",6292]}
-{"kind":"datum","name":"D_Sierra_Leone_1968","of":6175,"source":"ESRI","found":["EPSG",6175]}
-{"kind":"datum","name":"d_sIERRA_lEONE_1968","of":6175,"source":"ESRI","found":["EPSG",6175]}
-{"kind":"datum","name":"D_Slovenia_Geodetic_Datum_1996","of":6765,"source":"ESRI","found":["EPSG",6765]}
-{"kind":"datum","name":"d_sLOVENIA_gEODETIC_dATUM_1996","of":6765,"source":"ESRI","found":["EPSG",6765]}
-{"kind":"datum","name":"D_Swiss_TRF_1995","of":6151,"source":"ESRI","found":["EPSG",6151]}
-{"kind":"datum","name":"d_sWISS_trf_1995","of":6151,"source":"ESRI","found":["EPSG",6151]}
-{"kind":"datum","name":"D_TM75","of":6300,"source":"ESRI","found":["EPSG",6300]}
-{"kind":"datum","name":"d_tm75","of":6300,"source":"ESRI","found":["EPSG",6300]}
-{"kind":"datum","name":"D_Tete","of":6127,"source":"ESRI","found":["EPSG",6127]}
-{"kind":"datum","name":"d_tETE","of":6127,"source":"ESRI","found":["EPSG",6127]}
-{"kind":"datum","name":"D_WGS_1984_Major_Auxiliary_Sphere","of":6055,"source":"ESRI","found":["ESRI",106283]}
-{"kind":"datum","name":"d_wgs_1984_mAJOR_aUXILIARY_sPHERE","of":6055,"source":"ESRI","found":["ESRI",106283]}
-{"kind":"datum","name":"D_WGS_1984_Major_Auxiliary_Sphere (deprecated)","of":6055,"source":"ESRI","found":["ESRI",106283]}
-{"kind":"datum","name":"D_Wake_Island_1952","of":6733,"source":"ESRI","found":["EPSG",6733]}
-{"kind":"datum","name":"d_wAKE_iSLAND_1952","of":6733,"source":"ESRI","found":["EPSG",6733]}
-{"kind":"datum","name":"D_Xian_1980","of":6610,"source":"ESRI","found":["EPSG",6610]}
-{"kind":"datum","name":"d_xIAN_1980","of":6610,"source":"ESRI","found":["EPSG",6610]}
-{"kind":"datum","name":"D_Yacare","of":6309,"source":"ESRI","found":["EPSG",6309]}
-{"kind":"datum","name":"d_yACARE","of":6309,"source":"ESRI","found":["EPSG",6309]}
+{"kind":"datum","name":"D_Samboja","of":6125,"source":"ESRI","found":["EPSG",6125]}
+{"kind":"datum","name":"d_sAMBOJA","of":6125,"source":"ESRI","found":["EPSG",6125]}
+{"kind":"datum","name":"D_Samboja (deprecated)","of":6125,"source":"ESRI","found":["EPSG",6125]}
+{"kind":"datum","name":"D_Selvagem_Grande_1938","of":6616,"source":"ESRI","found":["EPSG",6616]}
+{"kind":"datum","name":"d_sELVAGEM_gRANDE_1938","of":6616,"source":"ESRI","found":["EPSG",6616]}
+{"kind":"datum","name":"D_Sphere_International_1924_Authalic","of":6053,"source":"ESRI","found":["EPSG",6053]}
+{"kind":"datum","name":"d_sPHERE_iNTERNATIONAL_1924_aUTHALIC","of":6053,"source":"ESRI","found":["EPSG",6053]}
+{"kind":"datum","name":"D_Sphere_International_1924_Authalic (deprecated)","of":6053,"source":"ESRI","found":["EPSG",6053]}
+{"kind":"datum","name":"D_Struve_1860","of":6028,"source":"ESRI","found":["EPSG",6028]}
+{"kind":"datum","name":"d_sTRUVE_1860","of":6028,"source":"ESRI","found":["EPSG",6028]}
+{"kind":"datum","name":"D_Struve_1860 (deprecated)","of":6028,"source":"ESRI","found":["EPSG",6028]}
+{"kind":"datum","name":"D_Tern_Island_1961","of":6707,"source":"ESRI","found":["EPSG",6707]}
+{"kind":"datum","name":"d_tERN_iSLAND_1961","of":6707,"source":"ESRI","found":["EPSG",6707]}
+{"kind":"datum","name":"D_Timbalai_1948","of":6298,"source":"ESRI","found":["EPSG",6298]}
+{"kind":"datum","name":"d_tIMBALAI_1948","of":6298,"source":"ESRI","found":["EPSG",6298]}
+{"kind":"datum","name":"D_Viti_Levu_1916","of":6731,"source":"ESRI","found":["ESRI",106228]}
+{"kind":"datum","name":"d_vITI_lEVU_1916","of":6731,"source":"ESRI","found":["ESRI",106228]}
+{"kind":"datum","name":"D_Viti_Levu_1916 (deprecated)","of":6731,"source":"ESRI","found":["ESRI",106228]}
 {"kind":"datum","name":"Dansk Vertikal Reference 1990 ensemble","of":1371,"source":"name","found":["EPSG",1371]}
 {"kind":"datum","name":"dANSK vERTIKAL rEFERENCE 1990 ENSEMBLE","of":1371,"source":"name","found":["EPSG",1371]}
 {"kind":"datum","name":"Dansk_Vertikal_Reference_1990_ensemble","of":1371,"source":"ESRI","found":["EPSG",1371]}
 {"kind":"datum","name":"dANSK_vERTIKAL_rEFERENCE_1990_ENSEMBLE","of":1371,"source":"ESRI","found":["EPSG",1371]}
-{"kind":"datum","name":"Dealul Piscului 1970","of":6317,"source":"name","found":["EPSG",6317]}
-{"kind":"datum","name":"dEALUL pISCULUI 1970","of":6317,"source":"name","found":["EPSG",6317]}
-{"kind":"datum","name":"Dealul Piscului 1970 (deprecated)","of":6317,"source":"name","found":["EPSG",6317]}
-{"kind":"datum","name":"Deir ez Zor","of":6227,"source":"name","found":["EPSG",6227]}
-{"kind":"datum","name":"dEIR EZ zOR","of":6227,"source":"name","found":["EPSG",6227]}
-{"kind":"datum","name":"Dominica 1945","of":6602,"source":"name","found":["EPSG",6602]}
-{"kind":"datum","name":"dOMINICA 1945","of":6602,"source":"name","found":["EPSG",6602]}
+{"kind":"datum","name":"Datum Geodesi Nasional 1995","of":6755,"source":"name","found":["EPSG",6755]}
+{"kind":"datum","name":"dATUM gEODESI nASIONAL 1995","of":6755,"source":"name","found":["EPSG",6755]}
+{"kind":"datum","name":"Douala 1948","of":6192,"source":"name","found":["EPSG",6192]}
+{"kind":"datum","name":"dOUALA 1948","of":6192,"source":"name","found":["EPSG",6192]}
 {"kind":"datum","name":"Dunedin-Bluff 1960","of":1040,"source":"name","found":["EPSG",1040]}
 {"kind":"datum","name":"dUNEDIN-bLUFF 1960","of":1040,"source":"name","found":["EPSG",1040]}
 {"kind":"datum","name":"Dunedin_Bluff_1960","of":1040,"source":"ESRI","found":["EPSG",1040]}
 {"kind":"datum","name":"dUNEDIN_bLUFF_1960","of":1040,"source":"ESRI","found":["EPSG",1040]}
-{"kind":"datum","name":"ED79","of":6668,"source":"EPSG","found":["EPSG",6668]}
-{"kind":"datum","name":"ed79","of":6668,"source":"EPSG","found":["EPSG",6668]}
-{"kind":"datum","name":"ELD79","of":6159,"source":"EPSG","found":["EPSG",6159]}
-{"kind":"datum","name":"eld79","of":6159,"source":"EPSG","found":["EPSG",6159]}
+{"kind":"datum","name":"EST92","of":6133,"source":"EPSG","found":["EPSG",6133]}
+{"kind":"datum","name":"est92","of":6133,"source":"EPSG","found":["EPSG",6133]}
 {"kind":"datum","name":"ETRF97","of":1185,"source":"EPSG","found":["EPSG",1185]}
 {"kind":"datum","name":"etrf97","of":1185,"source":"EPSG","found":["EPSG",1185]}
-{"kind":"datum","name":"ETRS89-CHE [CHTRS95]","of":6151,"source":"EPSG","found":["EPSG",6151]}
-{"kind":"datum","name":"etrs89-che [chtrs95]","of":6151,"source":"EPSG","found":["EPSG",6151]}
+{"kind":"datum","name":"ETRS89","of":6173,"source":"EPSG","found":["EPSG",6258]}
+{"kind":"datum","name":"etrs89","of":6173,"source":"EPSG","found":["EPSG",6258]}
+{"kind":"datum","name":"ETRS89-IRE [ETRF2000]","of":6173,"source":"name","found":["EPSG",6173]}
+{"kind":"datum","name":"etrs89-ire [etrf2000]","of":6173,"source":"name","found":["EPSG",6173]}
 {"kind":"datum","name":"ETRS89-MDA [MOLDREF99]","of":1032,"source":"EPSG","found":["EPSG",1032]}
 {"kind":"datum","name":"etrs89-mda [moldref99]","of":1032,"source":"EPSG","found":["EPSG",1032]}
 {"kind":"datum","name":"ETRS89-NLD [AGRS2010]","of":1427,"source":"EPSG","found":["EPSG",1427]}
 {"kind":"datum","name":"etrs89-nld [agrs2010]","of":1427,"source":"EPSG","found":["EPSG",1427]}
 {"kind":"datum","name":"ETRS89-SVK [SKTRF2022]","of":1435,"source":"name","found":["EPSG",1435]}
 {"kind":"datum","name":"etrs89-svk [sktrf2022]","of":1435,"source":"name","found":["EPSG",1435]}
-{"kind":"datum","name":"ETRS89-SVN [D96-17]","of":6765,"source":"EPSG","found":["EPSG",6765]}
-{"kind":"datum","name":"etrs89-svn [d96-17]","of":6765,"source":"EPSG","found":["EPSG",6765]}
-{"kind":"datum","name":"ETRS89-SVN [D96]","of":6765,"source":"EPSG","found":["EPSG",6765]}
-{"kind":"datum","name":"etrs89-svn [d96]","of":6765,"source":"EPSG","found":["EPSG",6765]}
-{"kind":"datum","name":"ETRS89-SWE [SWEREF 99]","of":6619,"source":"EPSG","found":["EPSG",6619]}
-{"kind":"datum","name":"etrs89-swe [sweref 99]","of":6619,"source":"EPSG","found":["EPSG",6619]}
 {"kind":"datum","name":"ETRS89-XKX [KOSOVAREF01]","of":1251,"source":"EPSG","found":["EPSG",1251]}
 {"kind":"datum","name":"etrs89-xkx [kosovaref01]","of":1251,"source":"EPSG","found":["EPSG",1251]}
-{"kind":"datum","name":"El Cubo","of":9306,"source":"name","found":null}
-{"kind":"datum","name":"eL cUBO","of":9306,"source":"name","found":null}
-{"kind":"datum","name":"European Datum 1979","of":6668,"source":"name","found":["EPSG",6668]}
-{"kind":"datum","name":"eUROPEAN dATUM 1979","of":6668,"source":"name","found":["EPSG",6668]}
-{"kind":"datum","name":"European Libyan Datum 1979","of":6159,"source":"name","found":["EPSG",6159]}
-{"kind":"datum","name":"eUROPEAN lIBYAN dATUM 1979","of":6159,"source":"name","found":["EPSG",6159]}
+{"kind":"datum","name":"Estonia 1992","of":6133,"source":"name","found":["EPSG",6133]}
+{"kind":"datum","name":"eSTONIA 1992","of":6133,"source":"name","found":["EPSG",6133]}
 {"kind":"datum","name":"European Terrestrial Reference Frame 1997","of":1185,"source":"name","found":["EPSG",1185]}
 {"kind":"datum","name":"eUROPEAN tERRESTRIAL rEFERENCE fRAME 1997","of":1185,"source":"name","found":["EPSG",1185]}
 {"kind":"datum","name":"European_Terrestrial_Reference_Frame_1997","of":1185,"source":"ESRI","found":["EPSG",1185]}
 {"kind":"datum","name":"eUROPEAN_tERRESTRIAL_rEFERENCE_fRAME_1997","of":1185,"source":"ESRI","found":["EPSG",1185]}
-{"kind":"datum","name":"FD54","of":6741,"source":"EPSG","found":["EPSG",6741]}
-{"kind":"datum","name":"fd54","of":6741,"source":"EPSG","found":["EPSG",6741]}
-{"kind":"datum","name":"Faroe Datum 1954","of":6741,"source":"name","found":["EPSG",6741]}
-{"kind":"datum","name":"fAROE dATUM 1954","of":6741,"source":"name","found":["EPSG",6741]}
-{"kind":"datum","name":"Flannan Isles","of":5146,"source":"name","found":["EPSG",5146]}
-{"kind":"datum","name":"fLANNAN iSLES","of":5146,"source":"name","found":["EPSG",5146]}
-{"kind":"datum","name":"Flannan_Isles","of":5146,"source":"ESRI","found":["EPSG",5146]}
-{"kind":"datum","name":"fLANNAN_iSLES","of":5146,"source":"ESRI","found":["EPSG",5146]}
-{"kind":"datum","name":"GDA94","of":6283,"source":"EPSG","found":["EPSG",6283]}
-{"kind":"datum","name":"gda94","of":6283,"source":"EPSG","found":["EPSG",6283]}
+{"kind":"datum","name":"Fort Desaix","of":6625,"source":"EPSG","found":["EPSG",6625]}
+{"kind":"datum","name":"fORT dESAIX","of":6625,"source":"EPSG","found":["EPSG",6625]}
+{"kind":"datum","name":"GCGD59","of":6723,"source":"EPSG","found":["EPSG",6723]}
+{"kind":"datum","name":"gcgd59","of":6723,"source":"EPSG","found":["EPSG",6723]}
 {"kind":"datum","name":"GDBD2009","of":1056,"source":"EPSG","found":["EPSG",1056]}
 {"kind":"datum","name":"gdbd2009","of":1056,"source":"EPSG","found":["EPSG",1056]}
 {"kind":"datum","name":"GDM2000 (2016)","of":1470,"source":"EPSG","found":["EPSG",1470]}
 {"kind":"datum","name":"gdm2000 (2016)","of":1470,"source":"EPSG","found":["EPSG",1470]}
+{"kind":"datum","name":"GHA","of":5176,"source":"EPSG","found":["EPSG",5176]}
+{"kind":"datum","name":"gha","of":5176,"source":"EPSG","found":["EPSG",5176]}
 {"kind":"datum","name":"GLLAT","of":1459,"source":"EPSG","found":["EPSG",1459]}
 {"kind":"datum","name":"gllat","of":1459,"source":"EPSG","found":["EPSG",1459]}
 {"kind":"datum","name":"GLMSL(2023)","of":1387,"source":"EPSG","found":["EPSG",1387]}
 {"kind":"datum","name":"glmsl(2023)","of":1387,"source":"EPSG","found":["EPSG",1387]}
+{"kind":"datum","name":"GR96","of":6747,"source":"EPSG","found":["EPSG",1421]}
+{"kind":"datum","name":"gr96","of":6747,"source":"EPSG","found":["EPSG",1421]}
+{"kind":"datum","name":"GR96 (deprecated)","of":6747,"source":"EPSG","found":["EPSG",6747]}
 {"kind":"datum","name":"GR96(2021)","of":1419,"source":"EPSG","found":["EPSG",1419]}
 {"kind":"datum","name":"gr96(2021)","of":1419,"source":"EPSG","found":["EPSG",1419]}
 {"kind":"datum","name":"GS-IRF","of":1347,"source":"EPSG","found":["EPSG",1347]}
 {"kind":"datum","name":"gs-irf","of":1347,"source":"EPSG","found":["EPSG",1347]}
-{"kind":"datum","name":"Gandajika","of":6685,"source":"name","found":["EPSG",6685]}
-{"kind":"datum","name":"gANDAJIKA","of":6685,"source":"name","found":["EPSG",6685]}
-{"kind":"datum","name":"Gandajika (deprecated)","of":6685,"source":"name","found":["EPSG",6685]}
+{"kind":"datum","name":"Gandajika 1970","of":6233,"source":"name","found":["EPSG",6233]}
+{"kind":"datum","name":"gANDAJIKA 1970","of":6233,"source":"name","found":["EPSG",6233]}
+{"kind":"datum","name":"Gandajika 1970 (deprecated)","of":6233,"source":"name","found":["EPSG",6233]}
+{"kind":"datum","name":"Gebrauchshohen ADRIA","of":5176,"source":"name","found":["EPSG",5176]}
+{"kind":"datum","name":"gEBRAUCHSHOHEN adria","of":5176,"source":"name","found":["EPSG",5176]}
+{"kind":"datum","name":"Gebrauchshohen_Adria","of":5176,"source":"ESRI","found":["EPSG",5176]}
+{"kind":"datum","name":"gEBRAUCHSHOHEN_aDRIA","of":5176,"source":"ESRI","found":["EPSG",5176]}
 {"kind":"datum","name":"Generalstabens System Intermediate Datum","of":1347,"source":"name","found":["EPSG",1347]}
 {"kind":"datum","name":"gENERALSTABENS sYSTEM iNTERMEDIATE dATUM","of":1347,"source":"name","found":["EPSG",1347]}
 {"kind":"datum","name":"Generalstabens_System_Intermediate_Datum","of":1347,"source":"ESRI","found":["EPSG",1347]}
 {"kind":"datum","name":"gENERALSTABENS_sYSTEM_iNTERMEDIATE_dATUM","of":1347,"source":"ESRI","found":["EPSG",1347]}
 {"kind":"datum","name":"Geocentric Datum Brunei Darussalam 2009","of":1056,"source":"name","found":["EPSG",1056]}
 {"kind":"datum","name":"gEOCENTRIC dATUM bRUNEI dARUSSALAM 2009","of":1056,"source":"name","found":["EPSG",1056]}
-{"kind":"datum","name":"Geocentric Datum of Australia 1994","of":6283,"source":"name","found":["EPSG",6283]}
-{"kind":"datum","name":"gEOCENTRIC dATUM OF aUSTRALIA 1994","of":6283,"source":"name","found":["EPSG",6283]}
 {"kind":"datum","name":"Geocentric Datum of Malaysia 2000 (Revision 2016)","of":1470,"source":"name","found":["EPSG",1470]}
 {"kind":"datum","name":"gEOCENTRIC dATUM OF mALAYSIA 2000 (rEVISION 2016)","of":1470,"source":"name","found":["EPSG",1470]}
-{"kind":"datum","name":"Geodetic Datum of 1965","of":6300,"source":"name","found":["EPSG",6300]}
-{"kind":"datum","name":"gEODETIC dATUM OF 1965","of":6300,"source":"name","found":["EPSG",6300]}
+{"kind":"datum","name":"Gisborne","of":5160,"source":"EPSG","found":["EPSG",5160]}
+{"kind":"datum","name":"gISBORNE","of":5160,"source":"EPSG","found":["EPSG",5160]}
+{"kind":"datum","name":"Gisborne","of":5160,"source":"ESRI","found":["EPSG",5160]}
+{"kind":"datum","name":"gISBORNE","of":5160,"source":"ESRI","found":["EPSG",5160]}
+{"kind":"datum","name":"Gisborne 1926","of":5160,"source":"name","found":["EPSG",5160]}
+{"kind":"datum","name":"gISBORNE 1926","of":5160,"source":"name","found":["EPSG",5160]}
+{"kind":"datum","name":"Grand Cayman 1959","of":6723,"source":"EPSG","found":["EPSG",6723]}
+{"kind":"datum","name":"gRAND cAYMAN 1959","of":6723,"source":"EPSG","found":["EPSG",6723]}
+{"kind":"datum","name":"Grand Cayman Geodetic Datum 1959","of":6723,"source":"name","found":["EPSG",6723]}
+{"kind":"datum","name":"gRAND cAYMAN gEODETIC dATUM 1959","of":6723,"source":"name","found":["EPSG",6723]}
+{"kind":"datum","name":"Greek (Athens)","of":6815,"source":"name","found":["EPSG",6815]}
+{"kind":"datum","name":"gREEK (aTHENS)","of":6815,"source":"name","found":["EPSG",6815]}
+{"kind":"datum","name":"Greek_(Athens)","of":6815,"source":"ESRI","found":["EPSG",6815]}
+{"kind":"datum","name":"gREEK_(aTHENS)","of":6815,"source":"ESRI","found":["EPSG",6815]}
+{"kind":"datum","name":"Greenland 1996","of":6747,"source":"name","found":["EPSG",6747]}
+{"kind":"datum","name":"gREENLAND 1996","of":6747,"source":"name","found":["EPSG",6747]}
+{"kind":"datum","name":"Greenland 1996 (deprecated)","of":6747,"source":"name","found":["EPSG",6747]}
 {"kind":"datum","name":"Greenland Lowest Astronomical Tide ","of":1459,"source":"name","found":["EPSG",1459]}
 {"kind":"datum","name":"gREENLAND lOWEST aSTRONOMICAL tIDE ","of":1459,"source":"name","found":["EPSG",1459]}
 {"kind":"datum","name":"Greenland Mean Sea Level (2023)","of":1387,"source":"name","found":["EPSG",1387]}
@@ -566,81 +572,74 @@
 {"kind":"datum","name":"gREENLAND_mEAN_sEA_lEVEL_(2023)","of":1387,"source":"ESRI","found":["EPSG",1387]}
 {"kind":"datum","name":"Greenland_Reference_1996_(2021)","of":1419,"source":"ESRI","found":["EPSG",1419]}
 {"kind":"datum","name":"gREENLAND_rEFERENCE_1996_(2021)","of":1419,"source":"ESRI","found":["EPSG",1419]}
-{"kind":"datum","name":"Guyane Francaise","of":6235,"source":"name","found":["EPSG",6623]}
-{"kind":"datum","name":"gUYANE fRANCAISE","of":6235,"source":"name","found":["EPSG",6623]}
-{"kind":"datum","name":"Guyane Francaise (deprecated)","of":6235,"source":"name","found":["EPSG",6235]}
+{"kind":"datum","name":"Guam 1963","of":6675,"source":"name","found":["EPSG",6675]}
+{"kind":"datum","name":"gUAM 1963","of":6675,"source":"name","found":["EPSG",6675]}
 {"kind":"datum","name":"HD1909","of":1024,"source":"EPSG","found":["EPSG",1024]}
 {"kind":"datum","name":"hd1909","of":1024,"source":"EPSG","found":["EPSG",1024]}
+{"kind":"datum","name":"HK63(67)","of":6739,"source":"EPSG","found":["EPSG",6739]}
+{"kind":"datum","name":"hk63(67)","of":6739,"source":"EPSG","found":["EPSG",6739]}
+{"kind":"datum","name":"Hong Kong 1963(67)","of":6739,"source":"name","found":["EPSG",6739]}
+{"kind":"datum","name":"hONG kONG 1963(67)","of":6739,"source":"name","found":["EPSG",6739]}
+{"kind":"datum","name":"Hong Kong Chart Datum","of":5136,"source":"name","found":["EPSG",5136]}
+{"kind":"datum","name":"hONG kONG cHART dATUM","of":5136,"source":"name","found":["EPSG",5136]}
+{"kind":"datum","name":"Hong_Kong_Chart_Datum","of":5136,"source":"ESRI","found":["EPSG",5136]}
+{"kind":"datum","name":"hONG_kONG_cHART_dATUM","of":5136,"source":"ESRI","found":["EPSG",5136]}
 {"kind":"datum","name":"Horta","of":1104,"source":"name","found":["EPSG",1104]}
 {"kind":"datum","name":"hORTA","of":1104,"source":"name","found":["EPSG",1104]}
+{"kind":"datum","name":"Huahine SAU 2001","of":5200,"source":"name","found":["EPSG",5200]}
+{"kind":"datum","name":"hUAHINE sau 2001","of":5200,"source":"name","found":["EPSG",5200]}
+{"kind":"datum","name":"Huahine_SAU_2001","of":5200,"source":"ESRI","found":["EPSG",5200]}
+{"kind":"datum","name":"hUAHINE_sau_2001","of":5200,"source":"ESRI","found":["EPSG",5200]}
 {"kind":"datum","name":"Hungarian Datum 1909","of":1024,"source":"name","found":["EPSG",1024]}
 {"kind":"datum","name":"hUNGARIAN dATUM 1909","of":1024,"source":"name","found":["EPSG",1024]}
-{"kind":"datum","name":"IERS Terrestrial Reference Frame 1992","of":6651,"source":"EPSG","found":["EPSG",6651]}
-{"kind":"datum","name":"iers tERRESTRIAL rEFERENCE fRAME 1992","of":6651,"source":"EPSG","found":["EPSG",6651]}
+{"kind":"datum","name":"IERS Terrestrial Reference Frame 1990","of":6649,"source":"EPSG","found":["EPSG",6649]}
+{"kind":"datum","name":"iers tERRESTRIAL rEFERENCE fRAME 1990","of":6649,"source":"EPSG","found":["EPSG",6649]}
 {"kind":"datum","name":"IG05(2012)_Intermediate_Datum","of":1144,"source":"ESRI","found":["EPSG",1144]}
 {"kind":"datum","name":"ig05(2012)_iNTERMEDIATE_dATUM","of":1144,"source":"ESRI","found":["EPSG",1144]}
 {"kind":"datum","name":"IG05/12 Intermediate Datum","of":1144,"source":"name","found":["EPSG",1144]}
 {"kind":"datum","name":"ig05/12 iNTERMEDIATE dATUM","of":1144,"source":"name","found":["EPSG",1144]}
-{"kind":"datum","name":"IGCB 1955","of":6701,"source":"EPSG","found":["EPSG",6701]}
-{"kind":"datum","name":"igcb 1955","of":6701,"source":"EPSG","found":["EPSG",6701]}
-{"kind":"datum","name":"IGN 1988 LS","of":5210,"source":"name","found":["EPSG",5210]}
-{"kind":"datum","name":"ign 1988 ls","of":5210,"source":"name","found":["EPSG",5210]}
+{"kind":"datum","name":"IGD95","of":6755,"source":"EPSG","found":["EPSG",6755]}
+{"kind":"datum","name":"igd95","of":6755,"source":"EPSG","found":["EPSG",6755]}
+{"kind":"datum","name":"IGN 1955","of":5192,"source":"EPSG","found":["EPSG",5192]}
+{"kind":"datum","name":"ign 1955","of":5192,"source":"EPSG","found":["EPSG",5192]}
 {"kind":"datum","name":"IGN 2023 Mayotte","of":1443,"source":"name","found":["EPSG",1443]}
 {"kind":"datum","name":"ign 2023 mAYOTTE","of":1443,"source":"name","found":["EPSG",1443]}
-{"kind":"datum","name":"IGN87","of":5154,"source":"EPSG","found":["EPSG",5154]}
-{"kind":"datum","name":"ign87","of":5154,"source":"EPSG","found":["EPSG",5154]}
-{"kind":"datum","name":"IGN_1987","of":5154,"source":"ESRI","found":["EPSG",5154]}
-{"kind":"datum","name":"ign_1987","of":5154,"source":"ESRI","found":["EPSG",5154]}
-{"kind":"datum","name":"IGN_1988_LS","of":5210,"source":"ESRI","found":["EPSG",5210]}
-{"kind":"datum","name":"ign_1988_ls","of":5210,"source":"ESRI","found":["EPSG",5210]}
-{"kind":"datum","name":"ISN93","of":6659,"source":"EPSG","found":["EPSG",6659]}
-{"kind":"datum","name":"isn93","of":6659,"source":"EPSG","found":["EPSG",6659]}
-{"kind":"datum","name":"ITRF92","of":6651,"source":"EPSG","found":["EPSG",6651]}
-{"kind":"datum","name":"itrf92","of":6651,"source":"EPSG","found":["EPSG",6651]}
-{"kind":"datum","name":"Institut Geographique du Congo Belge 1955","of":6701,"source":"name","found":["EPSG",6701]}
-{"kind":"datum","name":"iNSTITUT gEOGRAPHIQUE DU cONGO bELGE 1955","of":6701,"source":"name","found":["EPSG",6701]}
-{"kind":"datum","name":"International Terrestrial Reference Frame 1992","of":6651,"source":"name","found":["EPSG",6651]}
-{"kind":"datum","name":"iNTERNATIONAL tERRESTRIAL rEFERENCE fRAME 1992","of":6651,"source":"name","found":["EPSG",6651]}
-{"kind":"datum","name":"Islands Net 1993","of":6659,"source":"name","found":["EPSG",6659]}
-{"kind":"datum","name":"iSLANDS nET 1993","of":6659,"source":"name","found":["EPSG",6659]}
-{"kind":"datum","name":"Iwo Jima 1945","of":6709,"source":"name","found":["EPSG",6709]}
-{"kind":"datum","name":"iWO jIMA 1945","of":6709,"source":"name","found":["EPSG",6709]}
+{"kind":"datum","name":"IGN53 Mare","of":6641,"source":"name","found":["EPSG",6641]}
+{"kind":"datum","name":"ign53 mARE","of":6641,"source":"name","found":["EPSG",6641]}
+{"kind":"datum","name":"IGN56 Lifou","of":6633,"source":"name","found":["EPSG",6633]}
+{"kind":"datum","name":"ign56 lIFOU","of":6633,"source":"name","found":["EPSG",6633]}
+{"kind":"datum","name":"IGN78","of":5120,"source":"EPSG","found":["EPSG",5120]}
+{"kind":"datum","name":"ign78","of":5120,"source":"EPSG","found":["EPSG",5120]}
+{"kind":"datum","name":"IRENET95","of":6173,"source":"EPSG","found":["EPSG",6173]}
+{"kind":"datum","name":"irenet95","of":6173,"source":"EPSG","found":["EPSG",6173]}
+{"kind":"datum","name":"ITRF90","of":6649,"source":"EPSG","found":["EPSG",6649]}
+{"kind":"datum","name":"itrf90","of":6649,"source":"EPSG","found":["EPSG",6649]}
+{"kind":"datum","name":"Indonesian Geodetic Datum 1995","of":6755,"source":"EPSG","found":["EPSG",6755]}
+{"kind":"datum","name":"iNDONESIAN gEODETIC dATUM 1995","of":6755,"source":"EPSG","found":["EPSG",6755]}
+{"kind":"datum","name":"International Terrestrial Reference Frame 1990","of":6649,"source":"name","found":["EPSG",6649]}
+{"kind":"datum","name":"iNTERNATIONAL tERRESTRIAL rEFERENCE fRAME 1990","of":6649,"source":"name","found":["EPSG",6649]}
+{"kind":"datum","name":"Israel 1993","of":6141,"source":"name","found":["EPSG",6141]}
+{"kind":"datum","name":"iSRAEL 1993","of":6141,"source":"name","found":["EPSG",6141]}
 {"kind":"datum","name":"JGD2011","of":1128,"source":"EPSG","found":["EPSG",1128]}
 {"kind":"datum","name":"jgd2011","of":1128,"source":"EPSG","found":["EPSG",1128]}
 {"kind":"datum","name":"JGD2024","of":1128,"source":"EPSG","found":["EPSG",1128]}
 {"kind":"datum","name":"jgd2024","of":1128,"source":"EPSG","found":["EPSG",1128]}
-{"kind":"datum","name":"JSLD69","of":5122,"source":"EPSG","found":["EPSG",5122]}
-{"kind":"datum","name":"jsld69","of":5122,"source":"EPSG","found":["EPSG",5122]}
+{"kind":"datum","name":"Jamaica 1875","of":6241,"source":"name","found":["EPSG",6241]}
+{"kind":"datum","name":"jAMAICA 1875","of":6241,"source":"name","found":["EPSG",6241]}
 {"kind":"datum","name":"Japanese Geodetic Datum 2011","of":1128,"source":"EPSG","found":["EPSG",1128]}
 {"kind":"datum","name":"jAPANESE gEODETIC dATUM 2011","of":1128,"source":"EPSG","found":["EPSG",1128]}
 {"kind":"datum","name":"Japanese Geodetic Datum 2024","of":1128,"source":"name","found":["EPSG",1128]}
 {"kind":"datum","name":"jAPANESE gEODETIC dATUM 2024","of":1128,"source":"name","found":["EPSG",1128]}
-{"kind":"datum","name":"Japanese Standard Levelling Datum 1969","of":5122,"source":"name","found":["EPSG",5122]}
-{"kind":"datum","name":"jAPANESE sTANDARD lEVELLING dATUM 1969","of":5122,"source":"name","found":["EPSG",5122]}
-{"kind":"datum","name":"Japanese_Standard_Levelling_Datum_1949","of":5122,"source":"ESRI_OLD","found":["EPSG",5122]}
-{"kind":"datum","name":"jAPANESE_sTANDARD_lEVELLING_dATUM_1949","of":5122,"source":"ESRI_OLD","found":["EPSG",5122]}
-{"kind":"datum","name":"Japanese_Standard_Levelling_Datum_1969","of":5122,"source":"ESRI","found":["EPSG",5122]}
-{"kind":"datum","name":"jAPANESE_sTANDARD_lEVELLING_dATUM_1969","of":5122,"source":"ESRI","found":["EPSG",5122]}
-{"kind":"datum","name":"Johnston Atoll 1961","of":6725,"source":"EPSG","found":["EPSG",6725]}
-{"kind":"datum","name":"jOHNSTON aTOLL 1961","of":6725,"source":"EPSG","found":["EPSG",6725]}
-{"kind":"datum","name":"Johnston Island 1961","of":6725,"source":"name","found":["EPSG",6725]}
-{"kind":"datum","name":"jOHNSTON iSLAND 1961","of":6725,"source":"name","found":["EPSG",6725]}
 {"kind":"datum","name":"KOSOVAREF01","of":1251,"source":"EPSG","found":["EPSG",1251]}
 {"kind":"datum","name":"kosovaref01","of":1251,"source":"EPSG","found":["EPSG",1251]}
 {"kind":"datum","name":"KOSOVAREF01 (2012)","of":1251,"source":"EPSG","found":["EPSG",1251]}
 {"kind":"datum","name":"kosovaref01 (2012)","of":1251,"source":"EPSG","found":["EPSG",1251]}
 {"kind":"datum","name":"KOSOVAREF12","of":1251,"source":"EPSG","found":["EPSG",1251]}
 {"kind":"datum","name":"kosovaref12","of":1251,"source":"EPSG","found":["EPSG",1251]}
-{"kind":"datum","name":"Kalianpur 1880","of":6243,"source":"name","found":["EPSG",6243]}
-{"kind":"datum","name":"kALIANPUR 1880","of":6243,"source":"name","found":["EPSG",6243]}
 {"kind":"datum","name":"Kosovo Reference System 2001","of":1251,"source":"name","found":["EPSG",1251]}
 {"kind":"datum","name":"kOSOVO rEFERENCE sYSTEM 2001","of":1251,"source":"name","found":["EPSG",1251]}
 {"kind":"datum","name":"Kosovo_Reference_System_2001","of":1251,"source":"ESRI","found":["EPSG",1251]}
 {"kind":"datum","name":"kOSOVO_rEFERENCE_sYSTEM_2001","of":1251,"source":"ESRI","found":["EPSG",1251]}
-{"kind":"datum","name":"Kuwait PWD","of":5186,"source":"name","found":["EPSG",5186]}
-{"kind":"datum","name":"kUWAIT pwd","of":5186,"source":"name","found":["EPSG",5186]}
-{"kind":"datum","name":"Kuwait_PWD","of":5186,"source":"ESRI","found":["EPSG",5186]}
-{"kind":"datum","name":"kUWAIT_pwd","of":5186,"source":"ESRI","found":["EPSG",5186]}
 {"kind":"datum","name":"Kyrg-06","of":1160,"source":"EPSG","found":["EPSG",1160]}
 {"kind":"datum","name":"kYRG-06","of":1160,"source":"EPSG","found":["EPSG",1160]}
 {"kind":"datum","name":"Kyrgyzstan Geodetic Datum 2006","of":1160,"source":"name","found":["EPSG",1160]}
@@ -649,20 +648,28 @@
 {"kind":"datum","name":"las07","of":1299,"source":"EPSG","found":["EPSG",1299]}
 {"kind":"datum","name":"LAT","of":1080,"source":"EPSG","found":["EPSG",1080]}
 {"kind":"datum","name":"lat","of":1080,"source":"EPSG","found":["EPSG",1080]}
+{"kind":"datum","name":"LHN95","of":5128,"source":"EPSG","found":["EPSG",5128]}
+{"kind":"datum","name":"lhn95","of":5128,"source":"EPSG","found":["EPSG",5128]}
 {"kind":"datum","name":"La Palma","of":1283,"source":"name","found":["EPSG",1283]}
 {"kind":"datum","name":"lA pALMA","of":1283,"source":"name","found":["EPSG",1283]}
+{"kind":"datum","name":"La Rosa","of":9304,"source":"name","found":null}
+{"kind":"datum","name":"lA rOSA","of":9304,"source":"name","found":null}
 {"kind":"datum","name":"La_Palma","of":1283,"source":"ESRI","found":["EPSG",1283]}
 {"kind":"datum","name":"lA_pALMA","of":1283,"source":"ESRI","found":["EPSG",1283]}
-{"kind":"datum","name":"Lagos 1955","of":5194,"source":"name","found":["EPSG",5194]}
-{"kind":"datum","name":"lAGOS 1955","of":5194,"source":"name","found":["EPSG",5194]}
-{"kind":"datum","name":"Lagos_1955","of":5194,"source":"ESRI","found":["EPSG",5194]}
-{"kind":"datum","name":"lAGOS_1955","of":5194,"source":"ESRI","found":["EPSG",5194]}
-{"kind":"datum","name":"Lao 1993","of":6677,"source":"name","found":["EPSG",6677]}
-{"kind":"datum","name":"lAO 1993","of":6677,"source":"name","found":["EPSG",6677]}
-{"kind":"datum","name":"Levant","of":6227,"source":"EPSG","found":["EPSG",6227]}
-{"kind":"datum","name":"lEVANT","of":6227,"source":"EPSG","found":["EPSG",6227]}
-{"kind":"datum","name":"Liberia 1964","of":6251,"source":"name","found":["EPSG",6251]}
-{"kind":"datum","name":"lIBERIA 1964","of":6251,"source":"name","found":["EPSG",6251]}
+{"kind":"datum","name":"Lake","of":6249,"source":"name","found":["EPSG",6249]}
+{"kind":"datum","name":"lAKE","of":6249,"source":"name","found":["EPSG",6249]}
+{"kind":"datum","name":"Landeshohennetz 1995","of":5128,"source":"name","found":["EPSG",5128]}
+{"kind":"datum","name":"lANDESHOHENNETZ 1995","of":5128,"source":"name","found":["EPSG",5128]}
+{"kind":"datum","name":"Landeshohennetz_1995","of":5128,"source":"ESRI","found":["EPSG",5128]}
+{"kind":"datum","name":"lANDESHOHENNETZ_1995","of":5128,"source":"ESRI","found":["EPSG",5128]}
+{"kind":"datum","name":"Le Pouce (Mauritius 94)","of":6699,"source":"EPSG","found":["EPSG",6699]}
+{"kind":"datum","name":"lE pOUCE (mAURITIUS 94)","of":6699,"source":"EPSG","found":["EPSG",6699]}
+{"kind":"datum","name":"Le Pouce (Mauritius PN 94)","of":6699,"source":"EPSG","found":["EPSG",6699]}
+{"kind":"datum","name":"lE pOUCE (mAURITIUS pn 94)","of":6699,"source":"EPSG","found":["EPSG",6699]}
+{"kind":"datum","name":"Le Pouce 1934","of":6699,"source":"name","found":["EPSG",6699]}
+{"kind":"datum","name":"lE pOUCE 1934","of":6699,"source":"name","found":["EPSG",6699]}
+{"kind":"datum","name":"Lisbon 1890","of":6666,"source":"name","found":["EPSG",6666]}
+{"kind":"datum","name":"lISBON 1890","of":6666,"source":"name","found":["EPSG",6666]}
 {"kind":"datum","name":"Lithuanian Height System 2007","of":1299,"source":"name","found":["EPSG",1299]}
 {"kind":"datum","name":"lITHUANIAN hEIGHT sYSTEM 2007","of":1299,"source":"name","found":["EPSG",1299]}
 {"kind":"datum","name":"Lithuanian_Height_System_2007","of":1299,"source":"ESRI","found":["EPSG",1299]}
@@ -699,151 +706,160 @@
 {"kind":"datum","name":"mACAO hEIGHT dATUM","of":1210,"source":"name","found":["EPSG",1210]}
 {"kind":"datum","name":"Macao_Height_Datum","of":1210,"source":"ESRI","found":["EPSG",1210]}
 {"kind":"datum","name":"mACAO_hEIGHT_dATUM","of":1210,"source":"ESRI","found":["EPSG",1210]}
-{"kind":"datum","name":"Madrid","of":6903,"source":"EPSG","found":["EPSG",6903]}
-{"kind":"datum","name":"mADRID","of":6903,"source":"EPSG","found":["EPSG",6903]}
-{"kind":"datum","name":"Madrid 1870 (Madrid)","of":6903,"source":"name","found":["EPSG",6903]}
-{"kind":"datum","name":"mADRID 1870 (mADRID)","of":6903,"source":"name","found":["EPSG",6903]}
-{"kind":"datum","name":"Malin Head","of":5130,"source":"name","found":["EPSG",5130]}
-{"kind":"datum","name":"mALIN hEAD","of":5130,"source":"name","found":["EPSG",5130]}
-{"kind":"datum","name":"Malin_Head","of":5130,"source":"ESRI","found":["EPSG",5130]}
-{"kind":"datum","name":"mALIN_hEAD","of":5130,"source":"ESRI","found":["EPSG",5130]}
+{"kind":"datum","name":"Makassar","of":6257,"source":"name","found":["EPSG",6257]}
+{"kind":"datum","name":"mAKASSAR","of":6257,"source":"name","found":["EPSG",6257]}
 {"kind":"datum","name":"Mallorca","of":1275,"source":"name","found":["EPSG",1275]}
 {"kind":"datum","name":"mALLORCA","of":1275,"source":"name","found":["EPSG",1275]}
-{"kind":"datum","name":"Malongo 1987","of":6259,"source":"name","found":["EPSG",6259]}
-{"kind":"datum","name":"mALONGO 1987","of":6259,"source":"name","found":["EPSG",6259]}
+{"kind":"datum","name":"Marco Astro","of":6616,"source":"EPSG","found":["EPSG",6616]}
+{"kind":"datum","name":"mARCO aSTRO","of":6616,"source":"EPSG","found":["EPSG",6616]}
 {"kind":"datum","name":"Mariana Terrestrial Reference Frame of 2022 epoch 2020.00","of":1411,"source":"name","found":["EPSG",1411]}
 {"kind":"datum","name":"mARIANA tERRESTRIAL rEFERENCE fRAME OF 2022 EPOCH 2020.00","of":1411,"source":"name","found":["EPSG",1411]}
-{"kind":"datum","name":"Martinique 1987","of":5154,"source":"name","found":["EPSG",5154]}
-{"kind":"datum","name":"mARTINIQUE 1987","of":5154,"source":"name","found":["EPSG",5154]}
+{"kind":"datum","name":"Martinique 1938","of":6625,"source":"name","found":["EPSG",6625]}
+{"kind":"datum","name":"mARTINIQUE 1938","of":6625,"source":"name","found":["EPSG",6625]}
+{"kind":"datum","name":"Martinique 1955","of":5192,"source":"name","found":["EPSG",5192]}
+{"kind":"datum","name":"mARTINIQUE 1955","of":5192,"source":"name","found":["EPSG",5192]}
+{"kind":"datum","name":"Martinique_1955","of":5192,"source":"ESRI","found":["EPSG",5192]}
+{"kind":"datum","name":"mARTINIQUE_1955","of":5192,"source":"ESRI","found":["EPSG",5192]}
 {"kind":"datum","name":"Mean High Water Spring Tides","of":1088,"source":"name","found":["EPSG",1088]}
 {"kind":"datum","name":"mEAN hIGH wATER sPRING tIDES","of":1088,"source":"name","found":["EPSG",1088]}
 {"kind":"datum","name":"Mean_High_Water_Spring_Tides","of":1088,"source":"ESRI","found":["EPSG",1088]}
 {"kind":"datum","name":"mEAN_hIGH_wATER_sPRING_tIDES","of":1088,"source":"ESRI","found":["EPSG",1088]}
 {"kind":"datum","name":"Mexico ITRF2008","of":1120,"source":"name","found":["EPSG",1120]}
 {"kind":"datum","name":"mEXICO itrf2008","of":1120,"source":"name","found":["EPSG",1120]}
-{"kind":"datum","name":"Mhast","of":6259,"source":"EPSG","found":["EPSG",6259]}
-{"kind":"datum","name":"mHAST","of":6259,"source":"EPSG","found":["EPSG",6259]}
 {"kind":"datum","name":"Ministerio de Marina Sur","of":1259,"source":"name","found":["EPSG",1259]}
 {"kind":"datum","name":"mINISTERIO DE mARINA sUR","of":1259,"source":"name","found":["EPSG",1259]}
 {"kind":"datum","name":"Ministerio_de_Marina_Sur","of":1259,"source":"ESRI","found":["EPSG",1259]}
 {"kind":"datum","name":"mINISTERIO_DE_mARINA_sUR","of":1259,"source":"ESRI","found":["EPSG",1259]}
-{"kind":"datum","name":"Moturiki","of":5162,"source":"EPSG","found":["EPSG",5162]}
-{"kind":"datum","name":"mOTURIKI","of":5162,"source":"EPSG","found":["EPSG",5162]}
-{"kind":"datum","name":"Moturiki","of":5162,"source":"ESRI","found":["EPSG",5162]}
-{"kind":"datum","name":"mOTURIKI","of":5162,"source":"ESRI","found":["EPSG",5162]}
-{"kind":"datum","name":"Moturiki 1953","of":5162,"source":"name","found":["EPSG",5162]}
-{"kind":"datum","name":"mOTURIKI 1953","of":5162,"source":"name","found":["EPSG",5162]}
-{"kind":"datum","name":"NAD27","of":6267,"source":"EPSG","found":["EPSG",6267]}
-{"kind":"datum","name":"nad27","of":6267,"source":"EPSG","found":["EPSG",6267]}
-{"kind":"datum","name":"NAD27","of":6267,"source":"PROJ","found":["EPSG",6267]}
-{"kind":"datum","name":"nad27","of":6267,"source":"PROJ","found":["EPSG",6267]}
+{"kind":"datum","name":"Modified Luzon Datum","of":6683,"source":"EPSG","found":["EPSG",6683]}
+{"kind":"datum","name":"mODIFIED lUZON dATUM","of":6683,"source":"EPSG","found":["EPSG",6683]}
+{"kind":"datum","name":"Monte Mario","of":6265,"source":"name","found":["EPSG",6265]}
+{"kind":"datum","name":"mONTE mARIO","of":6265,"source":"name","found":["EPSG",6265]}
+{"kind":"datum","name":"Monte Mario (Rome)","of":6806,"source":"name","found":["EPSG",6806]}
+{"kind":"datum","name":"mONTE mARIO (rOME)","of":6806,"source":"name","found":["EPSG",6806]}
+{"kind":"datum","name":"Monte_Mario_(Rome)","of":6806,"source":"ESRI","found":["EPSG",6806]}
+{"kind":"datum","name":"mONTE_mARIO_(rOME)","of":6806,"source":"ESRI","found":["EPSG",6806]}
+{"kind":"datum","name":"Moorea 87","of":6691,"source":"name","found":["EPSG",6691]}
+{"kind":"datum","name":"mOOREA 87","of":6691,"source":"name","found":["EPSG",6691]}
+{"kind":"datum","name":"Mount Dillon","of":6157,"source":"name","found":["EPSG",6157]}
+{"kind":"datum","name":"mOUNT dILLON","of":6157,"source":"name","found":["EPSG",6157]}
+{"kind":"datum","name":"NAD27(76)","of":6608,"source":"EPSG","found":["EPSG",6608]}
+{"kind":"datum","name":"nad27(76)","of":6608,"source":"EPSG","found":["EPSG",6608]}
 {"kind":"datum","name":"NAD83(CSRS) 1997","of":1193,"source":"EPSG","found":["EPSG",1193]}
 {"kind":"datum","name":"nad83(csrs) 1997","of":1193,"source":"EPSG","found":["EPSG",1193]}
 {"kind":"datum","name":"NAD83(CSRS)v2","of":1193,"source":"EPSG","found":["EPSG",1193]}
 {"kind":"datum","name":"nad83(csrs)V2","of":1193,"source":"EPSG","found":["EPSG",1193]}
 {"kind":"datum","name":"NAD83(CSRS98)","of":1193,"source":"EPSG","found":["EPSG",1193]}
 {"kind":"datum","name":"nad83(csrs98)","of":1193,"source":"EPSG","found":["EPSG",1193]}
-{"kind":"datum","name":"NGO 1948 (Oslo)","of":6817,"source":"name","found":["EPSG",6817]}
-{"kind":"datum","name":"ngo 1948 (oSLO)","of":6817,"source":"name","found":["EPSG",6817]}
-{"kind":"datum","name":"NGO_1948_(Oslo)","of":6817,"source":"ESRI","found":["EPSG",6817]}
-{"kind":"datum","name":"ngo_1948_(oSLO)","of":6817,"source":"ESRI","found":["EPSG",6817]}
+{"kind":"datum","name":"NAVD88","of":5103,"source":"EPSG","found":["EPSG",5103]}
+{"kind":"datum","name":"navd88","of":5103,"source":"EPSG","found":["EPSG",5103]}
+{"kind":"datum","name":"NGF-IGN78","of":5120,"source":"EPSG","found":["EPSG",5120]}
+{"kind":"datum","name":"ngf-ign78","of":5120,"source":"EPSG","found":["EPSG",5120]}
+{"kind":"datum","name":"NGO 1948","of":6273,"source":"name","found":["EPSG",6273]}
+{"kind":"datum","name":"ngo 1948","of":6273,"source":"name","found":["EPSG",6273]}
 {"kind":"datum","name":"NKG_ETRF14","of":1403,"source":"EPSG","found":["NKG","DATUM_NKG_ETRF14"]}
 {"kind":"datum","name":"nkg_etrf14","of":1403,"source":"EPSG","found":["NKG","DATUM_NKG_ETRF14"]}
 {"kind":"datum","name":"NN2000:2018","of":1096,"source":"EPSG","found":["EPSG",1096]}
 {"kind":"datum","name":"nn2000:2018","of":1096,"source":"EPSG","found":["EPSG",1096]}
-{"kind":"datum","name":"NTF","of":6275,"source":"EPSG","found":["EPSG",6275]}
-{"kind":"datum","name":"ntf","of":6275,"source":"EPSG","found":["EPSG",6275]}
-{"kind":"datum","name":"NZGD2000","of":6167,"source":"EPSG","found":["EPSG",6167]}
-{"kind":"datum","name":"nzgd2000","of":6167,"source":"EPSG","found":["EPSG",6167]}
 {"kind":"datum","name":"NZVD2016","of":1169,"source":"EPSG","found":["EPSG",1169]}
 {"kind":"datum","name":"nzvd2016","of":1169,"source":"EPSG","found":["EPSG",1169]}
-{"kind":"datum","name":"Nakhl-e Ghanem","of":6693,"source":"name","found":["EPSG",6693]}
-{"kind":"datum","name":"nAKHL-E gHANEM","of":6693,"source":"name","found":["EPSG",6693]}
-{"kind":"datum","name":"New Zealand Geodetic Datum 2000","of":6167,"source":"name","found":["EPSG",6167]}
-{"kind":"datum","name":"nEW zEALAND gEODETIC dATUM 2000","of":6167,"source":"name","found":["EPSG",6167]}
 {"kind":"datum","name":"New Zealand Vertical Datum 2016","of":1169,"source":"name","found":["EPSG",1169]}
 {"kind":"datum","name":"nEW zEALAND vERTICAL dATUM 2016","of":1169,"source":"name","found":["EPSG",1169]}
 {"kind":"datum","name":"New_Zealand_Vertical_Datum_2016","of":1169,"source":"ESRI","found":["EPSG",1169]}
 {"kind":"datum","name":"nEW_zEALAND_vERTICAL_dATUM_2016","of":1169,"source":"ESRI","found":["EPSG",1169]}
+{"kind":"datum","name":"Nivellement General de la France - IGN78","of":5120,"source":"name","found":["EPSG",5120]}
+{"kind":"datum","name":"nIVELLEMENT gENERAL DE LA fRANCE - ign78","of":5120,"source":"name","found":["EPSG",5120]}
+{"kind":"datum","name":"Nivellement general de la France","of":5120,"source":"EPSG","found":["EPSG",5118]}
+{"kind":"datum","name":"nIVELLEMENT GENERAL DE LA fRANCE","of":5120,"source":"EPSG","found":["EPSG",5118]}
+{"kind":"datum","name":"Nivellement_General_de_la_France_IGN78","of":5120,"source":"ESRI","found":["EPSG",5120]}
+{"kind":"datum","name":"nIVELLEMENT_gENERAL_DE_LA_fRANCE_ign78","of":5120,"source":"ESRI","found":["EPSG",5120]}
+{"kind":"datum","name":"Nord Sahara 1959","of":6307,"source":"name","found":["EPSG",6307]}
+{"kind":"datum","name":"nORD sAHARA 1959","of":6307,"source":"name","found":["EPSG",6307]}
 {"kind":"datum","name":"Nordic Geodetic Commission ETRF14","of":1403,"source":"name","found":["EPSG",1403]}
 {"kind":"datum","name":"nORDIC gEODETIC cOMMISSION etrf14","of":1403,"source":"name","found":["EPSG",1403]}
-{"kind":"datum","name":"North American Datum 1927","of":6267,"source":"name","found":["EPSG",6267]}
-{"kind":"datum","name":"nORTH aMERICAN dATUM 1927","of":6267,"source":"name","found":["EPSG",6267]}
+{"kind":"datum","name":"North American Datum 1927 (1976)","of":6608,"source":"name","found":["EPSG",6608]}
+{"kind":"datum","name":"nORTH aMERICAN dATUM 1927 (1976)","of":6608,"source":"name","found":["EPSG",6608]}
 {"kind":"datum","name":"North American Datum of 1983 (CSRS) version 2","of":1193,"source":"name","found":["EPSG",1193]}
 {"kind":"datum","name":"nORTH aMERICAN dATUM OF 1983 (csrs) VERSION 2","of":1193,"source":"name","found":["EPSG",1193]}
+{"kind":"datum","name":"North American Vertical Datum 1988","of":5103,"source":"name","found":["EPSG",5103]}
+{"kind":"datum","name":"nORTH aMERICAN vERTICAL dATUM 1988","of":5103,"source":"name","found":["EPSG",5103]}
 {"kind":"datum","name":"North_American_Datum_of_1983_(CSRS)_version_2","of":1193,"source":"ESRI","found":["EPSG",1193]}
 {"kind":"datum","name":"nORTH_aMERICAN_dATUM_OF_1983_(csrs)_VERSION_2","of":1193,"source":"ESRI","found":["EPSG",1193]}
+{"kind":"datum","name":"North_American_Vertical_Datum_1988","of":5103,"source":"ESRI","found":["EPSG",5103]}
+{"kind":"datum","name":"nORTH_aMERICAN_vERTICAL_dATUM_1988","of":5103,"source":"ESRI","found":["EPSG",5103]}
 {"kind":"datum","name":"Norway Normal Null 2000","of":1096,"source":"EPSG","found":["EPSG",1096]}
 {"kind":"datum","name":"nORWAY nORMAL nULL 2000","of":1096,"source":"EPSG","found":["EPSG",1096]}
 {"kind":"datum","name":"Norway Normal Null 2000:2018","of":1096,"source":"name","found":["EPSG",1096]}
 {"kind":"datum","name":"nORWAY nORMAL nULL 2000:2018","of":1096,"source":"name","found":["EPSG",1096]}
 {"kind":"datum","name":"Norway_Normal_Null_2000","of":1096,"source":"ESRI","found":["EPSG",1096]}
 {"kind":"datum","name":"nORWAY_nORMAL_nULL_2000","of":1096,"source":"ESRI","found":["EPSG",1096]}
-{"kind":"datum","name":"Not specified (based on Australian National Spheroid)","of":6003,"source":"name","found":["EPSG",6003]}
-{"kind":"datum","name":"nOT SPECIFIED (BASED ON aUSTRALIAN nATIONAL sPHEROID)","of":6003,"source":"name","found":["EPSG",6003]}
-{"kind":"datum","name":"Not specified (based on Australian National Spheroid) (deprecated)","of":6003,"source":"name","found":["EPSG",6003]}
-{"kind":"datum","name":"Not specified (based on Clarke 1880 (IGN) ellipsoid)","of":6011,"source":"name","found":["EPSG",6011]}
-{"kind":"datum","name":"nOT SPECIFIED (BASED ON cLARKE 1880 (ign) ELLIPSOID)","of":6011,"source":"name","found":["EPSG",6011]}
-{"kind":"datum","name":"Not specified (based on Clarke 1880 (IGN) ellipsoid) (deprecated)","of":6011,"source":"name","found":["EPSG",6011]}
-{"kind":"datum","name":"Not specified (based on Everest (1830 Definition) ellipsoid)","of":6042,"source":"name","found":["EPSG",6042]}
-{"kind":"datum","name":"nOT SPECIFIED (BASED ON eVEREST (1830 dEFINITION) ELLIPSOID)","of":6042,"source":"name","found":["EPSG",6042]}
-{"kind":"datum","name":"Not specified (based on Everest (1830 Definition) ellipsoid) (deprecated)","of":6042,"source":"name","found":["EPSG",6042]}
-{"kind":"datum","name":"Not specified (based on Helmert 1906 ellipsoid)","of":6020,"source":"name","found":["EPSG",6020]}
-{"kind":"datum","name":"nOT SPECIFIED (BASED ON hELMERT 1906 ELLIPSOID)","of":6020,"source":"name","found":["EPSG",6020]}
-{"kind":"datum","name":"Not specified (based on Helmert 1906 ellipsoid) (deprecated)","of":6020,"source":"name","found":["EPSG",6020]}
-{"kind":"datum","name":"Not specified (based on WGS 84 ellipsoid)","of":6030,"source":"name","found":["EPSG",6030]}
-{"kind":"datum","name":"nOT SPECIFIED (BASED ON wgs 84 ELLIPSOID)","of":6030,"source":"name","found":["EPSG",6030]}
-{"kind":"datum","name":"Not specified (based on WGS 84 ellipsoid) (deprecated)","of":6030,"source":"name","found":["EPSG",6030]}
-{"kind":"datum","name":"Nouvelle Triangulation Francaise","of":6275,"source":"name","found":["EPSG",6275]}
-{"kind":"datum","name":"nOUVELLE tRIANGULATION fRANCAISE","of":6275,"source":"name","found":["EPSG",6275]}
-{"kind":"datum","name":"ODN Orkney","of":5138,"source":"EPSG","found":["EPSG",5138]}
-{"kind":"datum","name":"odn oRKNEY","of":5138,"source":"EPSG","found":["EPSG",5138]}
-{"kind":"datum","name":"Old Hawaiian","of":6135,"source":"name","found":["EPSG",6135]}
-{"kind":"datum","name":"oLD hAWAIIAN","of":6135,"source":"name","found":["EPSG",6135]}
-{"kind":"datum","name":"Ordnance Datum Newlyn (Orkney Isles)","of":5138,"source":"name","found":["EPSG",5138]}
-{"kind":"datum","name":"oRDNANCE dATUM nEWLYN (oRKNEY iSLES)","of":5138,"source":"name","found":["EPSG",5138]}
-{"kind":"datum","name":"Ordnance_Datum_Newlyn_Orkney_Isles","of":5138,"source":"ESRI","found":["EPSG",5138]}
-{"kind":"datum","name":"oRDNANCE_dATUM_nEWLYN_oRKNEY_iSLES","of":5138,"source":"ESRI","found":["EPSG",5138]}
-{"kind":"datum","name":"PWD","of":5186,"source":"EPSG","found":["EPSG",5186]}
-{"kind":"datum","name":"pwd","of":5186,"source":"EPSG","found":["EPSG",5186]}
-{"kind":"datum","name":"Padang 1884 (Jakarta)","of":6808,"source":"name","found":["EPSG",6808]}
-{"kind":"datum","name":"pADANG 1884 (jAKARTA)","of":6808,"source":"name","found":["EPSG",6808]}
-{"kind":"datum","name":"Padang 1884 (Jakarta) (deprecated)","of":6808,"source":"name","found":["EPSG",6808]}
+{"kind":"datum","name":"Not specified (based on Airy 1830 ellipsoid)","of":6001,"source":"name","found":["EPSG",6001]}
+{"kind":"datum","name":"nOT SPECIFIED (BASED ON aIRY 1830 ELLIPSOID)","of":6001,"source":"name","found":["EPSG",6001]}
+{"kind":"datum","name":"Not specified (based on Airy 1830 ellipsoid) (deprecated)","of":6001,"source":"name","found":["EPSG",6001]}
+{"kind":"datum","name":"Not specified (based on Clarke 1866 Michigan ellipsoid)","of":6009,"source":"name","found":["EPSG",6009]}
+{"kind":"datum","name":"nOT SPECIFIED (BASED ON cLARKE 1866 mICHIGAN ELLIPSOID)","of":6009,"source":"name","found":["EPSG",6009]}
+{"kind":"datum","name":"Not specified (based on Clarke 1866 Michigan ellipsoid) (deprecated)","of":6009,"source":"name","found":["EPSG",6009]}
+{"kind":"datum","name":"Not specified (based on Everest 1830 Modified ellipsoid)","of":6018,"source":"name","found":["EPSG",6018]}
+{"kind":"datum","name":"nOT SPECIFIED (BASED ON eVEREST 1830 mODIFIED ELLIPSOID)","of":6018,"source":"name","found":["EPSG",6018]}
+{"kind":"datum","name":"Not specified (based on Everest 1830 Modified ellipsoid) (deprecated)","of":6018,"source":"name","found":["EPSG",6018]}
+{"kind":"datum","name":"Not specified (based on GRS 1967 ellipsoid)","of":6036,"source":"name","found":["EPSG",6036]}
+{"kind":"datum","name":"nOT SPECIFIED (BASED ON grs 1967 ELLIPSOID)","of":6036,"source":"name","found":["EPSG",6036]}
+{"kind":"datum","name":"Not specified (based on GRS 1967 ellipsoid) (deprecated)","of":6036,"source":"name","found":["EPSG",6036]}
+{"kind":"datum","name":"Not specified (based on International 1924 Authalic Sphere)","of":6053,"source":"name","found":["EPSG",6053]}
+{"kind":"datum","name":"nOT SPECIFIED (BASED ON iNTERNATIONAL 1924 aUTHALIC sPHERE)","of":6053,"source":"name","found":["EPSG",6053]}
+{"kind":"datum","name":"Not specified (based on International 1924 Authalic Sphere) (deprecated)","of":6053,"source":"name","found":["EPSG",6053]}
+{"kind":"datum","name":"Not specified (based on Struve 1860 ellipsoid)","of":6028,"source":"name","found":["EPSG",6028]}
+{"kind":"datum","name":"nOT SPECIFIED (BASED ON sTRUVE 1860 ELLIPSOID)","of":6028,"source":"name","found":["EPSG",6028]}
+{"kind":"datum","name":"Not specified (based on Struve 1860 ellipsoid) (deprecated)","of":6028,"source":"name","found":["EPSG",6028]}
+{"kind":"datum","name":"OID","of":6281,"source":"EPSG","found":["EPSG",6281]}
+{"kind":"datum","name":"oid","of":6281,"source":"EPSG","found":["EPSG",6281]}
+{"kind":"datum","name":"Observatario Flores","of":6182,"source":"EPSG","found":["EPSG",6182]}
+{"kind":"datum","name":"oBSERVATARIO fLORES","of":6182,"source":"EPSG","found":["EPSG",6182]}
+{"kind":"datum","name":"Observatorio 1966","of":6182,"source":"EPSG","found":["EPSG",6182]}
+{"kind":"datum","name":"oBSERVATORIO 1966","of":6182,"source":"EPSG","found":["EPSG",6182]}
+{"kind":"datum","name":"Observatorio Meteorologico 1939","of":6182,"source":"EPSG","found":["EPSG",6182]}
+{"kind":"datum","name":"oBSERVATORIO mETEOROLOGICO 1939","of":6182,"source":"EPSG","found":["EPSG",6182]}
+{"kind":"datum","name":"Old Israeli Datum","of":6281,"source":"EPSG","found":["EPSG",6281]}
+{"kind":"datum","name":"oLD iSRAELI dATUM","of":6281,"source":"EPSG","found":["EPSG",6281]}
+{"kind":"datum","name":"PRS92","of":6683,"source":"EPSG","found":["EPSG",6683]}
+{"kind":"datum","name":"prs92","of":6683,"source":"EPSG","found":["EPSG",6683]}
+{"kind":"datum","name":"Palestine 1923","of":6281,"source":"name","found":["EPSG",6281]}
+{"kind":"datum","name":"pALESTINE 1923","of":6281,"source":"name","found":["EPSG",6281]}
 {"kind":"datum","name":"Panama-Colon 1911","of":1072,"source":"name","found":["EPSG",1072]}
 {"kind":"datum","name":"pANAMA-cOLON 1911","of":1072,"source":"name","found":["EPSG",1072]}
 {"kind":"datum","name":"Panamá-Colón 1911","of":1072,"source":"EPSG","found":["EPSG",1072]}
 {"kind":"datum","name":"pANAMÁ-cOLÓN 1911","of":1072,"source":"EPSG","found":null}
-{"kind":"datum","name":"Popular Visualisation Datum","of":6055,"source":"name","found":["EPSG",6055]}
-{"kind":"datum","name":"pOPULAR vISUALISATION dATUM","of":6055,"source":"name","found":["EPSG",6055]}
-{"kind":"datum","name":"Popular Visualisation Datum (deprecated)","of":6055,"source":"name","found":["EPSG",6055]}
-{"kind":"datum","name":"Qoornoq 1927","of":6194,"source":"name","found":["EPSG",6194]}
-{"kind":"datum","name":"qOORNOQ 1927","of":6194,"source":"name","found":["EPSG",6194]}
-{"kind":"datum","name":"Qornoq 1927","of":6194,"source":"EPSG","found":["EPSG",6194]}
-{"kind":"datum","name":"qORNOQ 1927","of":6194,"source":"EPSG","found":["EPSG",6194]}
+{"kind":"datum","name":"Philippine Reference System 1992","of":6683,"source":"name","found":["EPSG",6683]}
+{"kind":"datum","name":"pHILIPPINE rEFERENCE sYSTEM 1992","of":6683,"source":"name","found":["EPSG",6683]}
+{"kind":"datum","name":"Pitcairn 2006","of":6763,"source":"name","found":["EPSG",6763]}
+{"kind":"datum","name":"pITCAIRN 2006","of":6763,"source":"name","found":["EPSG",6763]}
+{"kind":"datum","name":"Poolbeg","of":5152,"source":"name","found":["EPSG",5152]}
+{"kind":"datum","name":"pOOLBEG","of":5152,"source":"name","found":["EPSG",5152]}
+{"kind":"datum","name":"Pulkovo 1995","of":6200,"source":"name","found":["EPSG",6200]}
+{"kind":"datum","name":"pULKOVO 1995","of":6200,"source":"name","found":["EPSG",6200]}
+{"kind":"datum","name":"RD Bessel","of":6289,"source":"EPSG","found":["EPSG",6289]}
+{"kind":"datum","name":"rd bESSEL","of":6289,"source":"EPSG","found":["EPSG",6289]}
 {"kind":"datum","name":"REDNAP","of":1275,"source":"EPSG","found":["EPSG",1275]}
 {"kind":"datum","name":"rednap","of":1275,"source":"EPSG","found":["EPSG",1275]}
 {"kind":"datum","name":"REDNAP","of":1283,"source":"EPSG","found":["EPSG",1275]}
 {"kind":"datum","name":"rednap","of":1283,"source":"EPSG","found":["EPSG",1275]}
 {"kind":"datum","name":"REDNAP","of":1363,"source":"EPSG","found":["EPSG",1275]}
 {"kind":"datum","name":"rednap","of":1363,"source":"EPSG","found":["EPSG",1275]}
-{"kind":"datum","name":"RGNC","of":6749,"source":"EPSG","found":["EPSG",6749]}
-{"kind":"datum","name":"rgnc","of":6749,"source":"EPSG","found":["EPSG",6749]}
-{"kind":"datum","name":"RGNC91-93","of":6749,"source":"EPSG","found":["EPSG",6749]}
-{"kind":"datum","name":"rgnc91-93","of":6749,"source":"EPSG","found":["EPSG",6749]}
-{"kind":"datum","name":"RGR92","of":6627,"source":"EPSG","found":["EPSG",6627]}
-{"kind":"datum","name":"rgr92","of":6627,"source":"EPSG","found":["EPSG",6627]}
 {"kind":"datum","name":"RGSH2020","of":1355,"source":"EPSG","found":["EPSG",1355]}
 {"kind":"datum","name":"rgsh2020","of":1355,"source":"EPSG","found":["EPSG",1355]}
-{"kind":"datum","name":"RNGAP","of":5178,"source":"EPSG","found":["EPSG",5178]}
-{"kind":"datum","name":"rngap","of":5178,"source":"EPSG","found":["EPSG",5178]}
-{"kind":"datum","name":"ROU-USAMS","of":6309,"source":"EPSG","found":["EPSG",6309]}
-{"kind":"datum","name":"rou-usams","of":6309,"source":"EPSG","found":["EPSG",6309]}
+{"kind":"datum","name":"RH2000","of":5208,"source":"EPSG","found":["EPSG",5208]}
+{"kind":"datum","name":"rh2000","of":5208,"source":"EPSG","found":["EPSG",5208]}
 {"kind":"datum","name":"Red Geodesica Nacional 2008","of":1120,"source":"EPSG","found":["EPSG",1120]}
 {"kind":"datum","name":"rED gEODESICA nACIONAL 2008","of":1120,"source":"EPSG","found":["EPSG",1120]}
-{"kind":"datum","name":"Reseau Geodesique de Nouvelle Caledonie 91-93","of":6749,"source":"name","found":["EPSG",6749]}
-{"kind":"datum","name":"rESEAU gEODESIQUE DE nOUVELLE cALEDONIE 91-93","of":6749,"source":"name","found":["EPSG",6749]}
-{"kind":"datum","name":"Reseau Geodesique de la Reunion 1992","of":6627,"source":"name","found":["EPSG",6627]}
-{"kind":"datum","name":"rESEAU gEODESIQUE DE LA rEUNION 1992","of":6627,"source":"name","found":["EPSG",6627]}
+{"kind":"datum","name":"Reykjavik 1900","of":6657,"source":"name","found":["EPSG",6657]}
+{"kind":"datum","name":"rEYKJAVIK 1900","of":6657,"source":"name","found":["EPSG",6657]}
+{"kind":"datum","name":"Rikets hojdsystem 2000","of":5208,"source":"name","found":["EPSG",5208]}
+{"kind":"datum","name":"rIKETS HOJDSYSTEM 2000","of":5208,"source":"name","found":["EPSG",5208]}
+{"kind":"datum","name":"Rikets_Hojdsystem_2000","of":5208,"source":"ESRI","found":["EPSG",5208]}
+{"kind":"datum","name":"rIKETS_hOJDSYSTEM_2000","of":5208,"source":"ESRI","found":["EPSG",5208]}
+{"kind":"datum","name":"Rome 1940","of":6265,"source":"EPSG","found":["EPSG",6265]}
+{"kind":"datum","name":"rOME 1940","of":6265,"source":"EPSG","found":["EPSG",6265]}
+{"kind":"datum","name":"Rome 1940 (Rome)","of":6806,"source":"EPSG","found":["EPSG",6806]}
+{"kind":"datum","name":"rOME 1940 (rOME)","of":6806,"source":"EPSG","found":["EPSG",6806]}
 {"kind":"datum","name":"S-JTSK [JTSK03]","of":1201,"source":"EPSG","found":["EPSG",1201]}
 {"kind":"datum","name":"s-jtsk [jtsk03]","of":1201,"source":"EPSG","found":["EPSG",1201]}
 {"kind":"datum","name":"S-JTSK_[JTSK03]","of":1201,"source":"ESRI","found":["EPSG",1201]}
@@ -879,43 +895,30 @@
 {"kind":"datum","name":"sirgas_cONTINUOUSLY_oPERATING_nETWORK_dgf00p01","of":1227,"source":"ESRI","found":["EPSG",1227]}
 {"kind":"datum","name":"SIRGAS_Continuously_Operating_Network_DGF08P01","of":1235,"source":"ESRI","found":["EPSG",1235]}
 {"kind":"datum","name":"sirgas_cONTINUOUSLY_oPERATING_nETWORK_dgf08p01","of":1235,"source":"ESRI","found":["EPSG",1235]}
-{"kind":"datum","name":"ST71 Belep","of":6643,"source":"name","found":["EPSG",6643]}
-{"kind":"datum","name":"st71 bELEP","of":6643,"source":"name","found":["EPSG",6643]}
-{"kind":"datum","name":"ST87 Ouvea","of":6635,"source":"name","found":["EPSG",6750]}
-{"kind":"datum","name":"st87 oUVEA","of":6635,"source":"name","found":["EPSG",6750]}
-{"kind":"datum","name":"ST87 Ouvea (deprecated)","of":6635,"source":"name","found":["EPSG",6635]}
 {"kind":"datum","name":"SVD2006","of":1323,"source":"EPSG","found":["EPSG",1323]}
 {"kind":"datum","name":"svd2006","of":1323,"source":"EPSG","found":["EPSG",1323]}
-{"kind":"datum","name":"SVY21","of":6757,"source":"name","found":["EPSG",6757]}
-{"kind":"datum","name":"svy21","of":6757,"source":"name","found":["EPSG",6757]}
-{"kind":"datum","name":"SVY95","of":6757,"source":"EPSG","found":["EPSG",6757]}
-{"kind":"datum","name":"svy95","of":6757,"source":"EPSG","found":["EPSG",6757]}
-{"kind":"datum","name":"SWEREF 99","of":6619,"source":"name","found":["EPSG",6619]}
-{"kind":"datum","name":"sweref 99","of":6619,"source":"name","found":["EPSG",6619]}
-{"kind":"datum","name":"SWEREF99","of":6619,"source":"EPSG","found":["EPSG",6619]}
-{"kind":"datum","name":"sweref99","of":6619,"source":"EPSG","found":["EPSG",6619]}
 {"kind":"datum","name":"S_JTSK_JTSK03","of":1201,"source":"ESRI","found":["EPSG",1201]}
 {"kind":"datum","name":"s_jtsk_jtsk03","of":1201,"source":"ESRI","found":["EPSG",1201]}
 {"kind":"datum","name":"Saba","of":1379,"source":"ESRI","found":["EPSG",1379]}
 {"kind":"datum","name":"sABA","of":1379,"source":"ESRI","found":["EPSG",1379]}
 {"kind":"datum","name":"Saba","of":1379,"source":"name","found":["EPSG",1379]}
 {"kind":"datum","name":"sABA","of":1379,"source":"name","found":["EPSG",1379]}
-{"kind":"datum","name":"Sao Bras","of":6184,"source":"EPSG","found":["EPSG",6184]}
-{"kind":"datum","name":"sAO bRAS","of":6184,"source":"EPSG","found":["EPSG",6184]}
-{"kind":"datum","name":"Sapper Hill 1943","of":6292,"source":"name","found":["EPSG",6292]}
-{"kind":"datum","name":"sAPPER hILL 1943","of":6292,"source":"name","found":["EPSG",6292]}
-{"kind":"datum","name":"Sierra Leone 1968","of":6175,"source":"name","found":["EPSG",6175]}
-{"kind":"datum","name":"sIERRA lEONE 1968","of":6175,"source":"name","found":["EPSG",6175]}
+{"kind":"datum","name":"Samboja","of":6125,"source":"name","found":["EPSG",6613]}
+{"kind":"datum","name":"sAMBOJA","of":6125,"source":"name","found":["EPSG",6613]}
+{"kind":"datum","name":"Samboja (deprecated)","of":6125,"source":"name","found":["EPSG",6125]}
+{"kind":"datum","name":"Samboja P2 exc T9","of":6125,"source":"EPSG","found":["EPSG",6125]}
+{"kind":"datum","name":"sAMBOJA p2 EXC t9","of":6125,"source":"EPSG","found":["EPSG",6125]}
+{"kind":"datum","name":"Samboja P2 exc T9 (deprecated)","of":6125,"source":"EPSG","found":["EPSG",6125]}
+{"kind":"datum","name":"Selvagem Grande","of":6616,"source":"name","found":["EPSG",6616]}
+{"kind":"datum","name":"sELVAGEM gRANDE","of":6616,"source":"name","found":["EPSG",6616]}
+{"kind":"datum","name":"Selvagem Grande 1938","of":6616,"source":"EPSG","found":["EPSG",6616]}
+{"kind":"datum","name":"sELVAGEM gRANDE 1938","of":6616,"source":"EPSG","found":["EPSG",6616]}
 {"kind":"datum","name":"Sint Eustatius","of":1395,"source":"EPSG","found":["EPSG",1393]}
 {"kind":"datum","name":"sINT eUSTATIUS","of":1395,"source":"EPSG","found":["EPSG",1393]}
 {"kind":"datum","name":"Sint Eustatius Vertical Datum","of":1395,"source":"name","found":["EPSG",1395]}
 {"kind":"datum","name":"sINT eUSTATIUS vERTICAL dATUM","of":1395,"source":"name","found":["EPSG",1395]}
 {"kind":"datum","name":"Sint_Eustatius_Vertical_Datum","of":1395,"source":"ESRI","found":["EPSG",1395]}
 {"kind":"datum","name":"sINT_eUSTATIUS_vERTICAL_dATUM","of":1395,"source":"ESRI","found":["EPSG",1395]}
-{"kind":"datum","name":"Slovenia 1996","of":6765,"source":"EPSG","found":["EPSG",6765]}
-{"kind":"datum","name":"sLOVENIA 1996","of":6765,"source":"EPSG","found":["EPSG",6765]}
-{"kind":"datum","name":"Slovenia Geodetic Datum 1996","of":6765,"source":"name","found":["EPSG",6765]}
-{"kind":"datum","name":"sLOVENIA gEODETIC dATUM 1996","of":6765,"source":"name","found":["EPSG",6765]}
 {"kind":"datum","name":"Sonatrach Reference Frame 2020","of":1355,"source":"name","found":["EPSG",1355]}
 {"kind":"datum","name":"sONATRACH rEFERENCE fRAME 2020","of":1355,"source":"name","found":["EPSG",1355]}
 {"kind":"datum","name":"Sonatrach_Reference_Frame_2020","of":1355,"source":"ESRI","found":["EPSG",1355]}
@@ -926,38 +929,41 @@
 {"kind":"datum","name":"sT. hELENA vERTICAL dATUM 2015","of":1177,"source":"name","found":["EPSG",1177]}
 {"kind":"datum","name":"St_Helena_Vertical_Datum_2015","of":1177,"source":"ESRI","found":["EPSG",1177]}
 {"kind":"datum","name":"sT_hELENA_vERTICAL_dATUM_2015","of":1177,"source":"ESRI","found":["EPSG",1177]}
-{"kind":"datum","name":"Stewart Island","of":5170,"source":"EPSG","found":["EPSG",5170]}
-{"kind":"datum","name":"sTEWART iSLAND","of":5170,"source":"EPSG","found":["EPSG",5170]}
-{"kind":"datum","name":"Stewart Island 1977","of":5170,"source":"name","found":["EPSG",5170]}
-{"kind":"datum","name":"sTEWART iSLAND 1977","of":5170,"source":"name","found":["EPSG",5170]}
-{"kind":"datum","name":"Stewart_Island","of":5170,"source":"ESRI","found":["EPSG",5170]}
-{"kind":"datum","name":"sTEWART_iSLAND","of":5170,"source":"ESRI","found":["EPSG",5170]}
+{"kind":"datum","name":"Stornoway","of":5144,"source":"name","found":["EPSG",5144]}
+{"kind":"datum","name":"sTORNOWAY","of":5144,"source":"name","found":["EPSG",5144]}
 {"kind":"datum","name":"Svalbard vertical datum 2006","of":1323,"source":"name","found":["EPSG",1323]}
 {"kind":"datum","name":"sVALBARD VERTICAL DATUM 2006","of":1323,"source":"name","found":["EPSG",1323]}
 {"kind":"datum","name":"Svalbard_vertical_datum_2006","of":1323,"source":"ESRI","found":["EPSG",1323]}
 {"kind":"datum","name":"sVALBARD_VERTICAL_DATUM_2006","of":1323,"source":"ESRI","found":["EPSG",1323]}
-{"kind":"datum","name":"Swiss Terrestrial Reference System 1995","of":6151,"source":"name","found":["EPSG",6151]}
-{"kind":"datum","name":"sWISS tERRESTRIAL rEFERENCE sYSTEM 1995","of":6151,"source":"name","found":["EPSG",6151]}
 {"kind":"datum","name":"System of the Unified Trigonometrical Cadastral Network [JTSK03]","of":1201,"source":"name","found":["EPSG",1201]}
 {"kind":"datum","name":"sYSTEM OF THE uNIFIED tRIGONOMETRICAL cADASTRAL nETWORK [jtsk03]","of":1201,"source":"name","found":["EPSG",1201]}
 {"kind":"datum","name":"Systém Jednotnej trigonometrickej siete katastrálnej [JTSK03]","of":1201,"source":"EPSG","found":["EPSG",1201]}
 {"kind":"datum","name":"sYSTÉM jEDNOTNEJ TRIGONOMETRICKEJ SIETE KATASTRÁLNEJ [jtsk03]","of":1201,"source":"EPSG","found":null}
-{"kind":"datum","name":"TM75","of":6300,"source":"EPSG","found":["EPSG",6300]}
-{"kind":"datum","name":"tm75","of":6300,"source":"EPSG","found":["EPSG",6300]}
-{"kind":"datum","name":"Tete","of":6127,"source":"name","found":["EPSG",6127]}
-{"kind":"datum","name":"tETE","of":6127,"source":"name","found":["EPSG",6127]}
-{"kind":"datum","name":"Tete 1960","of":6127,"source":"EPSG","found":["EPSG",6127]}
-{"kind":"datum","name":"tETE 1960","of":6127,"source":"EPSG","found":["EPSG",6127]}
+{"kind":"datum","name":"Tern Island 1961","of":6707,"source":"name","found":["EPSG",6707]}
+{"kind":"datum","name":"tERN iSLAND 1961","of":6707,"source":"name","found":["EPSG",6707]}
+{"kind":"datum","name":"Timbalai 1948","of":6298,"source":"name","found":["EPSG",6298]}
+{"kind":"datum","name":"tIMBALAI 1948","of":6298,"source":"name","found":["EPSG",6298]}
+{"kind":"datum","name":"Timbalai 1968","of":6298,"source":"EPSG","found":["EPSG",6298]}
+{"kind":"datum","name":"tIMBALAI 1968","of":6298,"source":"EPSG","found":["EPSG",6298]}
 {"kind":"datum","name":"Tokyo 1892","of":1048,"source":"name","found":["EPSG",1048]}
 {"kind":"datum","name":"tOKYO 1892","of":1048,"source":"name","found":["EPSG",1048]}
 {"kind":"datum","name":"Tokyo 1898","of":1048,"source":"EPSG","found":["EPSG",1048]}
 {"kind":"datum","name":"tOKYO 1898","of":1048,"source":"EPSG","found":["EPSG",1048]}
 {"kind":"datum","name":"Tokyo_1892","of":1048,"source":"ESRI","found":["EPSG",1048]}
 {"kind":"datum","name":"tOKYO_1892","of":1048,"source":"ESRI","found":["EPSG",1048]}
+{"kind":"datum","name":"Tombak LNG plant","of":9314,"source":"name","found":null}
+{"kind":"datum","name":"tOMBAK lng PLANT","of":9314,"source":"name","found":null}
+{"kind":"datum","name":"Viti Levu 1916","of":6731,"source":"name","found":["EPSG",6752]}
+{"kind":"datum","name":"vITI lEVU 1916","of":6731,"source":"name","found":["EPSG",6752]}
+{"kind":"datum","name":"Viti Levu 1916 (deprecated)","of":6731,"source":"name","found":["EPSG",6731]}
 {"kind":"datum","name":"WGS 84 (G730)","of":1152,"source":"EPSG","found":["EPSG",1152]}
 {"kind":"datum","name":"wgs 84 (g730)","of":1152,"source":"EPSG","found":["EPSG",1152]}
-{"kind":"datum","name":"Wake Island 1952","of":6733,"source":"name","found":["EPSG",6733]}
-{"kind":"datum","name":"wAKE iSLAND 1952","of":6733,"source":"name","found":["EPSG",6733]}
+{"kind":"datum","name":"Wellington","of":5168,"source":"EPSG","found":["EPSG",5168]}
+{"kind":"datum","name":"wELLINGTON","of":5168,"source":"EPSG","found":["EPSG",5168]}
+{"kind":"datum","name":"Wellington","of":5168,"source":"ESRI","found":["EPSG",5168]}
+{"kind":"datum","name":"wELLINGTON","of":5168,"source":"ESRI","found":["EPSG",5168]}
+{"kind":"datum","name":"Wellington 1953","of":5168,"source":"name","found":["EPSG",5168]}
+{"kind":"datum","name":"wELLINGTON 1953","of":5168,"source":"name","found":["EPSG",5168]}
 {"kind":"datum","name":"Wiener Null","of":1267,"source":"name","found":["EPSG",1267]}
 {"kind":"datum","name":"wIENER nULL","of":1267,"source":"name","found":["EPSG",1267]}
 {"kind":"datum","name":"Wiener_Null","of":1267,"source":"ESRI","found":["EPSG",1267]}
@@ -966,232 +972,243 @@
 {"kind":"datum","name":"wORLD gEODETIC sYSTEM 1984 (g730)","of":1152,"source":"name","found":["EPSG",1152]}
 {"kind":"datum","name":"World_Geodetic_System_1984_(G730)","of":1152,"source":"ESRI","found":["EPSG",1152]}
 {"kind":"datum","name":"wORLD_gEODETIC_sYSTEM_1984_(g730)","of":1152,"source":"ESRI","found":["EPSG",1152]}
-{"kind":"datum","name":"Xian 1980","of":6610,"source":"name","found":["EPSG",6610]}
-{"kind":"datum","name":"xIAN 1980","of":6610,"source":"name","found":["EPSG",6610]}
-{"kind":"datum","name":"Yacare","of":6309,"source":"name","found":["EPSG",6309]}
-{"kind":"datum","name":"yACARE","of":6309,"source":"name","found":["EPSG",6309]}
-{"kind":"conversion","name":"3-degree Gauss-Kruger CM 132E","of":16174,"source":"name","found":["EPSG",16174]}
-{"kind":"conversion","name":"3-DEGREE gAUSS-kRUGER cm 132e","of":16174,"source":"name","found":["EPSG",16174]}
-{"kind":"conversion","name":"3-degree Gauss-Kruger CM 63E","of":16381,"source":"name","found":["EPSG",16381]}
-{"kind":"conversion","name":"3-DEGREE gAUSS-kRUGER cm 63e","of":16381,"source":"name","found":["EPSG",16381]}
-{"kind":"conversion","name":"3-degree Gauss-Kruger CM 63E (deprecated)","of":16381,"source":"name","found":["EPSG",16381]}
-{"kind":"conversion","name":"3-degree Gauss-Kruger zone 52","of":16082,"source":"name","found":["EPSG",16082]}
-{"kind":"conversion","name":"3-DEGREE gAUSS-kRUGER ZONE 52","of":16082,"source":"name","found":["EPSG",16082]}
-{"kind":"conversion","name":"6-degree Gauss-Kruger zone 20","of":16220,"source":"name","found":["EPSG",16220]}
-{"kind":"conversion","name":"6-DEGREE gAUSS-kRUGER ZONE 20","of":16220,"source":"name","found":["EPSG",16220]}
-{"kind":"conversion","name":"6-degree Gauss-Kruger zone 60","of":16260,"source":"name","found":["EPSG",16260]}
-{"kind":"conversion","name":"6-DEGREE gAUSS-kRUGER ZONE 60","of":16260,"source":"name","found":["EPSG",16260]}
-{"kind":"conversion","name":"Argentina zone 3","of":18033,"source":"name","found":["EPSG",18033]}
-{"kind":"conversion","name":"aRGENTINA ZONE 3","of":18033,"source":"name","found":["EPSG",18033]}
-{"kind":"conversion","name":"Australia Telstra LCC","of":26018,"source":"name","found":["EPSG",26018]}
-{"kind":"conversion","name":"aUSTRALIA tELSTRA lcc","of":26018,"source":"name","found":["EPSG",26018]}
+{"kind":"conversion","name":"3-degree Gauss-Kruger CM 105E","of":16395,"source":"name","found":["EPSG",16395]}
+{"kind":"conversion","name":"3-DEGREE gAUSS-kRUGER cm 105e","of":16395,"source":"name","found":["EPSG",16395]}
+{"kind":"conversion","name":"3-degree Gauss-Kruger CM 105E (deprecated)","of":16395,"source":"name","found":["EPSG",16395]}
+{"kind":"conversion","name":"3-degree Gauss-Kruger CM 174E","of":16188,"source":"name","found":["EPSG",16188]}
+{"kind":"conversion","name":"3-DEGREE gAUSS-kRUGER cm 174e","of":16188,"source":"name","found":["EPSG",16188]}
+{"kind":"conversion","name":"3-degree Gauss-Kruger zone 14","of":16274,"source":"name","found":["EPSG",16274]}
+{"kind":"conversion","name":"3-DEGREE gAUSS-kRUGER ZONE 14","of":16274,"source":"name","found":["EPSG",16274]}
+{"kind":"conversion","name":"6-degree Gauss-Kruger zone 34","of":16234,"source":"name","found":["EPSG",16234]}
+{"kind":"conversion","name":"6-DEGREE gAUSS-kRUGER ZONE 34","of":16234,"source":"name","found":["EPSG",16234]}
+{"kind":"conversion","name":"Alaska Albers (meter)","of":15021,"source":"name","found":["EPSG",15021]}
+{"kind":"conversion","name":"aLASKA aLBERS (METER)","of":15021,"source":"name","found":["EPSG",15021]}
 {"kind":"conversion","name":"BLM zone 4N (US survey foot)","of":4104,"source":"name","found":["EPSG",4104]}
 {"kind":"conversion","name":"blm ZONE 4n (us SURVEY FOOT)","of":4104,"source":"name","found":["EPSG",4104]}
 {"kind":"conversion","name":"Belgian Lambert 2008","of":3811,"source":"name","found":["EPSG",3811]}
 {"kind":"conversion","name":"bELGIAN lAMBERT 2008","of":3811,"source":"name","found":["EPSG",3811]}
 {"kind":"conversion","name":"Busselton Coastal Grid 1994","of":10427,"source":"name","found":["EPSG",10427]}
 {"kind":"conversion","name":"bUSSELTON cOASTAL gRID 1994","of":10427,"source":"name","found":["EPSG",10427]}
-{"kind":"conversion","name":"CS63 zone C1","of":18451,"source":"name","found":["EPSG",18451]}
-{"kind":"conversion","name":"cs63 ZONE c1","of":18451,"source":"name","found":["EPSG",18451]}
+{"kind":"conversion","name":"Colombia West zone","of":18051,"source":"name","found":["EPSG",18051]}
+{"kind":"conversion","name":"cOLOMBIA wEST ZONE","of":18051,"source":"name","found":["EPSG",18051]}
 {"kind":"conversion","name":"EPSG Arctic LCC zone 2-18","of":5987,"source":"name","found":["EPSG",5987]}
 {"kind":"conversion","name":"epsg aRCTIC lcc ZONE 2-18","of":5987,"source":"name","found":["EPSG",5987]}
 {"kind":"conversion","name":"EPSG Arctic LCC zone 5-25","of":6027,"source":"name","found":["EPSG",6027]}
 {"kind":"conversion","name":"epsg aRCTIC lcc ZONE 5-25","of":6027,"source":"name","found":["EPSG",6027]}
-{"kind":"conversion","name":"EPSG topocentric example B","of":15595,"source":"name","found":["EPSG",15595]}
-{"kind":"conversion","name":"epsg TOPOCENTRIC EXAMPLE b","of":15595,"source":"name","found":["EPSG",15595]}
-{"kind":"conversion","name":"GSK 3-degree Gauss-Kruger CM 93E","of":17131,"source":"name","found":["EPSG",17131]}
-{"kind":"conversion","name":"gsk 3-DEGREE gAUSS-kRUGER cm 93e","of":17131,"source":"name","found":["EPSG",17131]}
-{"kind":"conversion","name":"GSK 3-degree Gauss-Kruger zone 12","of":16912,"source":"name","found":["EPSG",16912]}
-{"kind":"conversion","name":"gsk 3-DEGREE gAUSS-kRUGER ZONE 12","of":16912,"source":"name","found":["EPSG",16912]}
-{"kind":"conversion","name":"GSK 3-degree Gauss-Kruger zone 52","of":16952,"source":"name","found":["EPSG",16952]}
-{"kind":"conversion","name":"gsk 3-DEGREE gAUSS-kRUGER ZONE 52","of":16952,"source":"name","found":["EPSG",16952]}
-{"kind":"conversion","name":"Gauss-Kruger CM 117W","of":16341,"source":"name","found":["EPSG",16341]}
-{"kind":"conversion","name":"gAUSS-kRUGER cm 117w","of":16341,"source":"name","found":["EPSG",16341]}
-{"kind":"conversion","name":"Gauss-Kruger CM 3E","of":16301,"source":"name","found":["EPSG",16301]}
-{"kind":"conversion","name":"gAUSS-kRUGER cm 3e","of":16301,"source":"name","found":["EPSG",16301]}
-{"kind":"conversion","name":"Ghana National Grid","of":19959,"source":"name","found":["EPSG",19959]}
-{"kind":"conversion","name":"gHANA nATIONAL gRID","of":19959,"source":"name","found":["EPSG",19959]}
-{"kind":"conversion","name":"ISN93 geog3D to geog2D","of":15515,"source":"name","found":["EPSG",15515]}
-{"kind":"conversion","name":"isn93 GEOG3d TO GEOG2d","of":15515,"source":"name","found":["EPSG",15515]}
-{"kind":"conversion","name":"ISN93 geog3D to geog2D (deprecated)","of":15515,"source":"name","found":["EPSG",15515]}
+{"kind":"conversion","name":"EPSG vertical perspective example","of":19850,"source":"name","found":["EPSG",19850]}
+{"kind":"conversion","name":"epsg VERTICAL PERSPECTIVE EXAMPLE","of":19850,"source":"name","found":["EPSG",19850]}
+{"kind":"conversion","name":"Equi7 projection - Antarctica","of":17772,"source":"name","found":["EPSG",17772]}
+{"kind":"conversion","name":"eQUI7 PROJECTION - aNTARCTICA","of":17772,"source":"name","found":["EPSG",17772]}
+{"kind":"conversion","name":"Finland zone 1","of":18191,"source":"name","found":["EPSG",18191]}
+{"kind":"conversion","name":"fINLAND ZONE 1","of":18191,"source":"name","found":["EPSG",18191]}
+{"kind":"conversion","name":"France Conic Conformal zone 9","of":18109,"source":"name","found":["EPSG",18109]}
+{"kind":"conversion","name":"fRANCE cONIC cONFORMAL ZONE 9","of":18109,"source":"name","found":["EPSG",18109]}
+{"kind":"conversion","name":"French West Africa Niger zone","of":18414,"source":"name","found":["EPSG",18414]}
+{"kind":"conversion","name":"fRENCH wEST aFRICA nIGER ZONE","of":18414,"source":"name","found":["EPSG",18414]}
+{"kind":"conversion","name":"GSK 3-degree Gauss-Kruger CM 135E","of":17145,"source":"name","found":["EPSG",17145]}
+{"kind":"conversion","name":"gsk 3-DEGREE gAUSS-kRUGER cm 135e","of":17145,"source":"name","found":["EPSG",17145]}
+{"kind":"conversion","name":"GSK 3-degree Gauss-Kruger zone 26","of":16926,"source":"name","found":["EPSG",16926]}
+{"kind":"conversion","name":"gsk 3-DEGREE gAUSS-kRUGER ZONE 26","of":16926,"source":"name","found":["EPSG",16926]}
+{"kind":"conversion","name":"Gauss-Kruger CM 33W","of":16355,"source":"name","found":["EPSG",16355]}
+{"kind":"conversion","name":"gAUSS-kRUGER cm 33w","of":16355,"source":"name","found":["EPSG",16355]}
+{"kind":"conversion","name":"Gauss-Kruger CM 87E","of":16315,"source":"name","found":["EPSG",16315]}
+{"kind":"conversion","name":"gAUSS-kRUGER cm 87e","of":16315,"source":"name","found":["EPSG",16315]}
+{"kind":"conversion","name":"Grey Circuit","of":17914,"source":"name","found":["EPSG",17914]}
+{"kind":"conversion","name":"gREY cIRCUIT","of":17914,"source":"name","found":["EPSG",17914]}
 {"kind":"conversion","name":"Idaho CS27 Central zone","of":11102,"source":"name","found":["EPSG",11102]}
 {"kind":"conversion","name":"iDAHO cs27 cENTRAL ZONE","of":11102,"source":"name","found":["EPSG",11102]}
 {"kind":"conversion","name":"Illinois Coordinate System of 1983 Freeport zone (US survey foot)","of":11264,"source":"name","found":["EPSG",11264]}
 {"kind":"conversion","name":"iLLINOIS cOORDINATE sYSTEM OF 1983 fREEPORT ZONE (us SURVEY FOOT)","of":11264,"source":"name","found":["EPSG",11264]}
-{"kind":"conversion","name":"Illinois Coordinate System of 1983 Jersey-Greene zone (US survey foot)","of":12033,"source":"name","found":["EPSG",12033]}
-{"kind":"conversion","name":"iLLINOIS cOORDINATE sYSTEM OF 1983 jERSEY-gREENE ZONE (us SURVEY FOOT)","of":12033,"source":"name","found":["EPSG",12033]}
+{"kind":"conversion","name":"Illinois Coordinate System of 1983 St Clair zone (US survey foot)","of":12149,"source":"name","found":["EPSG",12149]}
+{"kind":"conversion","name":"iLLINOIS cOORDINATE sYSTEM OF 1983 sT cLAIR ZONE (us SURVEY FOOT)","of":12149,"source":"name","found":["EPSG",12149]}
 {"kind":"conversion","name":"InGCS Clinton (ftUS)","of":7166,"source":"name","found":["EPSG",7166]}
 {"kind":"conversion","name":"iNgcs cLINTON (FTus)","of":7166,"source":"name","found":["EPSG",7166]}
 {"kind":"conversion","name":"InGCS Jasper-Porter (ftUS)","of":7206,"source":"name","found":["EPSG",7206]}
 {"kind":"conversion","name":"iNgcs jASPER-pORTER (FTus)","of":7206,"source":"name","found":["EPSG",7206]}
 {"kind":"conversion","name":"InGCS Steuben (ftUS)","of":7246,"source":"name","found":["EPSG",7246]}
 {"kind":"conversion","name":"iNgcs sTEUBEN (FTus)","of":7246,"source":"name","found":["EPSG",7246]}
-{"kind":"conversion","name":"India zone IIIa (1975 metres)","of":18233,"source":"name","found":["EPSG",18233]}
-{"kind":"conversion","name":"iNDIA ZONE iiiA (1975 METRES)","of":18233,"source":"name","found":["EPSG",18233]}
-{"kind":"conversion","name":"Indonesia TM-3 zone 54.1","of":17447,"source":"name","found":["EPSG",17447]}
-{"kind":"conversion","name":"iNDONESIA tm-3 ZONE 54.1","of":17447,"source":"name","found":["EPSG",17447]}
-{"kind":"conversion","name":"Japan Plane Rectangular CS zone XIX","of":17819,"source":"name","found":["EPSG",17819]}
-{"kind":"conversion","name":"jAPAN pLANE rECTANGULAR cs ZONE xix","of":17819,"source":"name","found":["EPSG",17819]}
-{"kind":"conversion","name":"Karamea 2000","of":17942,"source":"name","found":["EPSG",17942]}
-{"kind":"conversion","name":"kARAMEA 2000","of":17942,"source":"name","found":["EPSG",17942]}
-{"kind":"conversion","name":"Kedah and Perlis Grid 2006","of":12311,"source":"name","found":["EPSG",12311]}
-{"kind":"conversion","name":"kEDAH AND pERLIS gRID 2006","of":12311,"source":"name","found":["EPSG",12311]}
+{"kind":"conversion","name":"Katanga Transverse Mercator","of":17402,"source":"name","found":["EPSG",17402]}
+{"kind":"conversion","name":"kATANGA tRANSVERSE mERCATOR","of":17402,"source":"name","found":["EPSG",17402]}
+{"kind":"conversion","name":"Katanga Transverse Mercator (deprecated)","of":17402,"source":"name","found":["EPSG",17402]}
 {"kind":"conversion","name":"Kerala NSF TM","of":7748,"source":"name","found":["EPSG",7748]}
 {"kind":"conversion","name":"kERALA nsf tm","of":7748,"source":"name","found":["EPSG",7748]}
-{"kind":"conversion","name":"Lambert-93","of":18085,"source":"name","found":["IGNF","PRC014052"]}
-{"kind":"conversion","name":"lAMBERT-93","of":18085,"source":"name","found":["IGNF","PRC014052"]}
 {"kind":"conversion","name":"Leticia urban grid","of":6223,"source":"name","found":["EPSG",6223]}
 {"kind":"conversion","name":"lETICIA URBAN GRID","of":6223,"source":"name","found":["EPSG",6223]}
-{"kind":"conversion","name":"Libya TM zone 7","of":18312,"source":"name","found":["EPSG",18312]}
-{"kind":"conversion","name":"lIBYA tm ZONE 7","of":18312,"source":"name","found":["EPSG",18312]}
+{"kind":"conversion","name":"Libya zone 13","of":18248,"source":"name","found":["EPSG",18248]}
+{"kind":"conversion","name":"lIBYA ZONE 13","of":18248,"source":"name","found":["EPSG",18248]}
 {"kind":"conversion","name":"Local coordinate system of Donetsk region","of":9801,"source":"name","found":["EPSG",9801]}
 {"kind":"conversion","name":"lOCAL COORDINATE SYSTEM OF dONETSK REGION","of":9801,"source":"name","found":["EPSG",9801]}
-{"kind":"conversion","name":"MTM zone 10","of":17710,"source":"name","found":["EPSG",17710]}
-{"kind":"conversion","name":"mtm ZONE 10","of":17710,"source":"name","found":["EPSG",17710]}
+{"kind":"conversion","name":"Maine CS2000 West zone (meter)","of":11853,"source":"name","found":["EPSG",11853]}
+{"kind":"conversion","name":"mAINE cs2000 wEST ZONE (METER)","of":11853,"source":"name","found":["EPSG",11853]}
 {"kind":"conversion","name":"Map Grid of Australia zone 44","of":6728,"source":"name","found":["EPSG",6728]}
 {"kind":"conversion","name":"mAP gRID OF aUSTRALIA ZONE 44","of":6728,"source":"name","found":["EPSG",6728]}
 {"kind":"conversion","name":"Map Grid of Australia zone 44 (deprecated)","of":6728,"source":"name","found":["EPSG",6728]}
-{"kind":"conversion","name":"Map Grid of Australia zone 53","of":17353,"source":"name","found":["EPSG",17353]}
-{"kind":"conversion","name":"mAP gRID OF aUSTRALIA ZONE 53","of":17353,"source":"name","found":["EPSG",17353]}
+{"kind":"conversion","name":"Modified Portuguese Grid","of":19974,"source":"name","found":["EPSG",19974]}
+{"kind":"conversion","name":"mODIFIED pORTUGUESE gRID","of":19974,"source":"name","found":["EPSG",19974]}
 {"kind":"conversion","name":"Montana Fort Belknap (meter)","of":7095,"source":"name","found":["EPSG",7095]}
 {"kind":"conversion","name":"mONTANA fORT bELKNAP (METER)","of":7095,"source":"name","found":["EPSG",7095]}
 {"kind":"conversion","name":"NIWA Albers","of":9190,"source":"name","found":["EPSG",9190]}
 {"kind":"conversion","name":"niwa aLBERS","of":9190,"source":"name","found":["EPSG",9190]}
-{"kind":"conversion","name":"New Zealand Map Grid","of":19917,"source":"name","found":["EPSG",19917]}
-{"kind":"conversion","name":"nEW zEALAND mAP gRID","of":19917,"source":"name","found":["EPSG",19917]}
+{"kind":"conversion","name":"NZGD2000 geog3D to geog2D","of":15529,"source":"name","found":["EPSG",15529]}
+{"kind":"conversion","name":"nzgd2000 GEOG3d TO GEOG2d","of":15529,"source":"name","found":["EPSG",15529]}
+{"kind":"conversion","name":"NZGD2000 geog3D to geog2D (deprecated)","of":15529,"source":"name","found":["EPSG",15529]}
+{"kind":"conversion","name":"Nebraska CS27 South zone","of":12602,"source":"name","found":["EPSG",12602]}
+{"kind":"conversion","name":"nEBRASKA cs27 sOUTH ZONE","of":12602,"source":"name","found":["EPSG",12602]}
 {"kind":"conversion","name":"Norway TM zone 10","of":4850,"source":"name","found":["EPSG",5140]}
 {"kind":"conversion","name":"nORWAY tm ZONE 10","of":4850,"source":"name","found":["EPSG",5140]}
 {"kind":"conversion","name":"Norway TM zone 10 (deprecated)","of":4850,"source":"name","found":["EPSG",4850]}
 {"kind":"conversion","name":"Norway TM zone 18","of":5148,"source":"name","found":["EPSG",5148]}
 {"kind":"conversion","name":"nORWAY tm ZONE 18","of":5148,"source":"name","found":["EPSG",5148]}
+{"kind":"conversion","name":"Observation Point 2000","of":17956,"source":"name","found":["EPSG",17956]}
+{"kind":"conversion","name":"oBSERVATION pOINT 2000","of":17956,"source":"name","found":["EPSG",17956]}
 {"kind":"conversion","name":"Oregon Salem zone (meter)","of":6777,"source":"name","found":["EPSG",6777]}
 {"kind":"conversion","name":"oREGON sALEM ZONE (METER)","of":6777,"source":"name","found":["EPSG",6777]}
 {"kind":"conversion","name":"Oregon Ukiah-Fox zone (meter)","of":8303,"source":"name","found":["EPSG",8303]}
 {"kind":"conversion","name":"oREGON uKIAH-fOX ZONE (METER)","of":8303,"source":"name","found":["EPSG",8303]}
-{"kind":"conversion","name":"Philippines zone III","of":18173,"source":"name","found":["EPSG",18173]}
-{"kind":"conversion","name":"pHILIPPINES ZONE iii","of":18173,"source":"name","found":["EPSG",18173]}
+{"kind":"conversion","name":"Prince Edward Island Stereographic (ATS77)","of":19933,"source":"name","found":["EPSG",19933]}
+{"kind":"conversion","name":"pRINCE eDWARD iSLAND sTEREOGRAPHIC (ats77)","of":19933,"source":"name","found":["EPSG",19933]}
+{"kind":"conversion","name":"RGPF geog3D to geog2D","of":15569,"source":"name","found":["EPSG",15569]}
+{"kind":"conversion","name":"rgpf GEOG3d TO GEOG2d","of":15569,"source":"name","found":["EPSG",15569]}
+{"kind":"conversion","name":"RGPF geog3D to geog2D (deprecated)","of":15569,"source":"name","found":["EPSG",15569]}
 {"kind":"conversion","name":"S34-reconstruction","of":10159,"source":"name","found":["EPSG",10159]}
 {"kind":"conversion","name":"s34-RECONSTRUCTION","of":10159,"source":"name","found":["EPSG",10159]}
-{"kind":"conversion","name":"SCAR IMW SQ37-38","of":17210,"source":"name","found":["EPSG",17210]}
-{"kind":"conversion","name":"scar imw sq37-38","of":17210,"source":"name","found":["EPSG",17210]}
-{"kind":"conversion","name":"SCAR IMW SS31-33","of":17250,"source":"name","found":["EPSG",17250]}
-{"kind":"conversion","name":"scar imw ss31-33","of":17250,"source":"name","found":["EPSG",17250]}
-{"kind":"conversion","name":"SCAR IMW SV31-40","of":17290,"source":"name","found":["EPSG",17290]}
-{"kind":"conversion","name":"scar imw sv31-40","of":17290,"source":"name","found":["EPSG",17290]}
-{"kind":"conversion","name":"SPCS2022 Alabama Tuscaloosa zone (meter)","of":11639,"source":"name","found":["EPSG",11639]}
-{"kind":"conversion","name":"spcs2022 aLABAMA tUSCALOOSA ZONE (METER)","of":11639,"source":"name","found":["EPSG",11639]}
-{"kind":"conversion","name":"SPCS2022 Alaska Heiden zone (foot)","of":11724,"source":"name","found":["EPSG",11724]}
-{"kind":"conversion","name":"spcs2022 aLASKA hEIDEN ZONE (FOOT)","of":11724,"source":"name","found":["EPSG",11724]}
-{"kind":"conversion","name":"SPCS2022 Alaska Northwest zone (meter)","of":11679,"source":"name","found":["EPSG",11679]}
-{"kind":"conversion","name":"spcs2022 aLASKA nORTHWEST ZONE (METER)","of":11679,"source":"name","found":["EPSG",11679]}
-{"kind":"conversion","name":"SPCS2022 Alaska Upper Kuskokwim zone (meter)","of":11765,"source":"name","found":["EPSG",11765]}
-{"kind":"conversion","name":"spcs2022 aLASKA uPPER kUSKOKWIM ZONE (METER)","of":11765,"source":"name","found":["EPSG",11765]}
-{"kind":"conversion","name":"SPCS2022 Arkansas zone 8 (meter)","of":11953,"source":"name","found":["EPSG",11953]}
-{"kind":"conversion","name":"spcs2022 aRKANSAS ZONE 8 (METER)","of":11953,"source":"name","found":["EPSG",11953]}
-{"kind":"conversion","name":"SPCS2022 Colorado Grand Valley zone (meter)","of":11993,"source":"name","found":["EPSG",11993]}
-{"kind":"conversion","name":"spcs2022 cOLORADO gRAND vALLEY ZONE (METER)","of":11993,"source":"name","found":["EPSG",11993]}
-{"kind":"conversion","name":"SPCS2022 District of Columbia zone (meter)","of":12073,"source":"name","found":["EPSG",12073]}
-{"kind":"conversion","name":"spcs2022 dISTRICT OF cOLUMBIA ZONE (METER)","of":12073,"source":"name","found":["EPSG",12073]}
-{"kind":"conversion","name":"SPCS2022 Idaho West North West zone (meter)","of":12115,"source":"name","found":["EPSG",12115]}
-{"kind":"conversion","name":"spcs2022 iDAHO wEST nORTH wEST ZONE (METER)","of":12115,"source":"name","found":["EPSG",12115]}
-{"kind":"conversion","name":"SPCS2022 Illinois Bloomington zone (meter)","of":12155,"source":"name","found":["EPSG",12155]}
-{"kind":"conversion","name":"spcs2022 iLLINOIS bLOOMINGTON ZONE (METER)","of":12155,"source":"name","found":["EPSG",12155]}
-{"kind":"conversion","name":"SPCS2022 Indiana Dubois-Martin zone (foot)","of":12430,"source":"name","found":["EPSG",12430]}
-{"kind":"conversion","name":"spcs2022 iNDIANA dUBOIS-mARTIN ZONE (FOOT)","of":12430,"source":"name","found":["EPSG",12430]}
-{"kind":"conversion","name":"SPCS2022 Indiana Jennings zone (meter)","of":12367,"source":"name","found":["EPSG",12367]}
-{"kind":"conversion","name":"spcs2022 iNDIANA jENNINGS ZONE (METER)","of":12367,"source":"name","found":["EPSG",12367]}
-{"kind":"conversion","name":"SPCS2022 Iowa Spencer zone (meter)","of":12477,"source":"name","found":["EPSG",12477]}
-{"kind":"conversion","name":"spcs2022 iOWA sPENCER ZONE (METER)","of":12477,"source":"name","found":["EPSG",12477]}
-{"kind":"conversion","name":"SPCS2022 Kansas Hays zone (foot)","of":12520,"source":"name","found":["EPSG",12520]}
-{"kind":"conversion","name":"spcs2022 kANSAS hAYS ZONE (FOOT)","of":12520,"source":"name","found":["EPSG",12520]}
-{"kind":"conversion","name":"SPCS2022 Kentucky South East zone (foot)","of":12568,"source":"name","found":["EPSG",12568]}
-{"kind":"conversion","name":"spcs2022 kENTUCKY sOUTH eAST ZONE (FOOT)","of":12568,"source":"name","found":["EPSG",12568]}
-{"kind":"conversion","name":"SPCS2022 Michigan Roscommon zone (foot)","of":12624,"source":"name","found":["EPSG",12624]}
-{"kind":"conversion","name":"spcs2022 mICHIGAN rOSCOMMON ZONE (FOOT)","of":12624,"source":"name","found":["EPSG",12624]}
-{"kind":"conversion","name":"SPCS2022 Minnesota Metro South zone (meter)","of":12747,"source":"name","found":["EPSG",12747]}
-{"kind":"conversion","name":"spcs2022 mINNESOTA mETRO sOUTH ZONE (METER)","of":12747,"source":"name","found":["EPSG",12747]}
-{"kind":"conversion","name":"SPCS2022 Minnesota Middle River zone (meter)","of":12685,"source":"name","found":["EPSG",12685]}
-{"kind":"conversion","name":"spcs2022 mINNESOTA mIDDLE rIVER ZONE (METER)","of":12685,"source":"name","found":["EPSG",12685]}
-{"kind":"conversion","name":"SPCS2022 Missouri Monett zone (meter)","of":12865,"source":"name","found":["EPSG",12865]}
-{"kind":"conversion","name":"spcs2022 mISSOURI mONETT ZONE (METER)","of":12865,"source":"name","found":["EPSG",12865]}
-{"kind":"conversion","name":"SPCS2022 Missouri St Louis zone (meter)","of":12797,"source":"name","found":["EPSG",12797]}
-{"kind":"conversion","name":"spcs2022 mISSOURI sT lOUIS ZONE (METER)","of":12797,"source":"name","found":["EPSG",12797]}
-{"kind":"conversion","name":"SPCS2022 Montana Mission zone (foot)","of":12908,"source":"name","found":["EPSG",12908]}
-{"kind":"conversion","name":"spcs2022 mONTANA mISSION ZONE (FOOT)","of":12908,"source":"name","found":["EPSG",12908]}
-{"kind":"conversion","name":"SPCS2022 Nebraska Broken Bow zone (meter)","of":12951,"source":"name","found":["EPSG",12951]}
-{"kind":"conversion","name":"spcs2022 nEBRASKA bROKEN bOW ZONE (METER)","of":12951,"source":"name","found":["EPSG",12951]}
-{"kind":"conversion","name":"SPCS2022 New Mexico Central zone (meter)","of":12995,"source":"name","found":["EPSG",12995]}
-{"kind":"conversion","name":"spcs2022 nEW mEXICO cENTRAL ZONE (METER)","of":12995,"source":"name","found":["EPSG",12995]}
-{"kind":"conversion","name":"SPCS2022 North Dakota Beulah zone (meter)","of":13045,"source":"name","found":["EPSG",13045]}
-{"kind":"conversion","name":"spcs2022 nORTH dAKOTA bEULAH ZONE (METER)","of":13045,"source":"name","found":["EPSG",13045]}
-{"kind":"conversion","name":"SPCS2022 Ohio Carroll zone (meter)","of":13085,"source":"name","found":["EPSG",13085]}
-{"kind":"conversion","name":"spcs2022 oHIO cARROLL ZONE (METER)","of":13085,"source":"name","found":["EPSG",13085]}
-{"kind":"conversion","name":"SPCS2022 Ohio Geauga zone (meter)","of":13129,"source":"name","found":["EPSG",13129]}
-{"kind":"conversion","name":"spcs2022 oHIO gEAUGA ZONE (METER)","of":13129,"source":"name","found":["EPSG",13129]}
-{"kind":"conversion","name":"SPCS2022 Ohio Logan zone (meter)","of":13169,"source":"name","found":["EPSG",13169]}
-{"kind":"conversion","name":"spcs2022 oHIO lOGAN ZONE (METER)","of":13169,"source":"name","found":["EPSG",13169]}
-{"kind":"conversion","name":"SPCS2022 Ohio Pickaway zone (foot)","of":13218,"source":"name","found":["EPSG",13218]}
-{"kind":"conversion","name":"spcs2022 oHIO pICKAWAY ZONE (FOOT)","of":13218,"source":"name","found":["EPSG",13218]}
-{"kind":"conversion","name":"SPCS2022 Ohio Wayne zone (meter)","of":13263,"source":"name","found":["EPSG",13263]}
-{"kind":"conversion","name":"spcs2022 oHIO wAYNE ZONE (METER)","of":13263,"source":"name","found":["EPSG",13263]}
-{"kind":"conversion","name":"SPCS2022 Oregon Dayville-Prairie City zone (meter)","of":13373,"source":"name","found":["EPSG",13373]}
-{"kind":"conversion","name":"spcs2022 oREGON dAYVILLE-pRAIRIE cITY ZONE (METER)","of":13373,"source":"name","found":["EPSG",13373]}
-{"kind":"conversion","name":"SPCS2022 Oregon Prairie City-Brogan zone (meter)","of":13417,"source":"name","found":["EPSG",13417]}
-{"kind":"conversion","name":"spcs2022 oREGON pRAIRIE cITY-bROGAN ZONE (METER)","of":13417,"source":"name","found":["EPSG",13417]}
-{"kind":"conversion","name":"SPCS2022 Puerto Rico and US Virgin Islands zone (foot)","of":14310,"source":"name","found":["EPSG",14310]}
-{"kind":"conversion","name":"spcs2022 pUERTO rICO AND us vIRGIN iSLANDS ZONE (FOOT)","of":14310,"source":"name","found":["EPSG",14310]}
-{"kind":"conversion","name":"SPCS2022 South Dakota Milbank zone (meter)","of":13497,"source":"name","found":["EPSG",13497]}
-{"kind":"conversion","name":"spcs2022 sOUTH dAKOTA mILBANK ZONE (METER)","of":13497,"source":"name","found":["EPSG",13497]}
-{"kind":"conversion","name":"SPCS2022 South Dakota Redwater zone (meter)","of":13457,"source":"name","found":["EPSG",13457]}
-{"kind":"conversion","name":"spcs2022 sOUTH dAKOTA rEDWATER ZONE (METER)","of":13457,"source":"name","found":["EPSG",13457]}
-{"kind":"conversion","name":"SPCS2022 Texas Burnet zone (meter)","of":13537,"source":"name","found":["EPSG",13537]}
-{"kind":"conversion","name":"spcs2022 tEXAS bURNET ZONE (METER)","of":13537,"source":"name","found":["EPSG",13537]}
-{"kind":"conversion","name":"SPCS2022 Texas Lubbock zone (meter)","of":13577,"source":"name","found":["EPSG",13577]}
-{"kind":"conversion","name":"spcs2022 tEXAS lUBBOCK ZONE (METER)","of":13577,"source":"name","found":["EPSG",13577]}
-{"kind":"conversion","name":"SPCS2022 Texas Ward zone (meter)","of":13619,"source":"name","found":["EPSG",13619]}
-{"kind":"conversion","name":"spcs2022 tEXAS wARD ZONE (METER)","of":13619,"source":"name","found":["EPSG",13619]}
-{"kind":"conversion","name":"SPCS2022 Washington North zone (foot)","of":14112,"source":"name","found":["EPSG",14112]}
-{"kind":"conversion","name":"spcs2022 wASHINGTON nORTH ZONE (FOOT)","of":14112,"source":"name","found":["EPSG",14112]}
-{"kind":"conversion","name":"SPCS2022 Wisconsin Dunn zone (meter)","of":14153,"source":"name","found":["EPSG",14153]}
-{"kind":"conversion","name":"spcs2022 wISCONSIN dUNN ZONE (METER)","of":14153,"source":"name","found":["EPSG",14153]}
-{"kind":"conversion","name":"SPCS2022 Wisconsin Oneida zone (meter)","of":14193,"source":"name","found":["EPSG",14193]}
-{"kind":"conversion","name":"spcs2022 wISCONSIN oNEIDA ZONE (METER)","of":14193,"source":"name","found":["EPSG",14193]}
-{"kind":"conversion","name":"SPCS2022 Wisconsin Trempealeau zone (meter)","of":14265,"source":"name","found":["EPSG",14265]}
-{"kind":"conversion","name":"spcs2022 wISCONSIN tREMPEALEAU ZONE (METER)","of":14265,"source":"name","found":["EPSG",14265]}
+{"kind":"conversion","name":"SCAR IMW SR19-20","of":17224,"source":"name","found":["EPSG",17224]}
+{"kind":"conversion","name":"scar imw sr19-20","of":17224,"source":"name","found":["EPSG",17224]}
+{"kind":"conversion","name":"SCAR IMW ST17-20","of":17264,"source":"name","found":["EPSG",17264]}
+{"kind":"conversion","name":"scar imw st17-20","of":17264,"source":"name","found":["EPSG",17264]}
+{"kind":"conversion","name":"SPCS2022 Alabama Montgomery zone (meter)","of":11637,"source":"name","found":["EPSG",11637]}
+{"kind":"conversion","name":"spcs2022 aLABAMA mONTGOMERY ZONE (METER)","of":11637,"source":"name","found":["EPSG",11637]}
+{"kind":"conversion","name":"SPCS2022 Alaska Glenn Highway-Richardson Highway zone (foot)","of":11722,"source":"name","found":["EPSG",11722]}
+{"kind":"conversion","name":"spcs2022 aLASKA gLENN hIGHWAY-rICHARDSON hIGHWAY ZONE (FOOT)","of":11722,"source":"name","found":["EPSG",11722]}
+{"kind":"conversion","name":"SPCS2022 Alaska Ruby zone (meter)","of":11677,"source":"name","found":["EPSG",11677]}
+{"kind":"conversion","name":"spcs2022 aLASKA rUBY ZONE (METER)","of":11677,"source":"name","found":["EPSG",11677]}
+{"kind":"conversion","name":"SPCS2022 Alaska Tupikchak zone (meter)","of":11763,"source":"name","found":["EPSG",11763]}
+{"kind":"conversion","name":"spcs2022 aLASKA tUPIKCHAK ZONE (METER)","of":11763,"source":"name","found":["EPSG",11763]}
+{"kind":"conversion","name":"SPCS2022 Arizona Camp Verde-Cottonwood-Sedona zone (meter)","of":11807,"source":"name","found":["EPSG",11807]}
+{"kind":"conversion","name":"spcs2022 aRIZONA cAMP vERDE-cOTTONWOOD-sEDONA ZONE (METER)","of":11807,"source":"name","found":["EPSG",11807]}
+{"kind":"conversion","name":"SPCS2022 Arizona Highway 87 Sunflower zone (meter)","of":11907,"source":"name","found":["EPSG",11907]}
+{"kind":"conversion","name":"spcs2022 aRIZONA hIGHWAY 87 sUNFLOWER ZONE (METER)","of":11907,"source":"name","found":["EPSG",11907]}
+{"kind":"conversion","name":"SPCS2022 Arkansas zone 5 (meter)","of":11947,"source":"name","found":["EPSG",11947]}
+{"kind":"conversion","name":"spcs2022 aRKANSAS ZONE 5 (METER)","of":11947,"source":"name","found":["EPSG",11947]}
+{"kind":"conversion","name":"SPCS2022 California San Francisco zone (meter)","of":11987,"source":"name","found":["EPSG",11987]}
+{"kind":"conversion","name":"spcs2022 cALIFORNIA sAN fRANCISCO ZONE (METER)","of":11987,"source":"name","found":["EPSG",11987]}
+{"kind":"conversion","name":"SPCS2022 Colorado Baca zone (meter)","of":12067,"source":"name","found":["EPSG",12067]}
+{"kind":"conversion","name":"spcs2022 cOLORADO bACA ZONE (METER)","of":12067,"source":"name","found":["EPSG",12067]}
+{"kind":"conversion","name":"SPCS2022 Colorado Rocky Mountain zone (meter)","of":12027,"source":"name","found":["EPSG",12027]}
+{"kind":"conversion","name":"spcs2022 cOLORADO rOCKY mOUNTAIN ZONE (METER)","of":12027,"source":"name","found":["EPSG",12027]}
+{"kind":"conversion","name":"SPCS2022 Idaho West North East zone (meter)","of":12109,"source":"name","found":["EPSG",12109]}
+{"kind":"conversion","name":"spcs2022 iDAHO wEST nORTH eAST ZONE (METER)","of":12109,"source":"name","found":["EPSG",12109]}
+{"kind":"conversion","name":"SPCS2022 Illinois Effingham zone (meter)","of":12227,"source":"name","found":["EPSG",12227]}
+{"kind":"conversion","name":"spcs2022 iLLINOIS eFFINGHAM ZONE (METER)","of":12227,"source":"name","found":["EPSG",12227]}
+{"kind":"conversion","name":"SPCS2022 Indiana Dearborn-Ohio-Switzerland zone (meter)","of":12305,"source":"name","found":["EPSG",12305]}
+{"kind":"conversion","name":"spcs2022 iNDIANA dEARBORN-oHIO-sWITZERLAND ZONE (METER)","of":12305,"source":"name","found":["EPSG",12305]}
+{"kind":"conversion","name":"SPCS2022 Indiana Hancock-Madison zone (meter)","of":12361,"source":"name","found":["EPSG",12361]}
+{"kind":"conversion","name":"spcs2022 iNDIANA hANCOCK-mADISON ZONE (METER)","of":12361,"source":"name","found":["EPSG",12361]}
+{"kind":"conversion","name":"SPCS2022 Indiana Perry zone (foot)","of":12424,"source":"name","found":["EPSG",12424]}
+{"kind":"conversion","name":"spcs2022 iNDIANA pERRY ZONE (FOOT)","of":12424,"source":"name","found":["EPSG",12424]}
+{"kind":"conversion","name":"SPCS2022 Indiana Vanderburgh zone (meter)","of":12471,"source":"name","found":["EPSG",12471]}
+{"kind":"conversion","name":"spcs2022 iNDIANA vANDERBURGH ZONE (METER)","of":12471,"source":"name","found":["EPSG",12471]}
+{"kind":"conversion","name":"SPCS2022 Kansas Goodland zone (foot)","of":12514,"source":"name","found":["EPSG",12514]}
+{"kind":"conversion","name":"spcs2022 kANSAS gOODLAND ZONE (FOOT)","of":12514,"source":"name","found":["EPSG",12514]}
+{"kind":"conversion","name":"SPCS2022 Kentucky zone (foot)","of":12562,"source":"name","found":["EPSG",12562]}
+{"kind":"conversion","name":"spcs2022 kENTUCKY ZONE (FOOT)","of":12562,"source":"name","found":["EPSG",12562]}
+{"kind":"conversion","name":"SPCS2022 Minnesota St Cloud zone (meter)","of":12741,"source":"name","found":["EPSG",12741]}
+{"kind":"conversion","name":"spcs2022 mINNESOTA sT cLOUD ZONE (METER)","of":12741,"source":"name","found":["EPSG",12741]}
+{"kind":"conversion","name":"SPCS2022 Minnesota St Louis zone (meter)","of":12679,"source":"name","found":["EPSG",12679]}
+{"kind":"conversion","name":"spcs2022 mINNESOTA sT lOUIS ZONE (METER)","of":12679,"source":"name","found":["EPSG",12679]}
+{"kind":"conversion","name":"SPCS2022 Missouri Boonville zone (meter)","of":12859,"source":"name","found":["EPSG",12859]}
+{"kind":"conversion","name":"spcs2022 mISSOURI bOONVILLE ZONE (METER)","of":12859,"source":"name","found":["EPSG",12859]}
+{"kind":"conversion","name":"SPCS2022 Missouri Piedmont zone (meter)","of":12791,"source":"name","found":["EPSG",12791]}
+{"kind":"conversion","name":"spcs2022 mISSOURI pIEDMONT ZONE (METER)","of":12791,"source":"name","found":["EPSG",12791]}
+{"kind":"conversion","name":"SPCS2022 Montana Gros Ventre zone (foot)","of":12902,"source":"name","found":["EPSG",12902]}
+{"kind":"conversion","name":"spcs2022 mONTANA gROS vENTRE ZONE (FOOT)","of":12902,"source":"name","found":["EPSG",12902]}
+{"kind":"conversion","name":"SPCS2022 Nebraska Chappell zone (meter)","of":12945,"source":"name","found":["EPSG",12945]}
+{"kind":"conversion","name":"spcs2022 nEBRASKA cHAPPELL ZONE (METER)","of":12945,"source":"name","found":["EPSG",12945]}
+{"kind":"conversion","name":"SPCS2022 New Jersey zone (meter)","of":12985,"source":"name","found":["EPSG",12985]}
+{"kind":"conversion","name":"spcs2022 nEW jERSEY ZONE (METER)","of":12985,"source":"name","found":["EPSG",12985]}
+{"kind":"conversion","name":"SPCS2022 North Dakota Bottineau zone (meter)","of":13039,"source":"name","found":["EPSG",13039]}
+{"kind":"conversion","name":"spcs2022 nORTH dAKOTA bOTTINEAU ZONE (METER)","of":13039,"source":"name","found":["EPSG",13039]}
+{"kind":"conversion","name":"SPCS2022 Ohio Belmont zone (meter)","of":13079,"source":"name","found":["EPSG",13079]}
+{"kind":"conversion","name":"spcs2022 oHIO bELMONT ZONE (METER)","of":13079,"source":"name","found":["EPSG",13079]}
+{"kind":"conversion","name":"SPCS2022 Ohio Franklin zone (meter)","of":13123,"source":"name","found":["EPSG",13123]}
+{"kind":"conversion","name":"spcs2022 oHIO fRANKLIN ZONE (METER)","of":13123,"source":"name","found":["EPSG",13123]}
+{"kind":"conversion","name":"SPCS2022 Ohio Lake zone (meter)","of":13163,"source":"name","found":["EPSG",13163]}
+{"kind":"conversion","name":"spcs2022 oHIO lAKE ZONE (METER)","of":13163,"source":"name","found":["EPSG",13163]}
+{"kind":"conversion","name":"SPCS2022 Ohio Ottawa zone (foot)","of":13212,"source":"name","found":["EPSG",13212]}
+{"kind":"conversion","name":"spcs2022 oHIO oTTAWA ZONE (FOOT)","of":13212,"source":"name","found":["EPSG",13212]}
+{"kind":"conversion","name":"SPCS2022 Ohio Vinton zone (meter)","of":13257,"source":"name","found":["EPSG",13257]}
+{"kind":"conversion","name":"spcs2022 oHIO vINTON ZONE (METER)","of":13257,"source":"name","found":["EPSG",13257]}
+{"kind":"conversion","name":"SPCS2022 Oklahoma Lawton zone (meter)","of":13297,"source":"name","found":["EPSG",13297]}
+{"kind":"conversion","name":"spcs2022 oKLAHOMA lAWTON ZONE (METER)","of":13297,"source":"name","found":["EPSG",13297]}
+{"kind":"conversion","name":"SPCS2022 Oregon Columbia River East zone (meter)","of":13367,"source":"name","found":["EPSG",13367]}
+{"kind":"conversion","name":"spcs2022 oREGON cOLUMBIA rIVER eAST ZONE (METER)","of":13367,"source":"name","found":["EPSG",13367]}
+{"kind":"conversion","name":"SPCS2022 Oregon Pendleton-La Grande zone (meter)","of":13411,"source":"name","found":["EPSG",13411]}
+{"kind":"conversion","name":"spcs2022 oREGON pENDLETON-lA gRANDE ZONE (METER)","of":13411,"source":"name","found":["EPSG",13411]}
+{"kind":"conversion","name":"SPCS2022 South Carolina zone (meter)","of":13451,"source":"name","found":["EPSG",13451]}
+{"kind":"conversion","name":"spcs2022 sOUTH cAROLINA ZONE (METER)","of":13451,"source":"name","found":["EPSG",13451]}
+{"kind":"conversion","name":"SPCS2022 South Dakota Aberdeen zone (meter)","of":13491,"source":"name","found":["EPSG",13491]}
+{"kind":"conversion","name":"spcs2022 sOUTH dAKOTA aBERDEEN ZONE (METER)","of":13491,"source":"name","found":["EPSG",13491]}
+{"kind":"conversion","name":"SPCS2022 Texas Kendall zone (meter)","of":13571,"source":"name","found":["EPSG",13571]}
+{"kind":"conversion","name":"spcs2022 tEXAS kENDALL ZONE (METER)","of":13571,"source":"name","found":["EPSG",13571]}
+{"kind":"conversion","name":"SPCS2022 Texas Travis-Bexar zone (meter)","of":13613,"source":"name","found":["EPSG",13613]}
+{"kind":"conversion","name":"spcs2022 tEXAS tRAVIS-bEXAR ZONE (METER)","of":13613,"source":"name","found":["EPSG",13613]}
+{"kind":"conversion","name":"SPCS2022 Utah Interstate 70 Summit-Last Chance Road zone (meter)","of":14043,"source":"name","found":["EPSG",14043]}
+{"kind":"conversion","name":"spcs2022 uTAH iNTERSTATE 70 sUMMIT-lAST cHANCE rOAD ZONE (METER)","of":14043,"source":"name","found":["EPSG",14043]}
+{"kind":"conversion","name":"SPCS2022 Utah Interstate 80 Parleys Canyon Upper zone (foot)","of":13696,"source":"name","found":["EPSG",13696]}
+{"kind":"conversion","name":"spcs2022 uTAH iNTERSTATE 80 pARLEYS cANYON uPPER ZONE (FOOT)","of":13696,"source":"name","found":["EPSG",13696]}
+{"kind":"conversion","name":"SPCS2022 Utah US40 Strawberry Reservoir zone (foot)","of":13928,"source":"name","found":["EPSG",13928]}
+{"kind":"conversion","name":"spcs2022 uTAH us40 sTRAWBERRY rESERVOIR ZONE (FOOT)","of":13928,"source":"name","found":["EPSG",13928]}
+{"kind":"conversion","name":"SPCS2022 Utah US491 Monticello-State Line zone (meter)","of":14085,"source":"name","found":["EPSG",14085]}
+{"kind":"conversion","name":"spcs2022 uTAH us491 mONTICELLO-sTATE lINE ZONE (METER)","of":14085,"source":"name","found":["EPSG",14085]}
+{"kind":"conversion","name":"SPCS2022 Utah Washington zone (foot)","of":13654,"source":"name","found":["EPSG",13654]}
+{"kind":"conversion","name":"spcs2022 uTAH wASHINGTON ZONE (FOOT)","of":13654,"source":"name","found":["EPSG",13654]}
+{"kind":"conversion","name":"SPCS2022 Wisconsin Bayfield zone (foot)","of":14126,"source":"name","found":["EPSG",14126]}
+{"kind":"conversion","name":"spcs2022 wISCONSIN bAYFIELD ZONE (FOOT)","of":14126,"source":"name","found":["EPSG",14126]}
+{"kind":"conversion","name":"SPCS2022 Wisconsin Iowa zone (meter)","of":14167,"source":"name","found":["EPSG",14167]}
+{"kind":"conversion","name":"spcs2022 wISCONSIN iOWA ZONE (METER)","of":14167,"source":"name","found":["EPSG",14167]}
+{"kind":"conversion","name":"SPCS2022 Wisconsin Waupaca zone (meter)","of":14279,"source":"name","found":["EPSG",14279]}
+{"kind":"conversion","name":"spcs2022 wISCONSIN wAUPACA ZONE (METER)","of":14279,"source":"name","found":["EPSG",14279]}
+{"kind":"conversion","name":"SPCS83 California zone 6 (US survey foot)","of":15312,"source":"name","found":["EPSG",15312]}
+{"kind":"conversion","name":"spcs83 cALIFORNIA ZONE 6 (us SURVEY FOOT)","of":15312,"source":"name","found":["EPSG",15312]}
 {"kind":"conversion","name":"SPCS83 Connecticut zone (meter)","of":10630,"source":"name","found":["EPSG",10630]}
 {"kind":"conversion","name":"spcs83 cONNECTICUT ZONE (METER)","of":10630,"source":"name","found":["EPSG",10630]}
-{"kind":"conversion","name":"SPCS83 Iowa South zone (US survey foot)","of":15378,"source":"name","found":["EPSG",15378]}
-{"kind":"conversion","name":"spcs83 iOWA sOUTH ZONE (us SURVEY FOOT)","of":15378,"source":"name","found":["EPSG",15378]}
-{"kind":"conversion","name":"SPCS83 Minnesota Central zone (US survey foot)","of":12235,"source":"name","found":["EPSG",12235]}
-{"kind":"conversion","name":"spcs83 mINNESOTA cENTRAL ZONE (us SURVEY FOOT)","of":12235,"source":"name","found":["EPSG",12235]}
-{"kind":"conversion","name":"SPCS83 Montana zone (international foot)","of":15338,"source":"name","found":["EPSG",15338]}
-{"kind":"conversion","name":"spcs83 mONTANA ZONE (INTERNATIONAL FOOT)","of":15338,"source":"name","found":["EPSG",15338]}
-{"kind":"conversion","name":"SPCS83 North Dakota North zone (meter)","of":13331,"source":"name","found":["EPSG",13331]}
-{"kind":"conversion","name":"spcs83 nORTH dAKOTA nORTH ZONE (METER)","of":13331,"source":"name","found":["EPSG",13331]}
-{"kind":"conversion","name":"SPCS83 Utah Central zone (US survey foot)","of":15298,"source":"name","found":["EPSG",15298]}
-{"kind":"conversion","name":"spcs83 uTAH cENTRAL ZONE (us SURVEY FOOT)","of":15298,"source":"name","found":["EPSG",15298]}
-{"kind":"conversion","name":"SPCS83 Wyoming East Central zone (US survey foot)","of":14936,"source":"name","found":["EPSG",14936]}
-{"kind":"conversion","name":"spcs83 wYOMING eAST cENTRAL ZONE (us SURVEY FOOT)","of":14936,"source":"name","found":["EPSG",14936]}
-{"kind":"conversion","name":"ST74","of":19876,"source":"name","found":["EPSG",19876]}
-{"kind":"conversion","name":"st74","of":19876,"source":"name","found":["EPSG",19876]}
+{"kind":"conversion","name":"SPCS83 Louisiana South zone (US survey foot)","of":15392,"source":"name","found":["EPSG",15392]}
+{"kind":"conversion","name":"spcs83 lOUISIANA sOUTH ZONE (us SURVEY FOOT)","of":15392,"source":"name","found":["EPSG",15392]}
+{"kind":"conversion","name":"SPCS83 Oklahoma North zone (meter)","of":13531,"source":"name","found":["EPSG",13531]}
+{"kind":"conversion","name":"spcs83 oKLAHOMA nORTH ZONE (METER)","of":13531,"source":"name","found":["EPSG",13531]}
+{"kind":"conversion","name":"SPCS83 Oregon South zone (international foot)","of":15352,"source":"name","found":["EPSG",15352]}
+{"kind":"conversion","name":"spcs83 oREGON sOUTH ZONE (INTERNATIONAL FOOT)","of":15352,"source":"name","found":["EPSG",15352]}
+{"kind":"conversion","name":"SPCS83 Texas South Central zone (meter)","of":14234,"source":"name","found":["EPSG",14234]}
+{"kind":"conversion","name":"spcs83 tEXAS sOUTH cENTRAL ZONE (METER)","of":14234,"source":"name","found":["EPSG",14234]}
+{"kind":"conversion","name":"SWEREF 99 16 30","of":17324,"source":"name","found":["EPSG",17324]}
+{"kind":"conversion","name":"sweref 99 16 30","of":17324,"source":"name","found":["EPSG",17324]}
 {"kind":"conversion","name":"SZCTW-TM","of":11468,"source":"name","found":["EPSG",11468]}
 {"kind":"conversion","name":"szctw-tm","of":11468,"source":"name","found":["EPSG",11468]}
+{"kind":"conversion","name":"Selangor Grid","of":19890,"source":"name","found":["EPSG",19890]}
+{"kind":"conversion","name":"sELANGOR gRID","of":19890,"source":"name","found":["EPSG",19890]}
+{"kind":"conversion","name":"South African Survey Grid zone 19","of":17519,"source":"name","found":["EPSG",17519]}
+{"kind":"conversion","name":"sOUTH aFRICAN sURVEY gRID ZONE 19","of":17519,"source":"name","found":["EPSG",17519]}
+{"kind":"conversion","name":"TM 5 NW","of":17005,"source":"name","found":["EPSG",17005]}
+{"kind":"conversion","name":"tm 5 nw","of":17005,"source":"name","found":["EPSG",17005]}
 {"kind":"conversion","name":"TM Emilia-Romagna","of":5658,"source":"name","found":["EPSG",5658]}
 {"kind":"conversion","name":"tm eMILIA-rOMAGNA","of":5658,"source":"name","found":["EPSG",5658]}
 {"kind":"conversion","name":"TM Zone 21N (US survey foot)","of":8034,"source":"name","found":["EPSG",8034]}
 {"kind":"conversion","name":"tm zONE 21n (us SURVEY FOOT)","of":8034,"source":"name","found":["EPSG",8034]}
 {"kind":"conversion","name":"Trongsa TM","of":5290,"source":"name","found":["EPSG",5290]}
 {"kind":"conversion","name":"tRONGSA tm","of":5290,"source":"name","found":["EPSG",5290]}
-{"kind":"conversion","name":"UTM zone 26S","of":16126,"source":"name","found":["EPSG",16126]}
-{"kind":"conversion","name":"utm ZONE 26s","of":16126,"source":"name","found":["EPSG",16126]}
-{"kind":"conversion","name":"UTM zone 35N","of":16035,"source":"name","found":["EPSG",16035]}
-{"kind":"conversion","name":"utm ZONE 35n","of":16035,"source":"name","found":["EPSG",16035]}
-{"kind":"conversion","name":"WGS 72 geog3D to geog2D","of":15555,"source":"name","found":["EPSG",15555]}
-{"kind":"conversion","name":"wgs 72 GEOG3d TO GEOG2d","of":15555,"source":"name","found":["EPSG",15555]}
-{"kind":"conversion","name":"WGS 72 geog3D to geog2D (deprecated)","of":15555,"source":"name","found":["EPSG",15555]}
+{"kind":"conversion","name":"UTM grid system (southern hemisphere)","of":16100,"source":"name","found":["EPSG",16100]}
+{"kind":"conversion","name":"utm GRID SYSTEM (SOUTHERN HEMISPHERE)","of":16100,"source":"name","found":["EPSG",16100]}
+{"kind":"conversion","name":"UTM zone 40S","of":16140,"source":"name","found":["EPSG",16140]}
+{"kind":"conversion","name":"utm ZONE 40s","of":16140,"source":"name","found":["EPSG",16140]}
+{"kind":"conversion","name":"UTM zone 49N","of":16049,"source":"name","found":["EPSG",16049]}
+{"kind":"conversion","name":"utm ZONE 49n","of":16049,"source":"name","found":["EPSG",16049]}
+{"kind":"conversion","name":"UTM zone 9N","of":16009,"source":"name","found":["EPSG",16009]}
+{"kind":"conversion","name":"utm ZONE 9n","of":16009,"source":"name","found":["EPSG",16009]}
 {"kind":"conversion","name":"WISCRS Buffalo County (ftUS)","of":7431,"source":"name","found":["EPSG",7431]}
 {"kind":"conversion","name":"wiscrs bUFFALO cOUNTY (FTus)","of":7431,"source":"name","found":["EPSG",7431]}
 {"kind":"conversion","name":"WISCRS Trempealeau County (ftUS)","of":7479,"source":"name","found":["EPSG",7479]}
 {"kind":"conversion","name":"wiscrs tREMPEALEAU cOUNTY (FTus)","of":7479,"source":"name","found":["EPSG",7479]}
 {"kind":"conversion","name":"WISCRS Vernon County (ftUS)","of":7519,"source":"name","found":["EPSG",7519]}
 {"kind":"conversion","name":"wiscrs vERNON cOUNTY (FTus)","of":7519,"source":"name","found":["EPSG",7519]}
+{"kind":"conversion","name":"West Virginia CS27 North zone","of":14701,"source":"name","found":["EPSG",14701]}
+{"kind":"conversion","name":"wEST vIRGINIA cs27 nORTH ZONE","of":14701,"source":"name","found":["EPSG",14701]}
