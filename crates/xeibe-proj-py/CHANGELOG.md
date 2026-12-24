@@ -6,6 +6,7 @@ xeibe repository). Each entry names the EPSG Dataset version it embeds
 
 ## Unreleased
 
+- EPSG Dataset 13.113.
 - JGD2011 heights (EPSG:6697, the CRS of PLATEAU's city models) convert to
   ellipsoidal heights, and so do heights in the Faroes, Greenland and Cyprus
   and Norway's NN2000:2025: the grid names are PROJ 9.9.1's. They were "no

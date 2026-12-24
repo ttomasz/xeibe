@@ -260,6 +260,10 @@ they match the Cargo version so the two cannot drift.
 The crate's own versions; [`CHANGELOG.md`](CHANGELOG.md) lists the EPSG Dataset
 releases embedded in each.
 
+### 0.7.0
+
+- EPSG Dataset v13.113 (2026-12-22); see [`CHANGELOG.md`](CHANGELOG.md).
+
 ### 0.6.0
 
 - EPSG Dataset v13.112 (2026-12-18); see [`CHANGELOG.md`](CHANGELOG.md).
