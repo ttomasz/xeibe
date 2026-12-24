@@ -11,17 +11,21 @@ GeoTIFF conversions of those files, served from `cdn.proj.org` under other
 names (`fr_ign_ntf_r93.tif`, `us_noaa_conus.tif`). PROJ maps one to the other
 in its `grid_alternatives` table (MIT), which also says when PROJ-data stores
 a grid the other way round from EPSG's operation. This script copies that
-table, from the PROJ source release the test oracle uses, into a Rust table.
+table from a PROJ source release into a Rust table.
 
     scripts/gen_grid_catalog.py
 
-The PROJ release and its checksum are those of `scripts/build_proj_oracle.py`
-(keep the two in step); the tarball is cached in `target/proj-oracle/build/`.
+The release is the newest one, not the one pyproj wraps: PROJ-data gains
+grids, and EPSG names their files, faster than pyproj releases.
+`scripts/build_proj_oracle.py` puts the same table into the test oracle, so
+the two agree on which grids there are. The tarball is cached in
+`target/proj-oracle/build/`.
 """
 
 from __future__ import annotations
 
 import hashlib
+import re
 import sqlite3
 import sys
 import tarfile
@@ -32,9 +36,9 @@ REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "crates" / "xeibe-reproject" / "src" / "grid" / "catalog.rs"
 CACHE = REPO / "target" / "proj-oracle" / "build"
 
-PROJ_VERSION = "9.8.1"
+PROJ_VERSION = "9.9.1"
 PROJ_URL = f"https://download.osgeo.org/proj/proj-{PROJ_VERSION}.tar.gz"
-PROJ_SHA256 = "af5b731c145c1d13c4e3b4eeb7d167e94e845e440f71e3496b4ed8dae0291960"
+PROJ_SHA256 = "26b62002f5ab5c8b0ea77172b7dcff32e01a69b080e473f3a3b8bf2de5e23fc6"
 
 SQL_FILES = ("grid_alternatives.sql", "grid_alternatives_generated_noaa.sql")
 CDN = "https://cdn.proj.org/"
@@ -54,6 +58,25 @@ def tarball() -> Path:
     return path
 
 
+def sql_files(path: Path) -> dict[str, str]:
+    """`SQL_FILES` out of the tarball, without the rows for GeoPackages,
+    which neither xeibe nor PROJ 9.8 (the oracle) reads. EPSG names none."""
+    files = {}
+    with tarfile.open(path) as tar:
+        for name in SQL_FILES:
+            member = tar.extractfile(f"proj-{PROJ_VERSION}/data/sql/{name}")
+            assert member is not None, name
+            text = member.read().decode()
+            # Row by row: some lines hold two.
+            geopackages = re.compile(r"\('[^']*','[^']*',(?:NULL|'[^']*'),'GPKG',[^()]*\),\n")
+            text, removed = geopackages.subn("", text)
+            assert "'GPKG'" not in text, name
+            files[name] = text
+            if removed:
+                print(f"{name}: {removed} GeoPackages left out")
+    return files
+
+
 def load_rows(path: Path) -> list[sqlite3.Row]:
     db = sqlite3.connect(":memory:")
     db.row_factory = sqlite3.Row
@@ -62,11 +85,8 @@ def load_rows(path: Path) -> list[sqlite3.Row]:
         "old_proj_grid_name text, proj_grid_format text, proj_method text, inverse_direction int, "
         "package_name text, url text, direct_download int, open_license int, directory text)"
     )
-    with tarfile.open(path) as tar:
-        for name in SQL_FILES:
-            member = tar.extractfile(f"proj-{PROJ_VERSION}/data/sql/{name}")
-            assert member is not None, name
-            db.executescript(member.read().decode())
+    for text in sql_files(path).values():
+        db.executescript(text)
     return db.execute("select * from grid_alternatives order by original_grid_name").fetchall()
 
 

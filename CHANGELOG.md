@@ -6,6 +6,15 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
 ([crates/xeibe-crs/CHANGELOG.md](crates/xeibe-crs/CHANGELOG.md)), and
 `xeibe-proj` its own ([crates/xeibe-proj-py/CHANGELOG.md](crates/xeibe-proj-py/CHANGELOG.md)).
 
+## Unreleased
+
+- `xeibe-reproject` knows the grids PROJ 9.9.1 does: heights in Japan
+  (EPSG:6697, the CRS of PLATEAU's city models, and the plane rectangular
+  zones with JGD2011 heights), the Faroes, Greenland, Cyprus and
+  NN2000:2025 in Norway convert to ellipsoidal heights where they were
+  errors. Latvian heights on ETRS89 use the newer geoid model LV'14 (2020),
+  about 1 cm from the old one.
+
 ## 0.5.0
 
 - EPSG Dataset 13.112 (`xeibe-crs` 0.6.0); see

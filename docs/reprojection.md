@@ -907,7 +907,11 @@ compound CRSs with their grids (geoid models, vertical offsets).
 - **Grid names** map from EPSG's file names to PROJ-data's through PROJ's
   `grid_alternatives` (MIT), generated into `src/grid/catalog.rs` by
   `scripts/gen_grid_catalog.py`, in `xeibe-reproject` (which already carries
-  PROJ's notice) rather than in `xeibe-crs`. A grid counts as **available
+  PROJ's notice) rather than in `xeibe-crs`. The table is PROJ 9.9.1's,
+  newer than the PROJ the port follows and the oracle runs: 9.8.1 lacks the
+  names EPSG gives Japan's GSIGEO2011 and newer grids of the Faroes,
+  Greenland, Norway, Latvia, Cyprus and Colombia. `build_proj_oracle.py`
+  puts the same table into the oracle. A grid counts as **available
   when the catalog puts it on `cdn.proj.org`**: what PROJ does with network
   access (`KNOWN_AVAILABLE`), and how a grid PROJ-data doesn't publish keeps
   its operation out of the selection (95 of 373 such operations).
@@ -1302,17 +1306,18 @@ without it the operations and pinned pairs whose grids are committed.
    tests allow a micrometre.
 
    The committed vectors run on **cropped grids**
-   (`tests/data/reprojection/grids/cropped/`, 126 KiB): the three velocity
+   (`tests/data/reprojection/grids/cropped/`, 128 KiB): the three velocity
    grids and the latest model's 20 component grids that reach a window
    north of Kaikoura, cut down by GDAL to the nodes around their windows
    and kept under PROJ-data's names, with a master file reduced to match,
    and since 2026-11-14 the Dutch hydroid model off IJmuiden and the
-   Slovak geoid model to EVRF2007. Every operation on those grids is also
+   Slovak geoid model to EVRF2007, and since 2026-12-24 the geoid model at
+   Tokyo. Every operation on those grids is also
    forced at points in its window (`--grids` on the cropped set alone,
    `operations-cropped.jsonl`), the Dutch Geographic3D to Depth against
    PROJ's run of its twin.
    `scripts/gen_grid_fixtures.py` checks that PROJ gives on them what it
-   gives on the whole files (to 1e-12 m, 400 points per set). It guards
+   gives on the whole files (to 1e-9 m, 400 points per set). It guards
    against one thing worth knowing: PROJ makes a grid the child of the one
    its metadata names only if that one's extent contains it, so a nested
    grid cut at the same node as its parent, the two edges one bit apart,

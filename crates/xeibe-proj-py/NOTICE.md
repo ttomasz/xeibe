@@ -26,7 +26,7 @@ Some of the code in this package (in `xeibe-reproject`) is ported from PROJ 9.8.
 (<https://proj.org>, <https://github.com/OSGeo/PROJ>). Each ported module says
 so at the top, with the PROJ source file it follows. The grid name table in
 `xeibe-reproject`'s `src/grid/catalog.rs` is generated from PROJ's data
-(`data/sql/grid_alternatives*.sql`). PROJ's licence applies to those parts:
+(`data/sql/grid_alternatives*.sql` of 9.9.1). PROJ's licence applies to those parts:
 
 ```text
 All source, data files and other contents of the PROJ package are

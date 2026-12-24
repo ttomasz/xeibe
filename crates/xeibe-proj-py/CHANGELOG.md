@@ -4,6 +4,14 @@
 xeibe repository). Each entry names the EPSG Dataset version it embeds
 (docs/pyproj-compat.md, Versioning).
 
+## Unreleased
+
+- JGD2011 heights (EPSG:6697, the CRS of PLATEAU's city models) convert to
+  ellipsoidal heights, and so do heights in the Faroes, Greenland and Cyprus
+  and Norway's NN2000:2025: the grid names are PROJ 9.9.1's. They were "no
+  usable transformation". Latvian heights on ETRS89 use the newer geoid
+  model LV'14 (2020), about 1 cm from the old one.
+
 ## 0.5.0
 
 - EPSG Dataset 13.112.

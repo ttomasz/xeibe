@@ -80,6 +80,9 @@ const DATUM_ALIAS_PAIRS: &[(u32, u32)] = &[
     (6144, 4937),
     (4937, 6144),
     (6144, 4979),
+    // NN2000:2018 to NN2000:2025.
+    (5942, 11399),
+    (11399, 5942),
 ];
 
 /// Ties PROJ breaks by name (the shorter first, then the reverse
@@ -199,6 +202,9 @@ const VERTICAL_PAIR_DEVIATIONS: &[(u32, u32)] = &[
     // decimal parsing changed the last bits).
     (5973, 10874),
     (5973, 4979),
+    // The same node of HREF2025A, from NN2000:2025 height.
+    (11404, 10874),
+    (11404, 4979),
     // BES2020 Saba and Sint Eustatius with their heights: EPSG's
     // concatenation of a Helmert and a zero geoid height, which PROJ fails
     // to build ("Mismatched units between step 1 and 2"); xeibe's result is
@@ -919,6 +925,18 @@ fn heights_on_a_realization_reach_the_ensemble() {
         );
         assert!((h2.unwrap() - h).abs() < 1e-9, "{h2:?}, want {h}");
     }
+}
+
+/// JGD2011 heights (PLATEAU's city models, EPSG:6697) to WGS 84 by
+/// GSIGEO2011, which PROJ-data has for longer than PROJ has had EPSG's name
+/// for it. The height is PROJ 9.8.1's with its own operation on that grid.
+#[test]
+fn japanese_heights_reach_wgs84() {
+    let t = Transform::from_epsg(6697, 4979, AxisOrder::Authority).unwrap();
+    assert_eq!(t.grids(), ["jp_gsi_gsigeo2011.tif"]);
+    t.load_grids_from_dir(data("grids/cropped"), None).unwrap();
+    let (_, _, h) = t.convert(35.68, 139.77, Some(10.0)).unwrap();
+    assert!((h.unwrap() - 46.643226414834956).abs() < 1e-6, "{h:?}");
 }
 
 /// The same with pyproj's `area_of_interest` and `accuracy`

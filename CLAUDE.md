@@ -177,14 +177,15 @@ One more was exported by hand from a web app, which has no file URL:
   `tests/data/reprojection/`; `--all` writes everything to
   `target/reprojection/` for the `--ignored` tests. Level 3 (grids):
   `scripts/fetch_proj_grids.py` copies PROJ-data's grids out of the GDAL image
-  into `target/proj-grids/` (~800 MB, the oracle's and the `--ignored` tests'
-  grids); `scripts/gen_grid_fixtures.py` writes the small committed grids and
+  into `target/proj-grids/` (~900 MB, the oracle's and the `--ignored` tests'
+  grids), and the catalog's newer ones from the CDN; `scripts/gen_grid_fixtures.py` writes the small committed grids and
   PROJ's results on them, and `grids/cropped/`: larger grids (velocity
   grids, New Zealand's deformation model) cut down by GDAL to a window,
   which it checks against the whole files with PROJ (it takes those from
   `target/proj-grids/`, else from the CDN); `scripts/gen_grid_catalog.py` regenerates the
-  EPSG-to-PROJ-data grid name table from PROJ's `grid_alternatives`. See
-  `docs/reprojection.md`.
+  EPSG-to-PROJ-data grid name table from the newest PROJ's
+  `grid_alternatives`, which `build_proj_oracle.py` puts into the oracle too
+  (rebuild it after a change). See `docs/reprojection.md`.
 - `scripts/gen_gigs_vectors.py` downloads IOGP's GIGS test dataset (pinned
   commit of `IOGP-GIGS/GIGSTestDataset`, not an open licence, so it stays in
   `example_data/gigs/`) and writes `target/gigs/gigs.jsonl`: GIGS's

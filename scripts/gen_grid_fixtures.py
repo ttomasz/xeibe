@@ -23,8 +23,8 @@
   read them in place of the full files: Canada's and the Nordic velocity
   grids (point motion operations), New Zealand's deformation model, its
   master file reduced to the components that reach the window, the
-  Netherlands' hydroid model to chart datum depths and Slovakia's geoid
-  model to EVRF2007 heights. Their vectors:
+  Netherlands' hydroid model to chart datum depths, and the geoid models
+  of Slovakia (to EVRF2007 heights) and Japan. Their vectors:
   `scripts/gen_transformation_vectors.py --epochs --grids
   tests/data/reprojection/grids/cropped` and, for the operations on them,
   `--grids tests/data/reprojection/grids/cropped` (`operations-cropped.jsonl`).
@@ -180,10 +180,22 @@ CROPPED = [
         "Geoid model given only to the compound CRS of a realization: ETRS89-SVK [SKTRF09] to "
         "ETRS89-SVK [SKTRF09] + EVRF2007 height (1), EPSG:11525",
     ),
+    (
+        "jp_gsi_gsigeo2011.tif",
+        "1b17b754224e1a7ffc8e281591bb33840832b2a04876c51ce50959181b4102e5",
+        (139.6, 35.55, 139.9, 35.8),
+        "GSI (Japan)",
+        "CC BY 4.0",
+        "Geoid model at Tokyo: JGD2024 to JGD2011 (vertical) height (1), EPSG:11438",
+    ),
 ]
 # Cropped grids that are vertical: PROJ checks them with `vgridshift`, the
 # others with `deformation`.
-VERTICAL_CROPPED = {"nl_nsgi_nllat2018.tif", "sk_gku_Slovakia_ETRS89h_to_EVRF2007.tif"}
+VERTICAL_CROPPED = {
+    "nl_nsgi_nllat2018.tif",
+    "sk_gku_Slovakia_ETRS89h_to_EVRF2007.tif",
+    "jp_gsi_gsigeo2011.tif",
+}
 # New Zealand's deformation model: the master file, and the window its
 # component grids are cut down to. North of Kaikoura: it crosses the edge of
 # one patch and lies in the finest of the 2016 earthquake's nested grids.
@@ -377,8 +389,8 @@ def full_file(name: str, digest: str, algorithm: str = "sha256") -> Path:
 
 def crop() -> list[dict]:
     """`cropped/`: the velocity grids, New Zealand's deformation model, the
-    Dutch hydroid model and the Slovak geoid model, cut down to their
-    windows. Returns the README's rows."""
+    Dutch hydroid model and the geoid models, cut down to their windows.
+    Returns the README's rows."""
     out = OUT / "cropped"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
@@ -634,6 +646,11 @@ def main() -> int:
         "(Geodetic and Cartographic Institute Bratislava), `Slovakia_ETRS89h_to_EVRF2007.gtx`,",
         "converted to GeoTIFF by the PROJ project and cut down here; CC BY 4.0,",
         "<https://creativecommons.org/licenses/by/4.0/>.",
+        "",
+        "Attribution for `jp_gsi_gsigeo2011.tif`: derived from GSIGEO2011 by the Geospatial",
+        "Information Authority of Japan (`gsigeo2011_ver2_1.asc`), converted to GeoTIFF by the",
+        "PROJ project with its permission (測量法に基づく国土地理院長承認(使用)R 2JHs 501) and",
+        "cut down here; CC BY 4.0, <https://creativecommons.org/licenses/by/4.0/>.",
         "",
         "Attribution for `nz_linz_nzgd2000-*`: Land Information New Zealand's NZGD2000 deformation",
         "model (version 20180701), converted by the PROJ project; the grids are cut down here and",

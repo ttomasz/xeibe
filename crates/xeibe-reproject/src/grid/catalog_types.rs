@@ -53,6 +53,8 @@ mod tests {
     fn epsg_names_map_to_proj_data_files() {
         let e = lookup("conus.las", "NAD27 to NAD83 (1)").unwrap();
         assert_eq!((e.file, e.cdn), ("us_noaa_conus.tif", true));
+        let e = lookup("GSIGEO2011.isg", "JGD2024 to JGD2011 (vertical) height (1)").unwrap();
+        assert_eq!((e.file, e.cdn), ("jp_gsi_gsigeo2011.tif", true));
         let e = lookup("SH55_DAT.htm", "GDA94 to AHD height (12)").unwrap();
         assert_eq!(e.file, "au_ga_AUSGeoid98.tif");
         assert!(lookup("SH55_DAT.htm", "something else").is_none());

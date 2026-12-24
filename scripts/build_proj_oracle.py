@@ -19,7 +19,11 @@ archive, with PROJ's own import script:
 3. assemble `proj.db` from those files in the order `data/sql_filelist.cmake`
    gives, with PROJ's consistency triggers and final checks on.
 
-Two adjustments, both reported when they apply:
+Three adjustments, the last two reported when they apply:
+
+* PROJ's `grid_alternatives`, which grid file PROJ-data has for each name EPSG
+  gives, comes from the newer release `scripts/gen_grid_catalog.py` takes it
+  from, so PROJ and xeibe know the same grids.
 
 * `build_db.py` asserts on grid transformations it doesn't know how to import
   (EPSG 13.106 added PatchJGD vertical grids with two files). Those are
@@ -56,6 +60,8 @@ import tarfile
 import urllib.request
 import zipfile
 from pathlib import Path
+
+import gen_grid_catalog
 
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "target" / "proj-oracle"
@@ -104,6 +110,8 @@ def fetch_proj_source(dest: Path) -> Path:
             m for m in tar.getmembers() if any(m.name.startswith(f"proj-{PROJ_VERSION}/{w}") for w in wanted)
         ]
         tar.extractall(dest, members=members, filter="data")
+    for name, text in gen_grid_catalog.sql_files(gen_grid_catalog.tarball()).items():
+        (src / "data" / "sql" / name).write_text(text)
     return src
 
 
@@ -218,7 +226,8 @@ def main() -> int:
     args = parser.parse_args()
     sql_zip = args.sql or find_sql_zip()
     version, date = epsg_version(sql_zip)
-    print(f"EPSG {version} ({date}) from {sql_zip.name}, PROJ {PROJ_VERSION}")
+    print(f"EPSG {version} ({date}) from {sql_zip.name}, PROJ {PROJ_VERSION}, "
+        f"grid names of PROJ {gen_grid_catalog.PROJ_VERSION}")
 
     work = OUT / "build"
     work.mkdir(parents=True, exist_ok=True)
