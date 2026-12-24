@@ -14,6 +14,8 @@ together under one version by a `v*` tag ([docs/releasing.md](docs/releasing.md)
   NN2000:2025 in Norway convert to ellipsoidal heights where they were
   errors. Latvian heights on ETRS89 use the newer geoid model LV'14 (2020),
   about 1 cm from the old one.
+- Vienna, Poolbeg, SVS2000 and N43 heights convert to ETRS89, through the
+  geoid model on the country's realization of it.
 
 ## 0.5.0
 

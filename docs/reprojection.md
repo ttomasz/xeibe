@@ -1218,6 +1218,21 @@ The level 2 deviations hold. Grids add:
   across the vertical vectors it changed choices PROJ's way of reaching the
   same heights (and lost a point in Australia to the attempt limit). The
   vertical vectors are unchanged by it.
+- **So do heights one vertical CRS further away.** Vienna height reaches
+  a geoid model through GHA height, and Poolbeg height through Malin Head
+  height; since EPSG 13.106 those models start at ETRS89-AUT [2002] and
+  ETRS89-IRE [ETRF2000]. PROJ finds the realization when it is the target,
+  or when the horizontal operation passes through it (to WGS 84), but not
+  from ETRS89 to ETRS89 (9.8.1 on this data has no transformation, and
+  9.9.1 returns the height as it was). Where nothing else is found, xeibe
+  tries each realization of the target's ensemble, then the step to the
+  ensemble. Two limits: not between compound CRSs, where it would compete
+  with EPSG's operations between the two heights (it sent Slovenian heights
+  through Austria's model), and only where the route's area covers the
+  height's: EVRF2019 height, for all of Europe, would otherwise take
+  Czechia's model. Vienna, Poolbeg (metres and feet), SVS2000 and N43
+  heights gain a transformation to ETRS89. Vienna's and Poolbeg's match
+  PROJ 9.8.1 on its own database, where the models are still on ETRS89.
 - **A concatenation keeps its own area and accuracy.** EPSG's "NAD27 to
   ITRF2014 (2)" (9104) chains five NADCON5 grids, NAD83(2011) to ITRF2008
   and ITRF2008 to ITRF2014, and EPSG gives it the Gulf of Mexico offshore
@@ -1306,13 +1321,13 @@ without it the operations and pinned pairs whose grids are committed.
    tests allow a micrometre.
 
    The committed vectors run on **cropped grids**
-   (`tests/data/reprojection/grids/cropped/`, 128 KiB): the three velocity
+   (`tests/data/reprojection/grids/cropped/`, 138 KiB): the three velocity
    grids and the latest model's 20 component grids that reach a window
    north of Kaikoura, cut down by GDAL to the nodes around their windows
    and kept under PROJ-data's names, with a master file reduced to match,
    and since 2026-11-14 the Dutch hydroid model off IJmuiden and the
-   Slovak geoid model to EVRF2007, and since 2026-12-24 the geoid model at
-   Tokyo. Every operation on those grids is also
+   Slovak geoid model to EVRF2007, and since 2026-12-24 the geoid models at
+   Tokyo, Vienna and Dublin. Every operation on those grids is also
    forced at points in its window (`--grids` on the cropped set alone,
    `operations-cropped.jsonl`), the Dutch Geographic3D to Depth against
    PROJ's run of its twin.

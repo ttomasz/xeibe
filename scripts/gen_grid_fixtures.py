@@ -24,7 +24,7 @@
   grids (point motion operations), New Zealand's deformation model, its
   master file reduced to the components that reach the window, the
   Netherlands' hydroid model to chart datum depths, and the geoid models
-  of Slovakia (to EVRF2007 heights) and Japan. Their vectors:
+  of Slovakia (to EVRF2007 heights), Japan, Austria and Ireland. Their vectors:
   `scripts/gen_transformation_vectors.py --epochs --grids
   tests/data/reprojection/grids/cropped` and, for the operations on them,
   `--grids tests/data/reprojection/grids/cropped` (`operations-cropped.jsonl`).
@@ -188,6 +188,30 @@ CROPPED = [
         "CC BY 4.0",
         "Geoid model at Tokyo: JGD2024 to JGD2011 (vertical) height (1), EPSG:11438",
     ),
+    (
+        "at_bev_GEOID_GRS80_Oesterreich.tif",
+        "68682d850399d8d21a606a1b56b9d7372c06aa71c0de55379a48dff57f810377",
+        (16.2, 48.1, 16.5, 48.3),
+        "BEV (Austria)",
+        "CC BY 4.0",
+        "Geoid model on a national realization, at Vienna: ETRS89-AUT [2002] to EVRF2000 Austria height (1), EPSG:11503",
+    ),
+    (
+        "at_bev_GV_Hoehengrid_V1.tif",
+        "f4623c0d37f6dddf0fbfe6230ebd42b40a8744bec94b240075f4f97b90e5dae0",
+        (16.2, 48.1, 16.5, 48.3),
+        "BEV (Austria)",
+        "CC BY 4.0",
+        "Vertical offset grid at Vienna: GHA height to EVRF2000 Austria height (1), EPSG:9275",
+    ),
+    (
+        "uk_os_OSGM15_Malin.tif",
+        "97db4aede0707ca91721a7d43973a4d27df6b50b96568b901bd56e441818c508",
+        (-6.4, 53.25, -6.1, 53.45),
+        "Ordnance Survey",
+        "BSD 2-Clause",
+        "Geoid model on a national realization, at Dublin: ETRS89-IRE [ETRF2000] to Malin Head height (2), EPSG:12243",
+    ),
 ]
 # Cropped grids that are vertical: PROJ checks them with `vgridshift`, the
 # others with `deformation`.
@@ -195,6 +219,9 @@ VERTICAL_CROPPED = {
     "nl_nsgi_nllat2018.tif",
     "sk_gku_Slovakia_ETRS89h_to_EVRF2007.tif",
     "jp_gsi_gsigeo2011.tif",
+    "at_bev_GEOID_GRS80_Oesterreich.tif",
+    "at_bev_GV_Hoehengrid_V1.tif",
+    "uk_os_OSGM15_Malin.tif",
 }
 # New Zealand's deformation model: the master file, and the window its
 # component grids are cut down to. North of Kaikoura: it crosses the edge of
@@ -651,6 +678,15 @@ def main() -> int:
         "Information Authority of Japan (`gsigeo2011_ver2_1.asc`), converted to GeoTIFF by the",
         "PROJ project with its permission (測量法に基づく国土地理院長承認(使用)R 2JHs 501) and",
         "cut down here; CC BY 4.0, <https://creativecommons.org/licenses/by/4.0/>.",
+        "",
+        "Attribution for `at_bev_GEOID_GRS80_Oesterreich.tif` and `at_bev_GV_Hoehengrid_V1.tif`:",
+        "derived from work by BEV (Bundesamt für Eich- und Vermessungswesen, Austria), converted",
+        "to GeoTIFF by the PROJ project and cut down here; CC BY 4.0,",
+        "<https://creativecommons.org/licenses/by/4.0/>.",
+        "",
+        "Attribution for `uk_os_OSGM15_Malin.tif`: derived from Ordnance Survey's OSGM15, converted",
+        "to GeoTIFF by the PROJ project and cut down here; the 2-Clause BSD License,",
+        "<https://opensource.org/licenses/bsd-license.php>.",
         "",
         "Attribution for `nz_linz_nzgd2000-*`: Land Information New Zealand's NZGD2000 deformation",
         "model (version 20180701), converted by the PROJ project; the grids are cut down here and",

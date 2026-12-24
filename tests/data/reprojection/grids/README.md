@@ -55,6 +55,9 @@ same results on both, everywhere in the windows.
 | `nl_nsgi_nllat2018.tif` | 3.9, 52.25, 4.3, 52.5 | NSGI (Netherlands) | CC BY 4.0 | 3 KiB | Hydroid model to depths: ETRS89-NLD [AGRS2010] to LAT-NLD depth (1) and its twin to the compound CRS, EPSG:12217 and 12218 |
 | `sk_gku_Slovakia_ETRS89h_to_EVRF2007.tif` | 19, 48.6, 19.4, 48.85 | GKU (Slovakia) | CC BY 4.0 | 6 KiB | Geoid model given only to the compound CRS of a realization: ETRS89-SVK [SKTRF09] to ETRS89-SVK [SKTRF09] + EVRF2007 height (1), EPSG:11525 |
 | `jp_gsi_gsigeo2011.tif` | 139.6, 35.55, 139.9, 35.8 | GSI (Japan) | CC BY 4.0 | 2 KiB | Geoid model at Tokyo: JGD2024 to JGD2011 (vertical) height (1), EPSG:11438 |
+| `at_bev_GEOID_GRS80_Oesterreich.tif` | 16.2, 48.1, 16.5, 48.3 | BEV (Austria) | CC BY 4.0 | 1 KiB | Geoid model on a national realization, at Vienna: ETRS89-AUT [2002] to EVRF2000 Austria height (1), EPSG:11503 |
+| `at_bev_GV_Hoehengrid_V1.tif` | 16.2, 48.1, 16.5, 48.3 | BEV (Austria) | CC BY 4.0 | 7 KiB | Vertical offset grid at Vienna: GHA height to EVRF2000 Austria height (1), EPSG:9275 |
+| `uk_os_OSGM15_Malin.tif` | -6.4, 53.25, -6.1, 53.45 | Ordnance Survey | BSD 2-Clause | 2 KiB | Geoid model on a national realization, at Dublin: ETRS89-IRE [ETRF2000] to Malin Head height (2), EPSG:12243 |
 | `nz_linz_nzgd2000-20180701.json` and 20 `nz_linz_nzgd2000-*.tif` | 172.98, -42.66, 173.04, -42.61 | Land Information New Zealand | CC BY 4.0 | 107 KiB | New Zealand Deformation Model: ITRF96 to NZGD2000 (7), EPSG:9090, and the grids it names |
 
 Attribution for `ca_nrc_NAD83v70VG.tif` and `ca_nrc_NAD83v6VG.tif`: derived from work by
@@ -79,6 +82,15 @@ Attribution for `jp_gsi_gsigeo2011.tif`: derived from GSIGEO2011 by the Geospati
 Information Authority of Japan (`gsigeo2011_ver2_1.asc`), converted to GeoTIFF by the
 PROJ project with its permission (測量法に基づく国土地理院長承認(使用)R 2JHs 501) and
 cut down here; CC BY 4.0, <https://creativecommons.org/licenses/by/4.0/>.
+
+Attribution for `at_bev_GEOID_GRS80_Oesterreich.tif` and `at_bev_GV_Hoehengrid_V1.tif`:
+derived from work by BEV (Bundesamt für Eich- und Vermessungswesen, Austria), converted
+to GeoTIFF by the PROJ project and cut down here; CC BY 4.0,
+<https://creativecommons.org/licenses/by/4.0/>.
+
+Attribution for `uk_os_OSGM15_Malin.tif`: derived from Ordnance Survey's OSGM15, converted
+to GeoTIFF by the PROJ project and cut down here; the 2-Clause BSD License,
+<https://opensource.org/licenses/bsd-license.php>.
 
 Attribution for `nz_linz_nzgd2000-*`: Land Information New Zealand's NZGD2000 deformation
 model (version 20180701), converted by the PROJ project; the grids are cut down here and

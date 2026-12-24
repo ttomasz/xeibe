@@ -52,7 +52,7 @@ Small samples committed to the repository.
   down by GDAL to a window each and kept under PROJ-data's names (Canada's
   and the Nordic velocity grids; New Zealand's deformation model with the
   grids that reach its window; hydroid and geoid models at IJmuiden, in
-  Slovakia and at Tokyo; producers and licences in the
+  Slovakia and at Tokyo, Vienna and Dublin; producers and licences in the
   grids' `README.md`), and `epochs-grids.jsonl` PROJ's results on them: the
   deformation model, and transformations between two coordinate epochs
   (`--epochs --grids tests/data/reprojection/grids/cropped`).
