@@ -868,7 +868,14 @@ def motion_records(registry: dict, everything: bool, grids: Path, windows: dict 
             # The operation's area of use: south, west, north, east.
             _, _, south, west, north, east = extents[operations[motion]["extents"][0]]
             lonlat = sample_area(seed, west, south, east, north)
-        inputs = points_in(src, lonlat, seed)
+        # PROJ gives up on a whole search when one candidate fails to build
+        # (EPSG 13.113's "NAD27 to ITRF2014 (2)" chains NAD83(HARN) 2D into
+        # 3D, which PROJ 9.8.1 rejects), even for points from EPSG:4326.
+        try:
+            inputs = points_in(src, lonlat, seed)
+        except (pyproj.exceptions.ProjError, pyproj.exceptions.CRSError) as e:
+            print(f"{src_code} to {dst_code}: skipped ({e})", file=sys.stderr)
+            continue
         for source_epoch, target_epoch in MOTION_EPOCHS:
             context = f"EPSG:{src_code}@{source_epoch} to EPSG:{dst_code}@{target_epoch}"
             try:
