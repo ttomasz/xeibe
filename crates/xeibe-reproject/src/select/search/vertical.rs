@@ -468,6 +468,9 @@ impl Search {
                     }
                 }
             }
+            if res.is_empty() && via_realization.is_empty() && !self.in_compound_to_compound {
+                *res = self.compound_via_target_realizations(s, v, t);
+            }
         }
         // PROJ's horizontal list for a geographic CRS is never empty: it
         // falls back on a ballpark, which xeibe leaves out (the filter
@@ -572,6 +575,70 @@ impl Search {
                 && let Some(c) = concatenate(vec![first, step], true, &mut self.crs)
             {
                 out.push(c);
+            }
+        }
+        out
+    }
+
+    /// Heights that reach a geoid model only through another vertical CRS,
+    /// where the model is on a national realization of the target's datum
+    /// ensemble (level 3's deviations): to the realization's geographic 3D
+    /// CRS, then the step from the member to the ensemble. "Vienna height
+    /// to GHA height (1)" and "ETRS89-AUT [2002] to GHA height (2)" give
+    /// ETRS89 + Vienna height to ETRS89-AUT \[2002\]; the search above finds
+    /// a realization only where the horizontal operation passes through it,
+    /// and to ETRS89 itself there is none. PROJ has no transformation. Not
+    /// on the way to another compound CRS: there it would compete with the
+    /// operations between the two vertical CRSs. And only for heights whose
+    /// area lies in the route's: EVRF2019 height would reach ETRS89 through
+    /// one country's model, Czechia's, for all of Europe.
+    fn compound_via_target_realizations(
+        &mut self,
+        s: CrsRef,
+        v: CrsRef,
+        t: CrsRef,
+    ) -> Vec<Candidate> {
+        let r = registry();
+        let members = self
+            .crs
+            .datum(t)
+            .and_then(|d| r.datums.get(&d))
+            .and_then(|d| d.members.as_ref());
+        let realizations: Vec<CrsRef> = members
+            .into_iter()
+            .flatten()
+            .filter_map(|m| r.crs_by_datum.get(m))
+            .flatten()
+            .filter(|c| {
+                r.geodetic.get(c).map(|g| g.kind)
+                    == Some(crate::registry::GeodeticKind::Geographic3d)
+            })
+            .map(|&c| CrsRef::Epsg(c))
+            .collect();
+        let area = self.crs.extent(v);
+        let covers = |c: &Candidate| match (&c.extent, &area) {
+            (Some(route), Some(area)) => route.contains(area),
+            _ => false,
+        };
+        let mut out = Vec::new();
+        for g in realizations {
+            if self
+                .create_operations(v, g)
+                .iter()
+                .all(Candidate::has_ballpark)
+            {
+                continue;
+            }
+            let Some(step) = self.ensemble_step(g, t) else {
+                continue;
+            };
+            for first in self.create_operations(s, g) {
+                if !first.has_ballpark()
+                    && covers(&first)
+                    && let Some(c) = concatenate(vec![first, step.clone()], true, &mut self.crs)
+                {
+                    out.push(c);
+                }
             }
         }
         out

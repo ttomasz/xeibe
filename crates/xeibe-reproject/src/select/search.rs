@@ -79,6 +79,9 @@ pub(crate) struct Search {
     in_geog_to_vert_intermediate: bool,
     in_vert_to_vert_intermediate: bool,
     in_geog_to_vert_alternative: bool,
+    /// Between compound CRSs, whose vertical CRSs may be joined more
+    /// directly than through a realization's geoid model.
+    in_compound_to_compound: bool,
 }
 
 impl Search {
@@ -100,6 +103,7 @@ impl Search {
             in_geog_to_vert_intermediate: false,
             in_vert_to_vert_intermediate: false,
             in_geog_to_vert_alternative: false,
+            in_compound_to_compound: false,
         }
     }
 
@@ -172,7 +176,9 @@ impl Search {
             let reverse = self.create_operations(t, s);
             return self.inverse_all(reverse);
         } else if cs && ct {
+            let outer = std::mem::replace(&mut self.in_compound_to_compound, true);
             self.compound_to_compound(s, t, &mut res);
+            self.in_compound_to_compound = outer;
         }
         res
     }

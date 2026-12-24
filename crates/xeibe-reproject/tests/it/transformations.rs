@@ -80,6 +80,9 @@ const DATUM_ALIAS_PAIRS: &[(u32, u32)] = &[
     (6144, 4937),
     (4937, 6144),
     (6144, 4979),
+    // NN2000:2018 to NN2000:2025.
+    (5942, 11399),
+    (11399, 5942),
 ];
 
 /// Ties PROJ breaks by name (the shorter first, then the reverse
@@ -199,6 +202,9 @@ const VERTICAL_PAIR_DEVIATIONS: &[(u32, u32)] = &[
     // decimal parsing changed the last bits).
     (5973, 10874),
     (5973, 4979),
+    // The same node of HREF2025A, from NN2000:2025 height.
+    (11404, 10874),
+    (11404, 4979),
     // BES2020 Saba and Sint Eustatius with their heights: EPSG's
     // concatenation of a Helmert and a zero geoid height, which PROJ fails
     // to build ("Mismatched units between step 1 and 2"); xeibe's result is
@@ -919,6 +925,65 @@ fn heights_on_a_realization_reach_the_ensemble() {
         );
         assert!((h2.unwrap() - h).abs() < 1e-9, "{h2:?}, want {h}");
     }
+}
+
+/// Heights whose geoid model is one more vertical CRS away and on a
+/// national realization: Vienna height through GHA height and ETRS89-AUT
+/// \[2002\], Poolbeg height through Malin Head height and ETRS89-IRE
+/// \[ETRF2000\]. The expected heights are PROJ 9.8.1's on its own database
+/// (EPSG 12.029), where the models were still on ETRS89 itself.
+#[test]
+fn heights_through_another_vertical_crs_reach_the_ensemble() {
+    let dir = data("grids/cropped");
+    let crs = |c: u32| Crs::from_epsg(c).unwrap();
+    let ordered = AxisOrder::Authority;
+    // The first operation only: the others' grids aren't among the fixtures.
+    let new = |a: &Crs, b: &Crs| {
+        let t = Transform::new(a, b, ordered).unwrap();
+        let t = t.with_operation_index(0).unwrap().unwrap();
+        t.load_grids_from_dir(&dir, None).unwrap();
+        t
+    };
+    for (vertical, (lat, lon, h), want) in [
+        (8881, (48.2, 16.37, 10.0), 210.86747334599494),
+        (7962, (53.35, -6.25, 10.0), 63.41733463621817),
+        // Poolbeg height in feet (British 1936).
+        (5754, (53.35, -6.25, 32.8), 63.414799206698156),
+    ] {
+        let compound = Crs::compound(&crs(4258), &crs(vertical)).unwrap();
+        let (lat2, lon2, z) = new(&compound, &crs(4937))
+            .convert(lat, lon, Some(h))
+            .unwrap();
+        assert!(
+            (lat2 - lat).abs() < 1e-12 && (lon2 - lon).abs() < 1e-12,
+            "{vertical}: {lat2} {lon2}"
+        );
+        assert!((z.unwrap() - want).abs() < 1e-6, "{vertical}: {z:?}");
+        let (_, _, back) = new(&crs(4937), &compound).convert(lat, lon, z).unwrap();
+        assert!((back.unwrap() - h).abs() < 1e-6, "{vertical}: {back:?}");
+    }
+    // Not for heights beyond the realization's country: EVRF2019, all of
+    // Europe's, has no geoid model.
+    let evrf2019 = Transform::new(&crs(9422), &crs(4937), ordered);
+    assert!(evrf2019.is_err(), "{:?}", evrf2019.unwrap().operations());
+    // Nor between compound CRSs, where EPSG joins the heights themselves.
+    let t = Transform::new(&crs(7409), &crs(10686), ordered).unwrap();
+    assert_eq!(
+        t.operations(),
+        ["Inverse of SVS2000 height to EVRF2000 height (1) + ETRS89 to ETRS89-SVN [D96]"]
+    );
+}
+
+/// JGD2011 heights (PLATEAU's city models, EPSG:6697) to WGS 84 by
+/// GSIGEO2011, which PROJ-data has for longer than PROJ has had EPSG's name
+/// for it. The height is PROJ 9.8.1's with its own operation on that grid.
+#[test]
+fn japanese_heights_reach_wgs84() {
+    let t = Transform::from_epsg(6697, 4979, AxisOrder::Authority).unwrap();
+    assert_eq!(t.grids(), ["jp_gsi_gsigeo2011.tif"]);
+    t.load_grids_from_dir(data("grids/cropped"), None).unwrap();
+    let (_, _, h) = t.convert(35.68, 139.77, Some(10.0)).unwrap();
+    assert!((h.unwrap() - 46.643226414834956).abs() < 1e-6, "{h:?}");
 }
 
 /// The same with pyproj's `area_of_interest` and `accuracy`

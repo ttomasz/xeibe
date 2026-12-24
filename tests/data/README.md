@@ -51,8 +51,9 @@ Small samples committed to the repository.
   `reprojection/grids/cropped/` holds grids too large to commit whole, cut
   down by GDAL to a window each and kept under PROJ-data's names (Canada's
   and the Nordic velocity grids; New Zealand's deformation model with the
-  grids that reach its window; NRCan, NKG and LINZ, see the grids'
-  `README.md`), and `epochs-grids.jsonl` PROJ's results on them: the
+  grids that reach its window; hydroid and geoid models at IJmuiden, in
+  Slovakia and at Tokyo, Vienna and Dublin; producers and licences in the
+  grids' `README.md`), and `epochs-grids.jsonl` PROJ's results on them: the
   deformation model, and transformations between two coordinate epochs
   (`--epochs --grids tests/data/reprojection/grids/cropped`).
 - `crs-wkt/wkt.jsonl`, `crs-wkt/identify.jsonl` – PROJ's WKT for a subset of
